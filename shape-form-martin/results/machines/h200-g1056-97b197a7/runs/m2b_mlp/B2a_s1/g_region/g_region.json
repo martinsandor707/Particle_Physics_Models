@@ -1,0 +1,39 @@
+{
+ "name": "m2b_mlp/B2a_s1",
+ "arrays": {
+  "deep": {
+   "path": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2b_mlp/B2a_s1/g_region/g_region_deep.npy",
+   "sha256": "03db190157988d6067515a979355311267f7e1837de5854c03012a9e8b797730"
+  },
+  "border_ring": {
+   "path": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2b_mlp/B2a_s1/g_region/g_region_border_ring.npy",
+   "sha256": "48490735aec9d522fcada2f4e38446eb9462b0d29c5659fc2956efa5c2900aaa"
+  },
+  "border_zbin": {
+   "path": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2b_mlp/B2a_s1/g_region/g_region_border_zbin.npy",
+   "sha256": "8f0dc0d92673f55d004165014c48c25b088d242e20195812fefa6e4a8dc44bd9"
+  },
+  "low_abar": {
+   "path": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2b_mlp/B2a_s1/g_region/g_region_low_abar.npy",
+   "sha256": "9ad1a08359bdb19fac2ac3fa56bb25694ae7a0ce409968f23d87d5897dd4481b"
+  },
+  "flagged": {
+   "path": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2b_mlp/B2a_s1/g_region/g_region_flagged.npy",
+   "sha256": "4da17a9ac252bc2eadf94a020729433374da02a4326e665d2c31a59a2f253ef6"
+  },
+  "inner": {
+   "path": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2b_mlp/B2a_s1/g_region/g_region_inner.npy",
+   "sha256": "4d772831b8dfcdef17a78028f9a8eb7fe4f2088f207cf8f9867cbad5b0a7a4bb"
+  },
+  "normalisation": {
+   "path": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2b_mlp/B2a_s1/g_region/g_region_normalisation.npy",
+   "sha256": "14e02fd7b877ea1f374b494eaf329e4044386a1e4a8fdb683fae87b1280c5f16"
+  }
+ },
+ "identity": {
+  "decomposition_residual_max": 1.097105684166877e-05,
+  "vs_registered_max_abs": 0.0,
+  "vs_registered_mean_diff": 0.0,
+  "tolerance": "1e-4 per event"
+ }
+}
