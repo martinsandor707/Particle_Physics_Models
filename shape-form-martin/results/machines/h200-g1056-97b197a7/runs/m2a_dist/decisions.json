@@ -2775,5 +2775,389 @@
    "not applicable": "network runs (fitted to their own polynomial run) and Stage 0"
   },
   "rule": "none: keep, replication and equal NLL stay against A2s as registered"
+ },
+ "conditional_controls": {
+  "A2c_x2": {
+   "rule": "run only if a doubled-step rerun pair (<rung>_s<seed>_x2 vs A2s_s<seed>_x2) passes the keep rule or the one-seed equal-NLL rule (user decision of 26 Nov 2026, PLAN 20 item 1); then for the seeds concerned",
+   "evaluated_pairs": {
+    "A4_s1_x2": {
+     "vs": "A2s_s1_x2",
+     "paired": {
+      "mean": 0.00014401840924419288,
+      "se": 5.767006562376378e-05,
+      "n": 14950,
+      "z": 2.497281868617261
+     },
+     "keep": false,
+     "equal_one_seed": false
+    },
+    "A5_s1_x2": {
+     "vs": "A2s_s1_x2",
+     "paired": {
+      "mean": 0.0005934112446762647,
+      "se": 0.00011810751859078881,
+      "n": 14950,
+      "z": 5.024330811083052
+     },
+     "keep": false,
+     "equal_one_seed": false
+    },
+    "A10_s0_x2": {
+     "vs": "A2s_s0_x2",
+     "paired": {
+      "mean": 0.007879329349683679,
+      "se": 0.00047896468330466965,
+      "n": 14950,
+      "z": 16.450752266992584
+     },
+     "keep": false,
+     "equal_one_seed": false
+    }
+   },
+   "triggered": false,
+   "seeds": []
+  },
+  "A2c6k": {
+   "rule": "run only if a mixture rung (A10, A10-2, A10-4, A10-5, A10g; any seed) passes the keep rule or the one-seed equal-NLL rule against A2s of its seed (PLAN 20 item 1); then for the seeds concerned",
+   "evaluated_pairs": {
+    "A10_s0": {
+     "vs": "A2s_s0",
+     "paired": {
+      "mean": 0.008731408964431406,
+      "se": 0.000499080130057574,
+      "n": 14950,
+      "z": 17.49500418584917
+     },
+     "keep": false,
+     "equal_one_seed": false
+    },
+    "A10_s1": {
+     "vs": "A2s_s1",
+     "paired": {
+      "mean": 0.008749476659258074,
+      "se": 0.00049944491808938,
+      "n": 14950,
+      "z": 17.518401614194183
+     },
+     "keep": false,
+     "equal_one_seed": false
+    },
+    "A10-2_s0": {
+     "vs": "A2s_s0",
+     "paired": {
+      "mean": 0.011567488641643205,
+      "se": 0.0005258338257940006,
+      "n": 14950,
+      "z": 21.998373011048656
+     },
+     "keep": false,
+     "equal_one_seed": false
+    },
+    "A10-4_s0": {
+     "vs": "A2s_s0",
+     "paired": {
+      "mean": 0.00444904142398898,
+      "se": 0.00040189256749772323,
+      "n": 14950,
+      "z": 11.07022568665489
+     },
+     "keep": false,
+     "equal_one_seed": false
+    },
+    "A10-5_s0": {
+     "vs": "A2s_s0",
+     "paired": {
+      "mean": 0.002027044072996414,
+      "se": 0.00030555368179490343,
+      "n": 14950,
+      "z": 6.634003102463106
+     },
+     "keep": false,
+     "equal_one_seed": false
+    },
+    "A10g_s0": {
+     "vs": "A2s_s0",
+     "paired": {
+      "mean": 0.0032449063967701585,
+      "se": 0.00039292247257253083,
+      "n": 14950,
+      "z": 8.258388418267858
+     },
+     "keep": false,
+     "equal_one_seed": false
+    }
+   },
+   "triggered": false,
+   "seeds": []
+  }
+ },
+ "stage2_approval": {
+  "results_json_sha256": "b4d3e3d7842769cd57662778dbd00361f55bd9bc8b0ec2ca704a13894e37245c",
+  "replication_reading": "literal",
+  "approved_utc": "2026-11-28T15:46:59Z",
+  "approved_by": "user (decisions of 26 Nov 2026: PLAN 20, 23, 24; recorded by the orchestrator)",
+  "approval_file_sha256": "3c5f4f99739ccc1e5004cb7e01d30748776856b3adc131527a0ce585699515d2"
+ },
+ "stage2_content": {
+  "kept_and_replicated": [
+   "A9",
+   "A9r"
+  ],
+  "replication_reading": "literal",
+  "excluded": {
+   "A9r": {
+    "reason": "User decision (PLAN 20; restated PLAN 23 item 2): A9 is the pre-registered primary; A9r is an exploratory variant of the same far-halo component that cannot be merged with it, and it carries a single-event fragility of about 1.0 nat on the short events.",
+    "date": "2026-11-26"
+   }
+  },
+  "waivers": [
+   {
+    "rung": "A9",
+    "guard": "G-region",
+    "class": "low_abar",
+    "basis": "User decision (PLAN 20; confirmed in PLAN 23 item 1 and PLAN 24 after the short-event diagnostic and its independent check): A9 is the only replicated primary, passes G-K and G-bulk, improves the inner cells, and shows no gain in the normalisation term or the mass monitors; low_abar is by geometry where a backward-cone detector-frame halo has its support. The waiver is for the class low_abar only.",
+    "subject_to": "Gate 1",
+    "date": "2026-11-26"
+   }
+  ],
+  "lr_net_escalation": null,
+  "a11_content": [
+   "A9"
+  ],
+  "rule": "content = computed kept-and-replicated list minus the user's exclusions (PLAN 20, REVIEW 10.5 R1)",
+  "A11": "A2s + ['A9']",
+  "A11n": "net version of A11",
+  "lr_net_of_record": 0.001,
+  "waiver_checks": {
+   "A9": {
+    "A9_s0 vs A2s_s0": {
+     "class": "low_abar",
+     "available": true,
+     "hit_term_flagged_star": {
+      "mean": -7.68266193135624e-05,
+      "se": 1.7031048464691394e-05,
+      "n": 14950,
+      "z": -4.510974146591069
+     },
+     "flagged_star_share_of_gain": 0.1646032520927375,
+     "margin_flagged_star_minus_half_main": {
+      "mean": 0.00015654246160313258,
+      "se": 4.102376874708921e-05,
+      "n": 14950,
+      "z": 3.815896646849148
+     },
+     "resolved": true,
+     "covered": true,
+     "g_region_passed": false,
+     "guard": "G-region"
+    },
+    "A9_s1 vs A2s_s1": {
+     "class": "low_abar",
+     "available": true,
+     "hit_term_flagged_star": {
+      "mean": -7.528510902753881e-05,
+      "se": 1.7030226656071605e-05,
+      "n": 14950,
+      "z": -4.420675693162205
+     },
+     "flagged_star_share_of_gain": 0.16166281490098885,
+     "margin_flagged_star_minus_half_main": {
+      "mean": 0.0001575609819973129,
+      "se": 4.131516513481712e-05,
+      "n": 14950,
+      "z": 3.813635537536145
+     },
+     "resolved": true,
+     "covered": true,
+     "g_region_passed": false,
+     "guard": "G-region"
+    }
+   }
+  },
+  "a11p_parameters": {
+   "short_event_share": 0.5,
+   "if_vetoed": "fit_Z",
+   "date": "2026-11-26",
+   "basis": "PLAN 23 items 3 to 5; REVIEW 11.6",
+   "source": "approval file"
+  }
+ },
+ "stage2_memory_probe": {
+  "peak_gb": 1.910902500152588,
+  "hits_in_batch": 205842,
+  "structure": "A11_s0",
+  "k_train": 64,
+  "batch": 256,
+  "cap_gb": 10.0,
+  "limit_gb": 10.0,
+  "headroom": 0.9,
+  "fits": true
+ },
+ "step0_parity": {
+  "A11n_s0": {
+   "source": "A11_s0",
+   "available": true,
+   "paired": {
+    "mean": 5.887710928518238e-06,
+    "se": 9.066768327529826e-06,
+    "n": 14950,
+    "z": 0.6493726006697583
+   },
+   "max_abs_event": 0.03603172302246094,
+   "step0_val_mean": 18.12019503226647,
+   "array": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2a_dist/A11n_s0/step0/val_nll.npy",
+   "sha256": "a72de5a84c3baab5eb5f9fac2156212997317e7ea3be26113ffb40265b40dd5f"
+  },
+  "A11n_s1": {
+   "source": "A11_s1",
+   "available": true,
+   "paired": {
+    "mean": 3.595447859237824e-06,
+    "se": 7.005329572093983e-06,
+    "n": 14950,
+    "z": 0.513244640703335
+   },
+   "max_abs_event": 0.010446548461914062,
+   "step0_val_mean": 18.120184273671946,
+   "array": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2a_dist/A11n_s1/step0/val_nll.npy",
+   "sha256": "37ec2b4ca724bda29f129c455395840fa6bb1a0116973652cb6a54f11adcc8ad"
+  }
+ },
+ "stage2_guard_targets": {
+  "runs": [
+   "A11_s0",
+   "A2s_s0",
+   "A11_s1",
+   "A2s_s1",
+   "A11_s2",
+   "A2s_s2",
+   "A11k_s0",
+   "A11k_s1",
+   "A11n_s0",
+   "A2n_s0",
+   "A11n_s1",
+   "A2n_s1"
+  ],
+  "pairs": [
+   [
+    "A11_s0",
+    "A2s_s0"
+   ],
+   [
+    "A11_s1",
+    "A2s_s1"
+   ],
+   [
+    "A11_s2",
+    "A2s_s2"
+   ],
+   [
+    "A11k_s0",
+    "A2s_s0"
+   ],
+   [
+    "A11k_s1",
+    "A2s_s1"
+   ],
+   [
+    "A11n_s0",
+    "A2n_s0"
+   ],
+   [
+    "A11n_s1",
+    "A2n_s1"
+   ]
+  ]
+ },
+ "stage2_a11p_screen": {
+  "file": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2a_dist/a11p/screen.json",
+  "sha256": "e784e4d1427dbcdb655b64157c57865401b0ec42f47358e6f07abe99cce45377",
+  "Z": [
+   [
+    "s_1",
+    2
+   ],
+   [
+    "s_1",
+    1
+   ],
+   [
+    "sp_z",
+    2
+   ],
+   [
+    "logit_end",
+    3
+   ],
+   [
+    "logit_end",
+    2
+   ]
+  ],
+  "Z0": [
+   [
+    "s_1",
+    2
+   ],
+   [
+    "s_1",
+    1
+   ],
+   [
+    "sp_z",
+    2
+   ],
+   [
+    "logit_far",
+    3
+   ],
+   [
+    "logit_end",
+    3
+   ],
+   [
+    "logit_end",
+    2
+   ]
+  ],
+  "k_A11p": 99,
+  "short_event_share": 0.5
+ },
+ "stage2_a11p": {
+  "status": "fitted",
+  "parameters": {
+   "short_event_share": 0.5,
+   "if_vetoed": "fit_Z",
+   "date": "2026-11-26",
+   "basis": "PLAN 23 items 3 to 5; REVIEW 11.6",
+   "source": "approval file"
+  },
+  "runs": [
+   "A11p_s0",
+   "A11p_s1"
+  ],
+  "prune": {
+   "s_1": 0,
+   "sp_z": 1,
+   "logit_end": 1
+  }
+ },
+ "stage2_a11p_guard_targets": {
+  "runs": [
+   "A11p_s0",
+   "A11_s0",
+   "A11p_s1",
+   "A11_s1"
+  ],
+  "pairs": [
+   [
+    "A11p_s0",
+    "A11_s0"
+   ],
+   [
+    "A11p_s1",
+    "A11_s1"
+   ]
+  ]
  }
 }

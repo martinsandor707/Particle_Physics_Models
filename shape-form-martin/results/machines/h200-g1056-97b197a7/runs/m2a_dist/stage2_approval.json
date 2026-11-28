@@ -1,0 +1,37 @@
+{
+ "results_json_sha256": "b4d3e3d7842769cd57662778dbd00361f55bd9bc8b0ec2ca704a13894e37245c",
+ "replication_reading": "literal",
+ "kept_and_replicated": [
+  "A9",
+  "A9r"
+ ],
+ "a11_content": [
+  "A9"
+ ],
+ "excluded": {
+  "A9r": {
+   "reason": "User decision (PLAN 20; restated PLAN 23 item 2): A9 is the pre-registered primary; A9r is an exploratory variant of the same far-halo component that cannot be merged with it, and it carries a single-event fragility of about 1.0 nat on the short events.",
+   "date": "2026-11-26"
+  }
+ },
+ "waivers": [
+  {
+   "rung": "A9",
+   "guard": "G-region",
+   "class": "low_abar",
+   "basis": "User decision (PLAN 20; confirmed in PLAN 23 item 1 and PLAN 24 after the short-event diagnostic and its independent check): A9 is the only replicated primary, passes G-K and G-bulk, improves the inner cells, and shows no gain in the normalisation term or the mass monitors; low_abar is by geometry where a backward-cone detector-frame halo has its support. The waiver is for the class low_abar only.",
+   "subject_to": "Gate 1",
+   "date": "2026-11-26"
+  }
+ ],
+ "lr_net_escalation": null,
+ "a11p_parameters": {
+  "short_event_share": 0.5,
+  "if_vetoed": "fit_Z",
+  "date": "2026-11-26",
+  "basis": "PLAN 23 items 3 to 5; REVIEW 11.6"
+ },
+ "approved_utc": "2026-11-28T15:46:59Z",
+ "approved_by": "user (decisions of 26 Nov 2026: PLAN 20, 23, 24; recorded by the orchestrator)",
+ "notes": "Table the user approved: results.json SHA-256 a76f96b43074aece01b3a7f9d154744986579be921866f9254b6ec246d689c1f (commit 732039b). Re-issued by step 1 with the Track A code of commit 5a61c1f; step 2 (run_m2a_report.py --compare) found only the allow-listed additions of REVIEW 13.3 (a) and no change of a number."
+}

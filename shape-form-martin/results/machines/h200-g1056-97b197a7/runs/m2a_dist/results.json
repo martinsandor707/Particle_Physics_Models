@@ -4,7 +4,7 @@
  "machine_id": "h200-g1056-97b197a7",
  "stream_id": "g1056-s12345-b128-iid-val731a1997@h200-g1056-97b197a7",
  "git": {
-  "commit": "732039b80157ed9e8d788e660ffe42f1d8aa5dbb",
+  "commit": "6663966410761db32b8a31add8796b0dcee0f45a",
   "clean": true
  },
  "units": "1e-4 nat per event (deltas); paired SE; n events",
@@ -6184,11 +6184,14 @@
     "z": -1.2244720996674507
    }
   },
-  "complete": true
+  "complete": true,
+  "diagnosed_divergence": {}
  },
  "diverged": {},
  "blocked": {},
  "superseded_warm_start": {},
+ "warm_start_reruns_not_in_force": {},
+ "lr_net_of_record": 0.001,
  "kept_and_replicated": {
   "A4": false,
   "A5": false,
@@ -6240,6 +6243,32 @@
   "A10-5": false,
   "A10g": false,
   "A12": false
+ },
+ "kept_status": {
+  "A4": "no",
+  "A5": "no",
+  "A7": "no",
+  "A8": "no",
+  "A9": "yes",
+  "A10": "no",
+  "A4t": "no",
+  "A5h": "no",
+  "A6i": "no",
+  "A6l": "no",
+  "A6b": "no",
+  "A7s": "no",
+  "A7l": "no",
+  "A8c": "no",
+  "A78": "no",
+  "A9r": "yes",
+  "A3f": "no",
+  "A3c": "no",
+  "A3x": "no",
+  "A10-2": "no",
+  "A10-4": "no",
+  "A10-5": "no",
+  "A10g": "no",
+  "A12": "no"
  },
  "primary_rungs": [
   "A4",
@@ -12245,7 +12274,9 @@
    "kl_ref": "m2a_dist/A2s_s0",
    "sources_verified": [
     "start"
-   ]
+   ],
+   "claim": "exactly A2s",
+   "claim_holds": true
   },
   {
    "run": "A2c_s1",
@@ -12256,7 +12287,9 @@
    "kl_ref": "m2a_dist/A2s_s1",
    "sources_verified": [
     "start"
-   ]
+   ],
+   "claim": "exactly A2s",
+   "claim_holds": true
   },
   {
    "run": "A2e_s0",

@@ -1,12 +1,13 @@
 # Track A (M2A) - results on the machine of record
 
-Stage `m2a_dist`, machine `h200-g1056-97b197a7`, stream `g1056-s12345-b128-iid-val731a1997@h200-g1056-97b197a7`, report code at commit `732039b80157ed9e8d788e660ffe42f1d8aa5dbb` (clean clone: True). Reference set `<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/refsets/g1056-s12345-b128-iid-val731a1997` (refset.json SHA-256 `3096aec62a128199...`). Validation only. Every delta: mean ± paired SE (n events), unit 1e-4 nat per event, through `sfm.provenance.paired_delta`. Report-metric tables (K = 64) and guard tables are separate. Nulls and negative results as measured.
+Stage `m2a_dist`, machine `h200-g1056-97b197a7`, stream `g1056-s12345-b128-iid-val731a1997@h200-g1056-97b197a7`, report code at commit `6663966410761db32b8a31add8796b0dcee0f45a` (clean clone: True). Reference set `<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/refsets/g1056-s12345-b128-iid-val731a1997` (refset.json SHA-256 `3096aec62a128199...`). Validation only. Every delta: mean ± paired SE (n events), unit 1e-4 nat per event, through `sfm.provenance.paired_delta`. Report-metric tables (K = 64) and guard tables are separate. Nulls and negative results as measured.
 
 ## Harness
 
 - A0 at step 0 vs this machine's formula array: +9.888e-09 ± 1.1e-08 nat (n 14950), max |event| 1.14e-05 -> **PASS** (criterion: 1e-4 per event, 1e-6 on the mean)
 - A0 drift rule (stop if |A0 - formula| > 2): A0_s0 +0.64 ± 0.74 (n 14950), A0_s1 +0.65 ± 0.74 (n 14950) -> continue
 - P-lr: lr_poly = 0.003, lr_net = 0.001; poly lr 0.003: +0.39 ± 0.32 (n 14950) vs lowest; poly lr 0.01: +0.00 ± 0.00 (n 14950) vs lowest; poly lr 0.03: +0.10 ± 0.86 (n 14950) vs lowest; net lr 0.001: +0.00 ± 0.00 (n 14950) vs lowest; net lr 0.003: +5.05 ± 0.96 (n 14950) vs lowest; net lr 0.01: +7.24 ± 1.97 (n 14950) vs lowest
+- Learning rate of record for network runs: 0.001 (plr.json, or the rate decided again by warmstart-rerun when re-run pilots changed it; review B8-1)
 - Dropped runs: [] (not applied: the lists of AUDIT 4.1 run in full on the machine of record (PLAN 13, A6 revised point 6; PLAN 16.5 recommendation R1). No run was dropped.)
 
 ## Stage 0 (report metric)
@@ -44,7 +45,7 @@ A2s continued unchanged from the fitted A2s of the same seed, with the schedule 
 
 Multiplicity: these six rungs are the pre-registered primary comparisons of Track A; every other row of this report is exploratory and is not a test.
 
-| rung | k | pairs used by the rules (s0 / s1) | Δ seed 0 | keep s0 | Δ seed 1 | keep s1 | replicated (two-seed mean) | replicated under the alternative reading (literal conditions AND two-seed mean <= -2 SE; alternative - decides nothing) | equal NLL (both) | Δ vs formula s0 | converged s0/s1 | control: Δ vs A2c s0 / s1 |
+| rung | k | pairs used by the rules (s0 / s1) | Δ seed 0 | keep s0 | Δ seed 1 | keep s1 | replicated (two-seed mean) | replicated under the alternative reading (literal conditions AND two-seed mean <= -2 SE; alternative - decides nothing) | equal NLL (both) | Δ vs formula s0 | converged s0/s1 | control: Δ vs A2c s0 / s1 (decides nothing) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | A4 | 93 | original / rerun | +1.77 ± 0.57 (n 14950) | no | +1.44 ± 0.58 (n 14950) | no | no (+1.61 ± 0.57 (n 14950)) | no | no | +4.26 ± 0.97 (n 14950) | yes/yes | +1.93 ± 0.57 (n 14950) / not matched (doubled-step rerun) |
 | A4 s1 original - not converged, NOT used by the rules | 93 | A4_s1 vs A2s_s1 |  |  | +1.76 ± 0.57 (n 14950) | no | | | | | no | - |
@@ -73,7 +74,7 @@ Reading aid (review B6; decides nothing): every rung that starts at the fitted A
 
 ## Stage 1 - exploratory (vs A2s of the same seed)
 
-| rung | k | Δ seed 0 | keep s0 | equal s0 | Δ seed 1 | replicated | replicated under the alternative reading (literal conditions AND two-seed mean <= -2 SE; alternative - decides nothing) | equal NLL (both) | cleaner (gain / constants) | control: Δ vs A2c s0 / s1 |
+| rung | k | Δ seed 0 | keep s0 | equal s0 | Δ seed 1 | replicated | replicated under the alternative reading (literal conditions AND two-seed mean <= -2 SE; alternative - decides nothing) | equal NLL (both) | cleaner (gain / constants) | control: Δ vs A2c s0 / s1 (decides nothing) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | A4t | 89 | +19.54 ± 4.13 (n 14950) | no | no | - | - | - | - | no / no | +19.70 ± 4.12 (n 14950) / - |
 | A5h | 97 | +5.04 ± 1.87 (n 14950) | no | no | - | - | - | - | no / no | +5.20 ± 1.86 (n 14950) / - |
@@ -1073,8 +1074,8 @@ Net runs with kl_map > 0.0001 nat are flagged: warm start degraded - net column 
 | A12_s1 | poly | 1.60e-09 | m2a_dist/A2s_s1 | exactly A2s: yes |  |  |  |  |
 | A1_s0 | net | 7.36e-06 | legacy formula (legacy_centre, legacy coefficients, stored template) |  | v2 / 1.40 % (zs) / no | +0.18 ± 0.08 (n 14950) vs A0_init, max 3.3e-02 (rebuilt) | ok | none |
 | A1_s1 | net | 3.03e-06 | legacy formula (legacy_centre, legacy coefficients, stored template) |  | v2 / 0.85 % (zs) / no | +0.10 ± 0.06 (n 14950) vs A0_init, max 1.8e-02 (rebuilt) | ok | none |
-| A2c_s0 | poly | 0.00e+00 | m2a_dist/A2s_s0 |  |  |  |  |  |
-| A2c_s1 | poly | 0.00e+00 | m2a_dist/A2s_s1 |  |  |  |  |  |
+| A2c_s0 | poly | 0.00e+00 | m2a_dist/A2s_s0 | exactly A2s: yes |  |  |  |  |
+| A2c_s1 | poly | 0.00e+00 | m2a_dist/A2s_s1 | exactly A2s: yes |  |  |  |  |
 | A2e_s0 | poly | 6.75e-03 | legacy formula (legacy_centre, legacy coefficients, stored template) |  |  |  |  |  |
 | A2e_s1 | poly | 6.75e-03 | legacy formula (legacy_centre, legacy coefficients, stored template) |  |  |  |  |  |
 | A2n_s0 | net | 6.99e-06 | m2a_dist/A2s_s0 |  | v2 / 1.04 % (zs) / no | +0.07 ± 0.06 (n 14950) vs A2s_s0, max 2.4e-02 (rebuilt) | ok | none |

@@ -1,0 +1,53 @@
+{
+ "run": "A9n_s0",
+ "utc": "2026-11-28T15:43:54+00:00",
+ "parts": {
+  "G-region pass (GPU)": {
+   "wall_s": 0.585,
+   "cpu_s": 0.598,
+   "majflt": 0,
+   "minflt": 18,
+   "load1": 31.8,
+   "mem_available_mb": 1492827,
+   "swap_used_mb": 0,
+   "rss_mb": 2126,
+   "cpu_some_avg10": 0.0,
+   "cpu_full_avg10": 0.0,
+   "memory_some_avg10": 9.22,
+   "memory_full_avg10": 9.22,
+   "io_some_avg10": 0.0,
+   "io_full_avg10": 0.0,
+   "cpu_some_stall_s": 0.001,
+   "cpu_full_stall_s": 0.0,
+   "memory_some_stall_s": 0.0,
+   "memory_full_stall_s": 0.0,
+   "io_some_stall_s": 0.0,
+   "io_full_stall_s": 0.0
+  },
+  "G-region host work": {
+   "wall_s": 0.169,
+   "cpu_s": 0.172,
+   "majflt": 0,
+   "minflt": 952,
+   "load1": 31.8,
+   "mem_available_mb": 1492198,
+   "swap_used_mb": 0,
+   "rss_mb": 2189,
+   "cpu_some_avg10": 0.0,
+   "cpu_full_avg10": 0.0,
+   "memory_some_avg10": 9.22,
+   "memory_full_avg10": 9.22,
+   "io_some_avg10": 0.0,
+   "io_full_avg10": 0.0,
+   "cpu_some_stall_s": 0.0,
+   "cpu_full_stall_s": 0.0,
+   "memory_some_stall_s": 0.0,
+   "memory_full_stall_s": 0.0,
+   "io_some_stall_s": 0.0,
+   "io_full_stall_s": 0.0
+  }
+ },
+ "slow_parts": {},
+ "threshold_s": 60.0,
+ "note": "timing fields only (STATUS R5); no array or registry number depends on them"
+}

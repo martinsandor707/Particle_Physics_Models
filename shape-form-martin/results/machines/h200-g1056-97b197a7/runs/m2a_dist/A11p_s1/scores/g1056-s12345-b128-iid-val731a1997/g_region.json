@@ -1,0 +1,65 @@
+{
+ "name": "A11p_s1",
+ "arrays": {
+  "deep": {
+   "path": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2a_dist/A11p_s1/scores/g1056-s12345-b128-iid-val731a1997/g_region_deep.npy",
+   "sha256": "010996c8f84a3719418e463282e38251c854abb3b2cf85c9c47d996c400f13c4"
+  },
+  "border_ring": {
+   "path": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2a_dist/A11p_s1/scores/g1056-s12345-b128-iid-val731a1997/g_region_border_ring.npy",
+   "sha256": "79695f2df98f36a3172f54e9f61612a82917bfa4d142094b26cd369f58617d47"
+  },
+  "border_zbin": {
+   "path": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2a_dist/A11p_s1/scores/g1056-s12345-b128-iid-val731a1997/g_region_border_zbin.npy",
+   "sha256": "57e229fc97fa182b1922b562c7e595e3e036d8c92f4259f472f8f0dc80456551"
+  },
+  "low_abar": {
+   "path": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2a_dist/A11p_s1/scores/g1056-s12345-b128-iid-val731a1997/g_region_low_abar.npy",
+   "sha256": "85dbdd8ed8699305a6898cf3ad82f130963754afa600905089e339986120cc8f"
+  },
+  "flagged": {
+   "path": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2a_dist/A11p_s1/scores/g1056-s12345-b128-iid-val731a1997/g_region_flagged.npy",
+   "sha256": "190cc103a98ea317b39906edaefb1356f8df731c4a7a8648db15fcd6f85c2d00"
+  },
+  "inner": {
+   "path": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2a_dist/A11p_s1/scores/g1056-s12345-b128-iid-val731a1997/g_region_inner.npy",
+   "sha256": "7fc77cc8c31076d1175bea7c1c21e057b801820785a7bd410db4615b467a3ecd"
+  },
+  "normalisation": {
+   "path": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2a_dist/A11p_s1/scores/g1056-s12345-b128-iid-val731a1997/g_region_normalisation.npy",
+   "sha256": "df2539eaabbb404d35d5a05544c050eb34ced5bbbc6c73150cb38e662a039f2a"
+  }
+ },
+ "n_hits": 4168192,
+ "identity_check": {
+  "parts_nll_vs_parts_sum_max_abs": 1.0080999345518649e-05,
+  "parts_nll_vs_registered_k64": {
+   "comparable": true,
+   "n": 14950,
+   "max_abs": 0.0,
+   "rms": 0.0,
+   "mean_values": 18.120185774162064,
+   "mean_target": 18.120185774162064,
+   "mean_diff": 0.0,
+   "n_above": {
+    "1e-06": 0,
+    "1e-05": 0,
+    "3e-05": 0,
+    "5e-05": 0,
+    "0.0001": 0,
+    "0.001": 0
+   },
+   "bit_identical": true,
+   "largest": [],
+   "strict_pass": true,
+   "relaxed_pass": true,
+   "p3_flag_events_above_5e-5": 0,
+   "tolerances": {
+    "event": 0.0001,
+    "mean": 1e-06,
+    "p3_flag": 5e-05,
+    "relaxed": "<= 3 events > 1e-4, none > 1e-3, rms <= 1e-5, means within 1e-6"
+   }
+  }
+ }
+}

@@ -1,0 +1,263 @@
+{
+ "name": "A11n_s1",
+ "stage": "m2a_dist",
+ "smoke": false,
+ "spec": {
+  "name": "A11n_s1",
+  "rung": "A11n",
+  "factory": "component",
+  "kwargs": {
+   "provider": "net",
+   "net_from": "m2a_dist/A11_s1"
+  },
+  "seed": 1,
+  "provider": "net",
+  "cls": "stage2",
+  "comparator": "A2n_s1",
+  "steps": 4000,
+  "lr": null,
+  "k_train": 16,
+  "init_eval": false,
+  "notes": "A11n = net version of A11"
+ },
+ "build_kwargs": {
+  "provider": "net",
+  "net_from": "m2a_dist/A11_s1"
+ },
+ "fit_config": {
+  "steps": 4000,
+  "lr": 0.001,
+  "lr_end": 6.666666666666667e-05,
+  "batch": 256,
+  "k_train": 16,
+  "fold": "iid",
+  "k_val": 64,
+  "eval_every": 500,
+  "selection": "last",
+  "ema_decay": null,
+  "smooth": 0.0,
+  "weight_decay": 0.0001,
+  "seed": 1,
+  "name": "A11n_s1",
+  "clip": 5.0,
+  "val_seed": 12345,
+  "val_batch": 128,
+  "fold_rng": "dedicated",
+  "deterministic": false
+ },
+ "fit": {
+  "name": "A11n_s1",
+  "config_hash": "480901b501ab0ffe",
+  "step": 4000,
+  "skipped_loss": 0,
+  "skipped_grad": 0,
+  "selection": "last",
+  "selected_step": 4000,
+  "selected_val": 18.12034673295292,
+  "final_val": 18.12034673295292,
+  "final_val_ema": null,
+  "best_val": 18.120109808548637,
+  "best_step": 1000,
+  "has_ema": false,
+  "resumed_from": null,
+  "seconds": 64.73069286346436,
+  "out_dir": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2a_dist/A11n_s1",
+  "model_path": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2a_dist/A11n_s1/model.pt"
+ },
+ "history": [
+  {
+   "step": 500,
+   "lr": 0.0009646172429855579,
+   "train_nll": 18.116547534942626,
+   "n_train_steps": 500,
+   "val": 18.120287789564866,
+   "val_ema": null,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 7.9158453941345215
+  },
+  {
+   "step": 1000,
+   "lr": 0.0008635755642566854,
+   "train_nll": 18.121537097930908,
+   "n_train_steps": 500,
+   "val": 18.120109808548637,
+   "val_ema": null,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 15.824549913406372
+  },
+  {
+   "step": 1500,
+   "lr": 0.0007122574995230093,
+   "train_nll": 18.11784880065918,
+   "n_train_steps": 500,
+   "val": 18.120915624242162,
+   "val_ema": null,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 23.75217294692993
+  },
+  {
+   "step": 2000,
+   "lr": 0.0005336998524385579,
+   "train_nll": 18.11639771270752,
+   "n_train_steps": 500,
+   "val": 18.120245485529054,
+   "val_ema": null,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 31.73696255683899
+  },
+  {
+   "step": 2500,
+   "lr": 0.00035508640614282804,
+   "train_nll": 18.117953216552735,
+   "n_train_steps": 500,
+   "val": 18.12046375395861,
+   "val_ema": null,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 39.638259410858154
+  },
+  {
+   "step": 3000,
+   "lr": 0.0002036094386994461,
+   "train_nll": 18.11689074707031,
+   "n_train_steps": 500,
+   "val": 18.120292180166594,
+   "val_ema": null,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 47.62443709373474
+  },
+  {
+   "step": 3500,
+   "lr": 0.0001023299452595232,
+   "train_nll": 18.11732271194458,
+   "n_train_steps": 500,
+   "val": 18.12036816517246,
+   "val_ema": null,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 56.684935569763184
+  },
+  {
+   "step": 4000,
+   "lr": 6.666681059839012e-05,
+   "train_nll": 18.117718357086183,
+   "n_train_steps": 500,
+   "val": 18.12034673295292,
+   "val_ema": null,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 64.72304058074951
+  }
+ ],
+ "val_mean": 18.12034673295292,
+ "k": 718,
+ "kl_map": 8.638238796265796e-06,
+ "checkpoint_sha256": "24cc2e99eb5accd311f9e0dd7c4149d099e90eba6ae5855333abc643f9ee760b",
+ "val_nll_sha256": "a02ec3472fa0c770d2b5fb50ba991e25f0a7eb67ab57b89f0d237d6400c0b452",
+ "build_seconds": 3.642416000366211,
+ "job_seconds": 69.95656180381775,
+ "sources_verified": {
+  "net_from": {
+   "run": "m2a_dist/A11_s1",
+   "model_sha256": "b7af15cc51265b2365a0d428c4c66c3421f5e2c2d96265961d6326960f6969c4",
+   "weights_sha256": "032642775d3de22a8be6dc024d9533666b9f19da6ae2d0caf44caf4dcba9d208",
+   "machine_id": "h200-g1056-97b197a7",
+   "trained_on": {
+    "machine_id": "h200-g1056-97b197a7",
+    "source": "trained in this job"
+   },
+   "row": {
+    "stage": "m2a_dist",
+    "name": "A11_s1",
+    "timestamp": "2026-11-28T15:52:28+00:00",
+    "stream_id": "g1056-s12345-b128-iid-val731a1997@h200-g1056-97b197a7",
+    "val_nll_sha256": "d307b5ba4f87b8c35d69c1761e4024989402f28a33d84ecfbc7023071d2f4395",
+    "checkpoint_sha256": "b7af15cc51265b2365a0d428c4c66c3421f5e2c2d96265961d6326960f6969c4"
+   }
+  }
+ },
+ "step0_parity": {
+  "source": "A11_s1",
+  "available": true,
+  "paired": {
+   "mean": 3.595447859237824e-06,
+   "se": 7.005329572093983e-06,
+   "n": 14950,
+   "z": 0.513244640703335
+  },
+  "max_abs_event": 0.010446548461914062,
+  "step0_val_mean": 18.120184273671946,
+  "array": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2a_dist/A11n_s1/step0/val_nll.npy",
+  "sha256": "37ec2b4ca724bda29f129c455395840fa6bb1a0116973652cb6a54f11adcc8ad"
+ },
+ "warnings": null,
+ "machine_id": "h200-g1056-97b197a7",
+ "machine_tag": {
+  "id": "h200-g1056-97b197a7",
+  "fields": {
+   "cublas_workspace_config": null,
+   "cuda": "13.0",
+   "cudnn": 92400,
+   "deterministic": true,
+   "draw": "native",
+   "gpu_name": "NVIDIA H200",
+   "launch_grid": 1056,
+   "max_threads_per_sm": 2048,
+   "python": "3.13.12",
+   "sm_count": 132,
+   "tf32_cudnn": false,
+   "tf32_matmul": false,
+   "torch": "2.14.0+cu130"
+  },
+  "settings_sha8": "f03f136f"
+ },
+ "stream_id": "g1056-s12345-b128-iid-val731a1997@h200-g1056-97b197a7",
+ "batch": {
+  "what": "run_m2a",
+  "machine_id": "h200-g1056-97b197a7",
+  "startup_tag": {
+   "id": "h200-g1056-97b197a7",
+   "fields": {
+    "cublas_workspace_config": null,
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "deterministic": true,
+    "draw": "native",
+    "gpu_name": "NVIDIA H200",
+    "launch_grid": 1056,
+    "max_threads_per_sm": 2048,
+    "python": "3.13.12",
+    "sm_count": 132,
+    "tf32_cudnn": false,
+    "tf32_matmul": false,
+    "torch": "2.14.0+cu130"
+   },
+   "settings_sha8": "f03f136f"
+  },
+  "host_id": "d9e68da0aed7",
+  "caps": {
+   "gpu_mem_cap_gb": 10.0,
+   "cpu_threads": 4,
+   "device_total_gb": 139.80242919921875,
+   "gpu_mem_fraction": 0.07152951531156858
+  },
+  "git": {
+   "commit": "6663966410761db32b8a31add8796b0dcee0f45a",
+   "clean": true,
+   "n_changed": 0,
+   "upstream": "6663966410761db32b8a31add8796b0dcee0f45a",
+   "head_equals_upstream": true
+  },
+  "pristine_mode": true,
+  "stage": "m2a_dist",
+  "smoke": false,
+  "out": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2a_dist",
+  "file_access_guard_active": true
+ },
+ "finished_utc": "2026-11-28T15:57:46+00:00"
+}
