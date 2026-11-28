@@ -2270,3 +2270,49 @@ jobs in the test copy", under the same caps as every campaign job.
 
 **First jobs in the test copy (26 Nov, 19:18 UTC):** validation parity — all checks passed, same means as the real
 run (18.118083954 / 18.120407104); reference set created. Each took 15 s.
+
+## 26. Rest of the Track B list on the H200 — table available, not yet gated (28 Nov 2026)
+
+**Reviews before the run.** Opus code review (`results/m2b_mlp/REVIEW.md` sections 1–8: NO-GO until the distillation
+starts were validation-blind; report defects), Fable rulings on the sensitive readings (section 9), fixes, Fable
+re-check (section 10: GO, no blocking finding). The user's two conditions of §23, item 7, were met.
+
+**Job.** `m2b_list` at commit `d31f6bd`, 14:41–15:12 UTC, exit 0: 31 runs, 8 EMA rows, 6 convergence reruns, report;
+45 new registry rows. No divergence, no hard stop. The scoring check passed for all 43 fits (fit value equal to the
+registry value, difference 0.0). Results: `results/machines/h200-g1056-97b197a7/runs/m2b_mlp/LIST_RESULTS.md`
+(commit `17bb126`).
+
+**Promotion against `mlp_std`: nothing is promoted.** Validation, 10⁻⁴ nat, paired SE, n = 14,950. The rule needs
+Δ ≤ −5 at 3 SE, better than the control B0 by more than 1 SE, and replication.
+
+| Rung (pre-registered primaries in bold) | Δ against `mlp_std` | Against its comparator |
+|---|---|---|
+| **B1d** distillation of the five-seed ensemble (two starts) | −1.63 ± 1.42, +0.70 ± 1.44 | B1d − E5: −0.81 ± 0.43, +1.52 ± 0.82 |
+| B1f distilled network fine-tuned on data | −1.44 ± 1.35 | +0.20 ± 0.50 against B1d |
+| B2a fine-tune with K = 16 (comparator) | +0.86 ± 1.12, +0.69 ± 0.84 | — |
+| **B2b** fine-tune with K = 64 | −3.50 ± 1.62, −3.92 ± 1.40 | **B2b − B2a: −4.37 ± 1.02, −4.61 ± 1.05** |
+| **B2c** stratified fold points | −2.38 ± 1.43, −2.63 ± 1.22 | **B2c − B2a: −3.24 ± 0.80, −3.32 ± 0.85** |
+| B3s scratch run with weight averaging | +11.2 ± 2.2, +16.1 ± 2.7 | — |
+| **B4f** front acceptance on the logits | +0.74 ± 1.06, +0.69 ± 1.01 | B4f − B2a: −0.12 ± 0.44, −0.22 ± 0.46 |
+| B4s, B4x other templates | +0.18 ± 0.81, +0.04 ± 0.82 | −0.77 ± 0.45, −0.91 ± 0.44 |
+| B5f smoothness penalty | +0.80 ± 0.77, +0.70 ± 0.81 | −0.16 ± 0.24, +0.01 ± 0.18 |
+| B6a 4×32 through the KL warm start (comparator) | +49.7 ± 5.3, +50.1 ± 4.7 | — |
+| **B6c** 4×64 | +45.5 ± 5.1, +59.3 ± 5.1 | B6c − B6a: −4.22 ± 1.31, **+9.19 ± 1.75** |
+| B-ceil, 28,417 weights, weight decay, all data | −0.81 ± 0.42 | — |
+
+- **K = 64 training and stratified fold points give replicated gains over K = 16 training** — −4.5 ± 1.0 and
+  −3.3 ± 0.8 on the two-seed means, about 4 SE on each seed — **but below the pre-registered threshold of −5.**
+  Under the Fable ruling on I11 (option (i), committed on 26 Nov, before this run) these comparisons do not count;
+  under the looser reading (−3 at 2 SE) both would. The user has not yet confirmed I11; confirming it now is a
+  decision taken after the data. This contradicts the Milestone 1 expectation that K is not a lever (§14).
+  The gain of B2b sits in the side-leaking events (−23 ± 2) while the contained events lose (+2.2 ± 1.1).
+- **Against `mlp_std` the K = 64 network is the best single network so far** (−3.5 ± 1.6 and −3.9 ± 1.4) and is
+  better than the control by 3 to 4 SE, but it does not meet Δ ≤ −5 at 3 SE.
+- **The capacity comparison is uninformative as run:** every network that went through the KL warm start ends 38 to
+  59 worse than `mlp_std`, the same-size comparator B6a included, and the two seeds of B6c − B6a disagree in sign.
+  The 1-SE rule finds no capacity eligible on both seeds: to Gate 1.
+- Distillation, the acceptance on the logits, the smoothness penalty: nulls. The scratch run with averaging is
+  worse. EMA rows differ from the last iterate by less than their SE.
+- Convergence: four of the eight primary runs moved by more than 0.5 over their last 1,000 steps and were re-run
+  with doubled steps together with their comparators; the rerun pairs are the pairs of record.
+- No run of record met promotion parts (a)–(c), so no guard evaluation was required.
