@@ -4718,7 +4718,7 @@
  },
  "rulings": {
   "I11": {
-   "status": "ruled: option (i), two separate statements [confirm - needs the user's confirmation]",
+   "status": "ruled: two separate statements; option (i), ruled on 26 Nov 2026 before the runs (commit `afc5f78`), confirmed by the user on 28 Nov 2026 after the data were seen",
    "function": "rule_primary_comparison (constant I11_READING)",
    "text": "promotion of a model against mlp_std only; a primary comparison counts iff seed-0 Delta <= -5 and <= -3 SE with replication on the comparison; options (iii) and (ii) printed, deciding nothing"
   },
@@ -4756,6 +4756,11 @@
    "status": "decided by the user on 28 Nov 2026 (PLAN section 27): option (beta)",
    "function": "rule_b1d_convergence (constant I4_OPTION)",
    "text": "(beta): companions with 12,000 KL steps (driver phase b1d_companions, not in the default list); the 6,000-step run is of record iff |Delta(12000 - 6000)| < 0.5, else the 12,000-step run; the KL trajectory of every B1d run is printed as under (alpha)"
+  },
+  "B6": {
+   "status": "ruled at Gate 1 (results/gates/gate1_track_b.md, criterion I; finding A1)",
+   "function": "rule_b6_void (constant B6_ROUTE_TOL)",
+   "text": "the primary comparison B6c - B6a and the 1-SE rule of B6 are void iff the route control B6a lies outside \u00b12 of mlp_std (its registered expectation) on either seed; the numbers stay printed, the verdict and the selection read void; no statement on capacity"
   }
  },
  "i11_reading": "i",
@@ -5105,8 +5110,8 @@
    "reason": "network finalist candidate designated by the user on 28 Nov 2026 (replicate: B2b_s1; promotion verdict of the rung unchanged: not promoted; guards in their own table)"
   },
   {
-   "row": "B6 (1-SE)",
-   "reason": "no capacity is eligible on both seeds (I17)"
+   "row": "B6 (B6c \u2212 B6a and 1-SE)",
+   "reason": "void - the route control B6a missed its registered expectation (within \u00b12 of `mlp_std`; measured B6a_s0 +49.70 \u00b1 5.31, B6a_s1 +50.08 \u00b1 4.69); the paired SE does not hold the optimisation noise; no statement on capacity (Gate 1, criterion I)"
   }
  ],
  "b0": {
@@ -6204,8 +6209,51 @@
      }
     }
    },
-   "promotion_of_the_rung": "not promoted"
+   "promotion_of_the_rung": "not promoted",
+   "registry_rows": {
+    "B2b_s0_x2": {
+     "timestamp": "2026-11-28T16:36:12+00:00",
+     "notes": "guard evaluation (AUDIT 4.2 note)"
+    },
+    "B2b_s1": {
+     "timestamp": "2026-11-28T16:38:41+00:00",
+     "notes": "guard evaluation (AUDIT 4.2 note)"
+    },
+    "B2a_s0_x2": {
+     "timestamp": "2026-11-28T16:38:47+00:00",
+     "notes": "guard evaluation (AUDIT 4.2 note)"
+    },
+    "B2a_s1": {
+     "timestamp": "2026-11-28T16:38:50+00:00",
+     "notes": "guard evaluation (AUDIT 4.2 note)"
+    }
+   }
   }
+ },
+ "b6_void": {
+  "control": "B6a",
+  "tolerance": 0.0002,
+  "control_vs_mlp": {
+   "B6a_s0": {
+    "mean": 0.0049696086003230165,
+    "se": 0.0005305271420232465,
+    "z": 9.367303209729577,
+    "n": 14950
+   },
+   "B6a_s1": {
+    "mean": 0.005008276298293302,
+    "se": 0.0004686096899925628,
+    "z": 10.687521844400587,
+    "n": 14950
+   }
+  },
+  "available": true,
+  "void": true,
+  "outside": [
+   "B6a_s0",
+   "B6a_s1"
+  ],
+  "text": "void - the route control B6a missed its registered expectation (within \u00b12 of `mlp_std`; measured B6a_s0 +49.70 \u00b1 5.31, B6a_s1 +50.08 \u00b1 4.69); the paired SE does not hold the optimisation noise; no statement on capacity"
  },
  "i4": {
   "option": "beta",
@@ -6374,5 +6422,55 @@
    }
   }
  },
- "created_utc": "2026-11-28T16:38:55+00:00"
+ "convergence_window": {
+  "B2b_s0": {
+   "from_step": 5000,
+   "to_step": 6000,
+   "n_evaluations": 5,
+   "range": 0.0001738005418054911
+  },
+  "B2b_s1": {
+   "from_step": 5000,
+   "to_step": 6000,
+   "n_evaluations": 5,
+   "range": 3.387693577394657e-05
+  },
+  "B2c_s0": {
+   "from_step": 5000,
+   "to_step": 6000,
+   "n_evaluations": 5,
+   "range": 0.00017694900665787827
+  },
+  "B2c_s1": {
+   "from_step": 5000,
+   "to_step": 6000,
+   "n_evaluations": 5,
+   "range": 5.918324193032731e-05
+  },
+  "B4f_s0": {
+   "from_step": 5000,
+   "to_step": 6000,
+   "n_evaluations": 5,
+   "range": 0.0002476877831298907
+  },
+  "B4f_s1": {
+   "from_step": 5000,
+   "to_step": 6000,
+   "n_evaluations": 5,
+   "range": 9.51423134694096e-05
+  },
+  "B6c_s0": {
+   "from_step": 5000,
+   "to_step": 6000,
+   "n_evaluations": 5,
+   "range": 0.0007054888364876888
+  },
+  "B6c_s1": {
+   "from_step": 5000,
+   "to_step": 6000,
+   "n_evaluations": 5,
+   "range": 0.0016291089520414914
+  }
+ },
+ "created_utc": "2026-11-28T20:16:18+00:00"
 }

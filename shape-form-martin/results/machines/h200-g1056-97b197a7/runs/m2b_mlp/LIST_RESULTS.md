@@ -58,7 +58,7 @@ B1 (E5, the teacher) vs mlp_std -0.83 ± 1.35; (a) no, (b) no, (c) yes. B1d − 
 
 ## Primary comparisons (statement Q, I11; never combined with promotion)
 
-| rung | row | pair used | Δ ± SE (z) | note | verdict: option (i) as ruled, AWAITING THE USER'S CONFIRMATION | option (i) | option (iii) (decides nothing) | replication (i): seed 1 ≤ −2.5 / same sign / mean ≤ −5 / alt. ≤ −3 SE | p < 2 GeV | p ≥ 2 GeV | contained | side-leaking |
+| rung | row | pair used | Δ ± SE (z) | note | verdict: option (i), ruled on 26 Nov 2026 before the runs (commit `afc5f78`), confirmed by the user on 28 Nov 2026 after the data were seen | option (i) | option (iii) (decides nothing) | replication (i): seed 1 ≤ −2.5 / same sign / mean ≤ −5 / alt. ≤ −3 SE | p < 2 GeV | p ≥ 2 GeV | contained | side-leaking |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | B1d | seed row | B1d_m11 − mlp_std | -1.63 ± 1.42 (z -1.15) |  | | | | | -19.51 ± 13.24 | +0.31 ± 0.64 | -1.46 ± 1.68 | -2.13 ± 2.60 |
 | B1d | seed row | B1d_m12 − mlp_std | +0.70 ± 1.44 (z +0.48) |  | | | | | +4.63 ± 13.44 | +0.27 ± 0.64 | +1.78 ± 1.72 | -2.42 ± 2.53 |
@@ -72,11 +72,11 @@ B1 (E5, the teacher) vs mlp_std -0.83 ± 1.35; (a) no, (b) no, (c) yes. B1d − 
 | B4f | seed row | B4f_s0_x2 − B2a_s0_x2 (rerun pair) | -0.12 ± 0.44 (z -0.27) |  | | | | | -2.88 ± 3.98 | +0.18 ± 0.22 | -0.79 ± 0.55 | +1.81 ± 0.60 |
 | B4f | seed row | B4f_s1_x2 − B2a_s1_x2 (rerun pair) | -0.22 ± 0.46 (z -0.49) |  | | | | | -3.74 ± 4.20 | +0.16 ± 0.22 | -0.41 ± 0.57 | +0.31 ± 0.63 |
 | B4f | two-seed mean | B4f_s0_x2 − B2a_s0_x2 + B4f_s1_x2 − B2a_s1_x2 | -0.17 ± 0.44 (z -0.39) |  | **does not count** | no | no | no / yes / no / no | | | | |
-| B6c | seed row | B6c_s0 − B6a_s0 | -4.22 ± 1.31 (z -3.24) | between −3 and −5 | | | | | -32.72 ± 9.62 | -1.14 ± 1.00 | -6.89 ± 1.41 | +3.46 ± 3.02 |
-| B6c | seed row | B6c_s1 − B6a_s1 | +9.19 ± 1.75 (z +5.25) |  | | | | | +43.72 ± 13.91 | +5.45 ± 1.22 | -5.47 ± 1.95 | +51.40 ± 3.75 |
-| B6c | two-seed mean | B6c_s0 − B6a_s0 + B6c_s1 − B6a_s1 | +2.48 ± 1.12 (z +2.21) |  | **does not count** | no | no | no / no / no / no | | | | |
+| B6c | seed row | B6c_s0 − B6a_s0 | -4.22 ± 1.31 (z -3.24) | between −3 and −5 | **void** | | | | -32.72 ± 9.62 | -1.14 ± 1.00 | -6.89 ± 1.41 | +3.46 ± 3.02 |
+| B6c | seed row | B6c_s1 − B6a_s1 | +9.19 ± 1.75 (z +5.25) |  | **void** | | | | +43.72 ± 13.91 | +5.45 ± 1.22 | -5.47 ± 1.95 | +51.40 ± 3.75 |
+| B6c | two-seed mean | B6c_s0 − B6a_s0 + B6c_s1 − B6a_s1 | +2.48 ± 1.12 (z +2.21) |  | **void - the route control B6a missed its registered expectation (within ±2 of `mlp_std`; measured B6a_s0 +49.70 ± 5.31, B6a_s1 +50.08 ± 4.69); the paired SE does not hold the optimisation noise; no statement on capacity** | no | no | no / no / no / no | | | | |
 
-Option (i) is the ruling (REVIEW.md 9.1, I11) and needs the user's confirmation; options (iii) and (ii) (the Δ ± SE columns) are printed beside it and decide nothing. Headers: (i) ≤ −5, ≤ −3 SE, replicated; (iii) ≤ −3, ≤ −2 SE, half −1.5, mean −3.
+Option (i) is the ruling (REVIEW.md 9.1, I11) - option (i), ruled on 26 Nov 2026 before the runs (commit `afc5f78`), confirmed by the user on 28 Nov 2026 after the data were seen; options (iii) and (ii) (the Δ ± SE columns) are printed beside it and decide nothing. Headers: (i) ≤ −5, ≤ −3 SE, replicated; (iii) ≤ −3, ≤ −2 SE, half −1.5, mean −3.
 
 ## Guards (bulk-restricted and other guard numbers; own table; J-a / J-b: three values)
 
@@ -86,7 +86,7 @@ No run of record met the promotion parts (a)-(c); no guard evaluation was requir
 
 ## Guards requested by the user for a finalist candidate (B2b); the promotion verdict of this rung is unchanged: not promoted
 
-Request of 2026-11-28: finalist candidate by the user's decision of 28 Nov 2026; not promoted by the rule of PLAN section 6. Runs of record B2b_s0_x2, B2b_s1; comparators of record B2a_s0_x2, B2a_s1 (pairs of record: B2b_s0_x2 − B2a_s0_x2; B2b_s1 − B2a_s1). These evaluations were not required by the rule (no run of record of the rung met promotion parts (a)-(c)); they decide nothing in the promotion or primary-comparison columns. Three values per guard as ruled (J-a, J-b).
+Request of 2026-11-28 (requested after the K = 64 result had been seen; diagnostics outside the promotion rule and outside the multiple-testing accounting): finalist candidate by the user's decision of 28 Nov 2026; not promoted by the rule of PLAN section 6. Runs of record B2b_s0_x2, B2b_s1; comparators of record B2a_s0_x2, B2a_s1 (pairs of record: B2b_s0_x2 − B2a_s0_x2; B2b_s1 − B2a_s1). These evaluations were not required by the rule (no run of record of the rung met promotion parts (a)-(c)); they decide nothing in the promotion or primary-comparison columns. Three values per guard as ruled (J-a, J-b). The registry rows of these evaluations - B2b_s0_x2 (2026-11-28T16:36:12+00:00), B2b_s1 (2026-11-28T16:38:41+00:00), B2a_s0_x2 (2026-11-28T16:38:47+00:00), B2a_s1 (2026-11-28T16:38:50+00:00) - are requested evaluations; their registry note reads "guard evaluation (AUDIT 4.2 note)" although they were not rule-driven (the registry is append-only). The verdicts printed for the comparators B2a_s0_x2, B2a_s1 against `mlp_std` are verdicts on a comparison without a gain and carry no meaning.
 
 Model-level statement (against `mlp_std`):
 
@@ -108,14 +108,14 @@ Gate 1: **B2b_s0_x2** (replicate B2b_s1) - network finalist candidate designated
 
 ## 1-SE rule (B6; I17: per seed, then eligibility on both seeds)
 
-- seed 0 (B6a: B6a_s0, B6b: B6b_s0, B6c: B6c_s0): best B6b, eligible ['B6b'], selected B6b
-- seed 1 (B6a: B6a_s1, B6b: B6b_s1, B6c: B6c_s1): best B6a, eligible ['B6a'], selected B6a
-- combined: **no automatic selection - to Gate 1 (no capacity is eligible on both seeds)**; eligible on both seeds []
+- seed 0 (B6a: B6a_s0, B6b: B6b_s0, B6c: B6c_s0): best B6b, eligible ['B6b'], selected: void
+- seed 1 (B6a: B6a_s1, B6b: B6b_s1, B6c: B6c_s1): best B6a, eligible ['B6a'], selected: void
+- combined: **void - the route control B6a missed its registered expectation (within ±2 of `mlp_std`; measured B6a_s0 +49.70 ± 5.31, B6a_s1 +50.08 ± 4.69); the paired SE does not hold the optimisation noise; no statement on capacity**; eligible on both seeds []
 
 ## Listed for Gate 1 / for the user (not decided automatically)
 
 - B2b_s0_x2: network finalist candidate designated by the user on 28 Nov 2026 (replicate: B2b_s1; promotion verdict of the rung unchanged: not promoted; guards in their own table)
-- B6 (1-SE): no capacity is eligible on both seeds (I17)
+- B6 (B6c − B6a and 1-SE): void - the route control B6a missed its registered expectation (within ±2 of `mlp_std`; measured B6a_s0 +49.70 ± 5.31, B6a_s1 +50.08 ± 4.69); the paired SE does not hold the optimisation noise; no statement on capacity (Gate 1, criterion I)
 
 ## B1d convergence (I4: option (beta), the user's decision of 28 Nov 2026)
 
@@ -158,18 +158,20 @@ Option (beta): companions with 12,000 KL steps; the 6,000-step run is of record 
 
 ## Convergence (AUDIT 4.0)
 
-- B2b_s0: moved 1.49 over 1000 steps -> NOT converged, reruns ['B2b_s0_x2', 'B2a_s0_x2']
-- B2b_s1: moved 0.26 over 1000 steps -> converged
-- B2c_s0: moved 1.53 over 1000 steps -> NOT converged, reruns ['B2c_s0_x2', 'B2a_s0_x2']
-- B2c_s1: moved 0.49 over 1000 steps -> converged
-- B4f_s0: moved 2.25 over 1000 steps -> NOT converged, reruns ['B4f_s0_x2', 'B2a_s0_x2']
-- B4f_s1: moved 0.89 over 1000 steps -> NOT converged, reruns ['B4f_s1_x2', 'B2a_s1_x2']
-- B6c_s0: moved 0.19 over 1000 steps -> converged
-- B6c_s1: moved 0.28 over 1000 steps -> converged
+Definition (run_m2b_list.phase_converge, fixed before the data): the move is the endpoint difference of the validation mean over the last 1,000 steps, |val(last evaluation) − val(last evaluation at least 1,000 steps earlier)| (two evaluations); converged iff the move is below 0.5. Beside each move: the range (max − min) of the validation means of all evaluations inside that window, endpoints included (from the fit history; description, it decides nothing).
+
+- B2b_s0: moved 1.49 over 1000 steps (range in the window 1.74, 5 evaluations) -> NOT converged, reruns ['B2b_s0_x2', 'B2a_s0_x2']
+- B2b_s1: moved 0.26 over 1000 steps (range in the window 0.34, 5 evaluations) -> converged
+- B2c_s0: moved 1.53 over 1000 steps (range in the window 1.77, 5 evaluations) -> NOT converged, reruns ['B2c_s0_x2', 'B2a_s0_x2']
+- B2c_s1: moved 0.49 over 1000 steps (range in the window 0.59, 5 evaluations) -> converged
+- B4f_s0: moved 2.25 over 1000 steps (range in the window 2.48, 5 evaluations) -> NOT converged, reruns ['B4f_s0_x2', 'B2a_s0_x2']
+- B4f_s1: moved 0.89 over 1000 steps (range in the window 0.95, 5 evaluations) -> NOT converged, reruns ['B4f_s1_x2', 'B2a_s1_x2']
+- B6c_s0: moved 0.19 over 1000 steps (range in the window 7.05, 5 evaluations) -> converged
+- B6c_s1: moved 0.28 over 1000 steps (range in the window 16.29, 5 evaluations) -> converged
 
 ## Rulings applied (results/m2b_mlp/REVIEW.md section 9.1; one function each in this script)
 
-- **I11** (ruled: option (i), two separate statements [confirm - needs the user's confirmation]; `rule_primary_comparison (constant I11_READING)`): promotion of a model against mlp_std only; a primary comparison counts iff seed-0 Delta <= -5 and <= -3 SE with replication on the comparison; options (iii) and (ii) printed, deciding nothing
+- **I11** (ruled: two separate statements; option (i), ruled on 26 Nov 2026 before the runs (commit `afc5f78`), confirmed by the user on 28 Nov 2026 after the data were seen; `rule_primary_comparison (constant I11_READING)`): promotion of a model against mlp_std only; a primary comparison counts iff seed-0 Delta <= -5 and <= -3 SE with replication on the comparison; options (iii) and (ii) printed, deciding nothing
 - **I12** (ruled [within]; `rule_better_than_b0`): paired SE against the per-event mean of the three controls, no between-seed term; Delta against each control and the controls' seed sd printed as description
 - **I13** (ruled [within]; `rule_replication`): the Delta part only in both clauses: seed 1 <= -2.5 with the same sign, two-seed mean <= -5; the version with <= -3 SE is a labelled alternative; a disagreement goes to the user
 - **I17** (ruled [within]; `rule_one_se`): per seed, then eligibility on both seeds; fewest weights among the eligible; none: to Gate 1
@@ -177,3 +179,4 @@ Option (beta): companions with 12,000 KL steps; the 6,000-step run is of record 
 - **J-b** (ruled [within]; `rule_g_region`): passed iff main < 0 and mean(flagged - 0.5 main) >= 0; resolved at 2 SE; three values
 - **B1d** (ruled [within]; `b1d_anomaly, B1D_REPLICATION_LABEL`): (d) on the two starts, labelled; B1d - E5 printed; a B1d run meeting (a)-(c) while E5 does not is an anomaly for Gate 1
 - **I4** (decided by the user on 28 Nov 2026 (PLAN section 27): option (beta); `rule_b1d_convergence (constant I4_OPTION)`): (beta): companions with 12,000 KL steps (driver phase b1d_companions, not in the default list); the 6,000-step run is of record iff |Delta(12000 - 6000)| < 0.5, else the 12,000-step run; the KL trajectory of every B1d run is printed as under (alpha)
+- **B6** (ruled at Gate 1 (results/gates/gate1_track_b.md, criterion I; finding A1); `rule_b6_void (constant B6_ROUTE_TOL)`): the primary comparison B6c - B6a and the 1-SE rule of B6 are void iff the route control B6a lies outside ±2 of mlp_std (its registered expectation) on either seed; the numbers stay printed, the verdict and the selection read void; no statement on capacity

@@ -2635,3 +2635,38 @@ the candidates).
 what A11 gained, and whether the model changes (exact integration, halo) are worth more, less or the same under
 K = 64 training. They cannot make "cleaner" a like-for-like statement in the registered sense: the criterion of §5
 compares with the legacy formula as it stands, and that verdict is not re-opened by an unregistered run.
+
+## 33. Milestone 2 reached (28 Nov 2026, 20:20 UTC)
+
+**The last condition of Gate 1 is met.** The status text of the Track B table of record is corrected (Track B
+finding A1): Fable re-check GO with no (A) or (B) finding (`results/m2b_mlp/REVIEW.md` section 12); report-only
+re-issue on the H200 in the clean clone at `48328f7` (job `m2b_report_a1`, 20:16 UTC, exit 0, no fit, no guard
+evaluation, no GPU lock). The table has the SHA-256 the re-check predicted (`3aceee12…619f`); in `list_results.json`
+no number or boolean changed and none was removed (4 text leaves changed, 58 leaves added: the B6 void record, the
+convergence windows, the names of the requested registry rows, the B6 ruling); the registry is unchanged (191 rows),
+and only the two report files changed in the output folder. The table now states: I11 reading (i), ruled on 26 Nov
+before the runs and confirmed by the user on 28 Nov after the data; the guards of B2b as requested after the K = 64
+result had been seen; B6 as void; the convergence definition with the range of each window. The earlier issue of the
+table stays in the history at `fd1b40b`.
+
+**Incident under §23, item 13 (failed unit test), logged.** In the H200 test copy the Track B test file gave 30
+passed, 1 skipped, 1 failed (`test_batch1_runs_recognised_and_sources_verified_on_the_h200_records`,
+`FileNotFoundError` on a B1d per-event array). Nobody fixed or re-ran it before the ruling. Independent ruling (REVIEW
+section 12.4): strictly a test-fixture matter — the test copy holds tracked files only and no per-event arrays; the
+line fails since the companion rows of `fd1b40b` exist, with unchanged code; no production code and no tolerance is
+involved; in the real output root every row has its array. The permitted fix (two statements moved under the
+existing guard, no assertion or expected value changed) was applied exactly as ruled (test file SHA-256
+`56c904cf…`), and the file was re-run once in the test copy: 31 passed, 1 skipped, as the ruling predicted.
+
+**Milestone 2 — state of record.** Gate 1: `results/gates/gate1.md` with `gate1_track_a.md` and `gate1_track_b.md`,
+both PASS WITH AMENDMENTS, all conditions met. Track A: §31 (finalist A11k, frozen object `A11k_s0`, subject to the
+escalation rule of §32 until the K = 64 controls are in). Track B: §30, §26, §29 (nothing promoted; network finalist
+candidate `B2b_s0_x2` by the user's designation). User decisions after the gate: §32.
+
+**Next**
+1. The K = 64 controls A0k and A2sk (driver change in preparation → Fable re-check → H200 → table of their own →
+   escalation rule).
+2. PySR: targets on the frozen Track A finalist (refits at K = 64; trajectory targets without the uninformative
+   rows), the one-seed pilot, Gate 2-pilot.
+3. Code for the θ track (trained arms at K = 64) and the geometry arm (E7); `final_test.py` and `LOCK.json` (E8)
+   with the entries fixed in §31 and §32.

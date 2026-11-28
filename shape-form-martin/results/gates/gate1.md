@@ -76,7 +76,9 @@ split. No finding of either review changes a number, a rule outcome or a decisio
 |---|---|---|
 | A-A1 | the "cleaner" statement carries the K decomposition wherever it is quoted | met by this file and by the Milestone 2 entry of `PLAN.md` |
 | A-A2 | frozen object, guards against the formula, short-event behaviour on record | met by this file and by the Milestone 2 entry of `PLAN.md` |
-| B-A1 | status text of the Track B table of record corrected (re-issue, numbers unchanged) | **open** — fix in preparation; re-check and report-only re-issue to follow |
+| B-A1 | status text of the Track B table of record corrected (re-issue, numbers unchanged) | **met** — re-check GO (`results/m2b_mlp/REVIEW.md` section 12); report-only re-issue on the machine of record on 28 Nov 2026, 20:16 UTC: table SHA-256 `3aceee12…619f` as predicted by the re-check, no number or boolean of `list_results.json` changed, none removed, registry unchanged (191 rows) |
+
+**All three conditions are met: Milestone 2 is reached (28 November 2026).**
 
 ## Carried to later steps
 
