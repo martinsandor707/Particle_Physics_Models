@@ -2338,3 +2338,56 @@ registry value, difference 0.0). Results: `results/machines/h200-g1056-97b197a7/
 
 Code for the two additions is with the Track B worker; a Fable re-check precedes the H200 job
 (`run_m2b_list.py b1d_companions guards report`).
+
+## 28. Stage 2 of Track A on the H200 — table available, not yet gated (28 Nov 2026)
+
+**Sequence** (clone at commit `6663966`, Track A code as re-checked at `5a61c1f`; every step exit 0):
+step 1, conditional controls (neither triggered), the new guard line for the 27 Stage-1 guard targets and the
+re-issued Stage-1 report; step 2, comparison with the approved table — 9 differing paths, all allow-listed, no number
+differs; step 3, approval file with the user's recorded decisions (content A9, A9r excluded, waiver for `low_abar`,
+A11p share ½); step 4, `stage2`, 15:50–16:12 UTC: A11 (3 seeds), A11k (2), A11n (2), guards, A11p screen and fits,
+report. 22 new registry rows, no divergence. Results:
+`results/machines/h200-g1056-97b197a7/runs/m2a_dist/RESULTS_stage2.md` (commit `091979e`).
+
+**Training on the H200 is reproducible:** A11_s0 and A11_s1 equal A9_s0 and A9_s1 bit for bit (largest per-event
+difference 0). Seed 2 of A11, the only new replication, gives −4.70 ± 0.90 against A2s.
+
+**Results** (validation, 10⁻⁴ nat, paired SE, n = 14,950; two seeds)
+
+| Model | Constants | Validation NLL | Against A11 | Against A2s | Against the legacy formula |
+|---|---|---|---|---|---|
+| A11 = A2s + detector-frame halo | 104 | 18.120189, 18.120181 | — | −4.67 ± 0.88, −4.66 ± 0.89 | −2.18 ± 1.26, −2.27 ± 1.26 |
+| **A11k** = A11 trained with K = 64 | 104 | **18.119713, 18.119701** | **−4.76 ± 0.94, −4.79 ± 0.98** | −9.43 ± 1.30, −9.45 ± 1.33 | **−6.95 ± 1.41, −7.06 ± 1.45** |
+| A11p = A11 with five coefficients pruned | 99 | 18.120196, 18.120186 | +0.07 ± 0.07, +0.05 ± 0.07 | −4.60 ± 0.90, −4.61 ± 0.90 | −2.12 ± 1.27, −2.22 ± 1.27 |
+| A11n = network version of A11 | 718 | 18.120352, 18.120347 | +1.63 ± 1.18, +1.66 ± 1.22 | — | −0.55 ± 1.68, −0.61 ± 1.69 |
+
+- **Finalist by the rule of the review (1-SE per seed, eligible on both, fewest constants): A11k.** It is the only
+  candidate within 1 SE of the best on both seeds.
+- **"Cleaner" than the legacy formula: yes, by the first clause** — at least 3 better with replication (two-seed mean
+  −7.00). The second clause (at most 90 constants) is met by no model. Gate 1 decides.
+- **Guards of A11k (against A2s): all passed, no waiver needed.** G-K −13.18 ± 1.25 and −13.39 ± 1.27 — the gain
+  *grows* at K = 1024, so it is not a smoothing artefact of the K = 64 evaluation; G-bulk −9.66 ± 1.28 and
+  −9.65 ± 1.31; G-region not failed (flagged share 0.26; the clean inner cells carry −6.8 ± 1.1); normalisation term
+  −0.14 ± 0.02. A11k − A11 by stratum: side-leaking events −24.5 ± 2.2, contained events +2.1 ± 1.0, p < 2 GeV
+  −23.6 ± 6.4, short events −21 ± 17.
+- **Against the MLP the best closed form is now about +16.3** (the legacy formula is +23.2): about 30 % of the gap is
+  closed.
+- **A11p is accepted:** equal NLL to A11 on both seeds, and the short events are not hurt (difference −2.1 ± 2.3 and
+  −2.6 ± 2.2; U1 and U2 met). Five coefficients are removed (degrees of `s_1`, `sp_z`, `logit_end` reduced);
+  a sixth passed the registered rule and was vetoed by the short-event screen (`logit_far`, degree 3). With 99
+  constants it does not reach the 90 needed for the second "cleaner" clause.
+- **A11n does not beat the polynomial models** (no escalation).
+- A11 with the waiver: G-K and G-bulk passed on all three seeds; G-region failed as registered (share 0.71–0.72),
+  inside the waived class (the new line: share 0.16–0.17, margin +1.57 ± 0.41).
+
+**The same K = 64 effect in both tracks.** Training with the evaluation's K instead of K = 16 gains −4.8 for the
+closed form (A11k − A11) and −4.4 to −4.6 for the network (B2b − B2a, §26). The Milestone 1 audit had concluded that
+K is not a lever (§14); these runs contradict that for training. The first inspection of the plan (§2, finding 5)
+had named the mismatch between K = 16 training and K = 64 evaluation as a real lever.
+
+**For Gate 1:** A11k_s1 moved 0.59 over its last window (limit 0.5) and is marked "not converged"; no rerun rule
+exists for Stage 2. The guard verdicts printed for A11p against A11 ("FAILED", "not covered") are verdicts on a
+comparison without a gain and carry no meaning; the report should say so. The two open checks of §24 (quadrature of
+the halo component; density difference at the short events' deep hits) remain. The stall of the host-side guard
+step is identified: the kernel reported 43 to 50 s of memory-pressure stall in the two cases caught by the timing
+record (no swap, no page faults, 1.5 TB available); it costs time only.
