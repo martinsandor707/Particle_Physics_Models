@@ -2391,3 +2391,56 @@ comparison without a gain and carry no meaning; the report should say so. The tw
 the halo component; density difference at the short events' deep hits) remain. The stall of the host-side guard
 step is identified: the kernel reported 43 to 50 s of memory-pressure stall in the two cases caught by the timing
 record (no swap, no page faults, 1.5 TB available); it costs time only.
+
+## 29. Track B: companion distillation runs and the requested guards of B2b — not yet gated (28 Nov 2026)
+
+**Review and job.** Fable re-check of commit `3d50177`: GO, no blocking finding, six (C) remarks
+(`results/m2b_mlp/REVIEW.md` section 11; commit `d7994db`). Job `m2b_b1dc_guards` in the clean clone at `d7994db`
+(driver as re-checked), 16:34–16:38 UTC, exit 0. Registry 185 → 191 rows, append-only. The log meets every point of
+the reviewer's list: the companions follow the 6,000-step runs' KL trajectory exactly up to step 4,800; the guard
+request names exactly the four runs; the scoring check covers 43 fits with difference 0.0; the guard log holds only
+the Parquet-reader import line. One timing warning (host-side G-region work 104 s, memory-pressure stall 67 s) — a
+timing note. The re-issued table differs from the table of `17bb126` only where expected. Results: commit `fd1b40b`.
+
+**I4, option (β).** 12,000 − 6,000 KL steps: +0.27 ± 0.16 (start `s2_seed11`) and −0.01 ± 0.17 (start `s2_seed12`),
+both below 0.5: **the 6,000-step runs stay of record**; B1d is unchanged (not promoted).
+
+**Guards of the finalist candidate B2b (requested by the user, §27; own tables; validation, 10⁻⁴ nat, paired SE).**
+The promotion verdict is unchanged: not promoted. Guard columns are other metrics than the report metric and are
+never put in one column or delta with it.
+
+| Statement | Report metric (K = 64) | G-K (K = 1024) | G-bulk (stratum, n = 14,784) | G-region (flagged share; margin) | Together |
+|---|---|---|---|---|---|
+| `B2b_s0_x2` − `mlp_std` | −3.50 ± 1.62 | −7.37 ± 1.53 | −4.44 ± 1.59 | −0.34; +2.95 ± 0.80 | passed |
+| `B2b_s1` − `mlp_std` | −3.92 ± 1.40 | −7.77 ± 1.32 | −4.87 ± 1.39 | −0.28; +3.05 ± 0.69 | passed |
+| `B2b_s0_x2` − `B2a_s0_x2` | −4.37 ± 1.02 | −8.26 ± 0.88 | −4.65 ± 0.99 | −0.44; +4.09 ± 0.50 | passed |
+| `B2b_s1` − `B2a_s1` | −4.61 ± 1.05 | −8.72 ± 0.93 | −5.25 ± 1.03 | −0.49; +4.56 ± 0.52 | passed |
+
+- **The gain grows at K = 1024** (about twice the K = 64 value), as for the closed form A11k (§28): it is not produced
+  by evaluating at the training K. Read as a difference of Jensen biases (§13), a network trained at K = 64 is
+  sharper and pays more of that bias at K = 64 than at K = 1024.
+- **It persists in the bulk** and **does not come from the flagged cells**: deep, border and low-acceptance cells are
+  a net loss (negative flagged share). Normalisation term +0.07 ± 0.03 and +0.00 ± 0.03; mass beyond `z_b` 0.00311
+  against 0.00311 for the comparator.
+- The orchestrator recomputed the K = 64, K = 1024 and bulk differences of both pairs and against `mlp_std` from the
+  copied per-event arrays with numpy; all equal the table.
+- The verdicts printed for the comparators `B2a_*` against `mlp_std` ("undecided", "failed") are verdicts on a
+  comparison without a gain and carry no meaning (as for A11p in §28).
+- These guards were requested after the K = 64 result had been seen: diagnostics for Gate 1, outside the promotion rule.
+- Review remark C1, recorded: the four registry rows of these evaluations carry the note "guard evaluation
+  (AUDIT 4.2 note)", the wording of rule-driven guards; the registry is append-only and no code reads the note. The
+  label of record is in `list_decisions.json` and in the table.
+
+**I11 — decided by the user on 28 Nov 2026: option (i) is confirmed**, as ruled by Fable on 26 Nov (commit
+`afc5f78`) before the runs existed. A primary comparison counts iff seed 0 gives Δ ≤ −5 and ≤ −3 SE, seed 1 gives
+Δ ≤ −2.5 with the same sign and the two-seed mean is ≤ −5; it is kept separate from promotion. **None of the four
+comparisons counts:** B2b − B2a −4.37 ± 1.02 and −4.61 ± 1.05 (mean −4.49 ± 1.03); B2c − B2a −3.24 ± 0.80 and
+−3.32 ± 0.85 (mean −3.28 ± 0.82); B4f − B2a −0.12 ± 0.44 and −0.22 ± 0.46; B6c − B6a −4.22 ± 1.31 and +9.19 ± 1.75.
+The first two are reported as replicated gains at about 4 SE (significant after correction over the six primaries)
+below the pre-registered size threshold. The confirmation was given after the data were seen; it keeps the reading
+that was fixed before them, and the user had the three readings with the data under each before deciding (brief:
+`OPEN_DECISIONS.md`, a working file, not tracked). No run, promotion or finalist changes; the constant
+`I11_READING` already is "i". The table of record still says "awaiting the user's confirmation" in the header of
+that column; the wording is corrected with the next re-issue of the report, together with what Gate 1 asks for.
+
+**Next:** Gate 1 (Fable, fresh context) on Tracks A and B.
