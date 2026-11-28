@@ -9,8 +9,9 @@ stream (tags checked); untagged laptop rows are never read. Exit 3 with a "HARD 
 (the scoring check below), 0 otherwise.
 
 Rules: the pre-registered text (PLAN 6, AUDIT 4.0 / 4.2) in the readings RULED by the second reviewer
-(results/m2b_mlp/REVIEW.md section 9.1). One function per ruling (RULINGS lists them); [confirm] items carry a
-constant that the user's answer changes (I11_READING, I4_OPTION) and nothing else.
+(results/m2b_mlp/REVIEW.md section 9.1) and the Gate 1 ruling on B6 (results/gates/gate1_track_b.md, criterion I).
+One function per ruling (RULINGS lists them); the two items that were with the user carry a constant (I11_READING,
+I4_OPTION) and nothing else; both are decided (I11: I11_CONFIRMATION; I4: option (beta), 28 Nov 2026).
     promotion of a MODEL, against mlp_std only (I11, statement P), part by part:
         (a) Delta vs mlp_std <= -5            (b) Delta vs mlp_std <= -3 SE
         (c) I12: d_e = run(e) - (1/3) sum_k b0h_seed-k(e); Delta_B0 = mean(d), SE = sd(d, ddof 1)/sqrt(n); (c) iff
@@ -33,7 +34,8 @@ constant that the user's answer changes (I11_READING, I4_OPTION) and nothing els
             Gate 1" (neither promoted nor rejected). A B1d run meeting (a)-(c) while its teacher E5 does not:
             "anomaly - Gate 1" (not promoted automatically). Evaluated for the primaries' runs of record only; every
             other row prints "n/a (<class>)" (review B3) and the multiplicity sentence.
-    primary comparisons (I11, statement Q; option (i) as ruled, NEEDS THE USER'S CONFIRMATION): B1d vs mlp_std;
+    primary comparisons (I11, statement Q; option (i), ruled on 26 Nov 2026 before the runs, confirmed by the user on
+        28 Nov 2026 after the data were seen): B1d vs mlp_std;
         B2b - B2a, B2c - B2a, B4f - B2a, B6c - B6a, same seed. A comparison counts iff seed-0 Delta <= -5 and
         <= -3 SE and the replication rule (I13) holds on the comparison. Never combined with promotion: a promoted
         model whose comparison does not count is promoted as a model and "the mechanism is not shown". Printed
@@ -43,6 +45,9 @@ constant that the user's answer changes (I11_READING, I4_OPTION) and nothing els
     1-SE rule (I17): per seed, sfm.stats.one_se_select over B6a, B6b, B6c (pairs of record); a capacity is eligible
         if eligible on both seeds; the selection is the eligible capacity with the fewest weights; if none is
         eligible on both seeds: "no automatic selection - to Gate 1".
+    B6 void (Gate 1, criterion I; rule_b6_void): the primary comparison B6c - B6a and the 1-SE rule of B6 are void
+        iff the route control B6a lies outside +-2 of mlp_std (its registered expectation) on either seed. The
+        numbers stay printed; only the verdict and the selection text read "void".
     convergence reruns (review B2): where <name>_x2 exists it is the run of record, with its comparator's rerun, for
         (a)-(e), the primary comparisons, replication, the 1-SE rule and the guard candidates; the original is printed
         as "not converged, NOT used by the rules"; a column names the pairs used when the seeds mix an original and a
@@ -51,7 +56,9 @@ constant that the user's answer changes (I11_READING, I4_OPTION) and nothing els
         12,000 KL steps (phase b1d_companions of the driver); the 6,000-step run is of record iff
         |Delta(12000 - 6000)| < 0.5, else the 12,000-step run (without a registered companion: the 6,000-step run,
         with a note). The KL trajectory as logged is printed for every B1d run.
-    guards requested by the user (run_m2b_list.USER_REQUESTED_GUARDS; for B2b, the user's decision of 28 Nov 2026):
+    guards requested by the user (run_m2b_list.USER_REQUESTED_GUARDS; for B2b, the user's decision of 28 Nov 2026,
+        made after the K = 64 result had been seen; diagnostics outside the promotion rule and outside the
+        multiple-testing accounting; their registry rows are named with their registry note):
         for the runs of record of the rung and their comparators of record, in their OWN table, never in the
         promotion columns: the three-valued verdicts (J-a, J-b) against mlp_std (model-level statement) and for the
         comparison with the comparator of record (mechanism-level statement: the same persistence and G-region
@@ -64,6 +71,8 @@ constant that the user's answer changes (I11_READING, I4_OPTION) and nothing els
         hard stop before any table is written.
     B3: EMA stream minus last iterate of the same run. B-ceil: the registered last iterate, and the minimum of the
         validation trajectory (K = 64 means at every 100 steps; selected on validation and therefore optimistic).
+    convergence (AUDIT 4.0, decided by the driver's phase converge): the definition is printed, and beside each move
+        the range (max - min) of the validation means inside its window, from the fit history (description only).
     secondary columns (AUDIT 4.0, never selection criteria): p < 2 GeV / p >= 2 GeV; contained / side-leaking events.
 Nulls and negative results are printed as measured. Report-metric and bulk-restricted (guard) numbers are in separate
 tables.
@@ -71,6 +80,7 @@ tables.
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -88,10 +98,16 @@ E4 = 1e4
 ALT_GAIN, ALT_Z = -3e-4, -2.0                  # I11 option (iii): the Track A keep rule (-3, -2 SE; half -1.5)
 RESOLVED_Z = 2.0                               # guards: "called resolved only at 2 SE" (PLAN 13)
 B1D_CONV_TOL = 0.5e-4                          # I4 option (beta)
-I11_READING = "i"                              # [confirm] the ruled option; the user's answer changes only this
+I11_READING = "i"                              # the ruled option, confirmed by the user (I11_CONFIRMATION)
+I11_CONFIRMATION = ("option (i), ruled on 26 Nov 2026 before the runs (commit `afc5f78`), confirmed by the user on "
+                    "28 Nov 2026 after the data were seen")
 I4_OPTION = "beta"                             # the user's decision of 28 Nov 2026 (PLAN section 27): option (beta)
 LIST_PRIMARY_RUNGS = ("B1d", "B2b", "B2c", "B4f", "B6c")
 COMPARISONS = (("B1d", "mlp_std"), ("B2b", "B2a"), ("B2c", "B2a"), ("B4f", "B2a"), ("B6c", "B6a"))
+B6_COMPARISON = ("B6c", "B6a")                 # Gate 1, criterion I: the capacity comparison and its route control
+B6_ROUTE_TOL = 2e-4                            # registered expectation of the route control: within ±2 of mlp_std
+REQUESTED_GUARDS_NOTE = ("requested after the K = 64 result had been seen; diagnostics outside the promotion rule and "
+                         "outside the multiple-testing accounting")
 B1D_REPLICATION_LABEL = "replicated over starting networks (one teacher)"
 B1D_REPLICATION_NOTE = ("both B1d runs distil the same teacher (E5, one realisation) on the same grid; part (d) shows "
                         "that the result does not depend on the start, it does not replicate E5")
@@ -101,7 +117,7 @@ MULTIPLICITY_NOTE = ("Multiplicity: the six pre-registered primaries (B1, B1d, B
                      "(AUDIT 4.0).")
 
 RULINGS = {   # results/m2b_mlp/REVIEW.md section 9.1 (Fable); [within] = follows from the text, [confirm] = the user
-    "I11": {"status": "ruled: option (i), two separate statements [confirm - needs the user's confirmation]",
+    "I11": {"status": f"ruled: two separate statements; {I11_CONFIRMATION}",
             "function": "rule_primary_comparison (constant I11_READING)",
             "text": "promotion of a model against mlp_std only; a primary comparison counts iff seed-0 Delta <= -5 and "
                     "<= -3 SE with replication on the comparison; options (iii) and (ii) printed, deciding nothing"},
@@ -125,6 +141,11 @@ RULINGS = {   # results/m2b_mlp/REVIEW.md section 9.1 (Fable); [within] = follow
            "text": "(beta): companions with 12,000 KL steps (driver phase b1d_companions, not in the default list); "
                    "the 6,000-step run is of record iff |Delta(12000 - 6000)| < 0.5, else the 12,000-step run; the KL "
                    "trajectory of every B1d run is printed as under (alpha)"},
+    "B6": {"status": "ruled at Gate 1 (results/gates/gate1_track_b.md, criterion I; finding A1)",
+           "function": "rule_b6_void (constant B6_ROUTE_TOL)",
+           "text": "the primary comparison B6c - B6a and the 1-SE rule of B6 are void iff the route control B6a lies "
+                   "outside ±2 of mlp_std (its registered expectation) on either seed; the numbers stay printed, the "
+                   "verdict and the selection read void; no statement on capacity"},
 }
 
 
@@ -224,9 +245,10 @@ replication = rule_replication                     # former name
 
 
 def rule_primary_comparison(p0: dict | None, p1: dict | None, both: dict | None) -> dict:
-    """I11 (ruled: option (i); [confirm]): statement Q, the primary comparison of a mechanism against its same-seed
-    comparator. Counts iff seed-0 Delta <= -5 and <= -3 SE and replication (I13) on the comparison. Options (iii)
-    and (ii) are computed beside it and decide nothing; ``I11_READING`` names the verdict."""
+    """I11 (ruled: option (i); confirmed by the user, I11_CONFIRMATION): statement Q, the primary comparison of a
+    mechanism against its same-seed comparator. Counts iff seed-0 Delta <= -5 and <= -3 SE and replication (I13) on
+    the comparison. Options (iii) and (ii) are computed beside it and decide nothing; ``I11_READING`` names the
+    verdict."""
     if p0 is None:
         return {"available": False}
     rep_i = rule_replication(p0, p1, both, D.PROMO_GAIN, D.PROMO_Z)
@@ -283,6 +305,51 @@ def rule_one_se(per_seed: dict) -> dict:
     else:
         out["statement"] = "no automatic selection - to Gate 1 (no capacity is eligible on both seeds)"
     return out
+
+
+def rule_b6_void(control_vs_mlp: dict) -> dict:
+    """Gate 1 ruling on B6 (results/gates/gate1_track_b.md, criterion I; finding A1): the primary comparison B6c - B6a
+    and the 1-SE rule of B6 are void iff the route control B6a misses its registered expectation - Delta against
+    mlp_std within +-2 (B6_ROUTE_TOL) - on either seed. ``control_vs_mlp``: {run of record of the route control:
+    paired Delta against mlp_std (dict with "mean", "se") or None}, in seed order. Not available (never void) while a
+    run of the control is missing. The numbers stay printed; only the verdict and the selection text read void."""
+    ctrl = B6_COMPARISON[1]
+    base = {"control": ctrl, "tolerance": B6_ROUTE_TOL, "control_vs_mlp": dict(control_vs_mlp or {})}
+    if not control_vs_mlp or any(not p or p.get("mean") is None for p in control_vs_mlp.values()):
+        return {**base, "available": False, "void": None, "outside": None, "text": None}
+    outside = [n for n, p in control_vs_mlp.items() if abs(p["mean"]) > B6_ROUTE_TOL]
+    text = None
+    if outside:
+        text = (f"void - the route control {ctrl} missed its registered expectation (within ±{B6_ROUTE_TOL * E4:g} of "
+                f"`mlp_std`; measured {', '.join(f'{n} {fmt(p)}' for n, p in control_vs_mlp.items())}); the paired SE "
+                "does not hold the optimisation noise; no statement on capacity")
+    return {**base, "available": True, "void": bool(outside), "outside": outside, "text": text}
+
+
+def b6_gate1_line(b6_void: dict, one_se: dict) -> dict | None:
+    """The Gate-1 list line of B6: the void statement where rule_b6_void applies, else the I17 line (none eligible)."""
+    if b6_void and b6_void.get("void"):
+        return {"row": f"B6 ({B6_COMPARISON[0]} − {B6_COMPARISON[1]} and 1-SE)",
+                "reason": f"{b6_void['text']} (Gate 1, criterion I)"}
+    if one_se.get("statement", "").startswith("no automatic"):
+        return {"row": "B6 (1-SE)", "reason": "no capacity is eligible on both seeds (I17)"}
+    return None
+
+
+def convergence_window(history: list | None, window_steps) -> dict | None:
+    """Beside the AUDIT 4.0 move of run_m2b_list.phase_converge (|val(last) - val(last evaluation at least the window
+    earlier)|, two evaluations; ``window_steps`` as recorded there): the range (max - min) of the validation means of
+    every evaluation inside that window, endpoints included, from the fit history. Description only, decides nothing."""
+    h = [x for x in (history or []) if x.get("step") is not None]
+    if not h or window_steps is None:
+        return None
+    last = int(h[-1]["step"])
+    win = [x for x in h if last - int(window_steps) <= int(x["step"]) <= last]
+    vals = [x.get("val") for x in win]
+    out = {"from_step": int(win[0]["step"]), "to_step": last, "n_evaluations": len(win)}
+    if len(win) < 2 or any(v is None or not math.isfinite(float(v)) for v in vals):
+        return {**out, "range": None}
+    return {**out, "range": max(float(v) for v in vals) - min(float(v) for v in vals)}
 
 
 def rule_guard_part(passed: bool, resolved: bool) -> str:
@@ -759,8 +826,12 @@ def collect(smoke: bool) -> dict:
                 if cn not in (None, "mlp_std") and tagged(run) is not None and tagged(cn) is not None}
         r0 = q["runs"][0] if q["runs"] else None
         prom = (res["runs"].get(r0) or {}).get("promotion") if r0 else None
+        reg_rows = {}                                   # the guarded registry rows of these requested evaluations
+        for n in q["runs"] + q["comparators"]:
+            rg = D.row(n, need_guards=True)
+            reg_rows[n] = {"timestamp": rg.get("timestamp"), "notes": rg.get("notes")} if rg else None
         res["requested_guards"][rung] = {**q, "model_level": model_level, "mechanism_level": mech,
-                                         "promotion_of_the_rung": prom}
+                                         "promotion_of_the_rung": prom, "registry_rows": reg_rows}
         if r0:
             gate1.append({"row": r0, "reason": f"{q['request']['designation']} (replicate: "
                                                f"{', '.join(q['runs'][1:]) or '-'}; promotion verdict of the rung "
@@ -778,8 +849,12 @@ def collect(smoke: bool) -> dict:
     if arrs:
         provenance.check_pairable(*arrs)
     res["one_se"] = rule_one_se(per_seed)
-    if res["one_se"].get("statement", "").startswith("no automatic"):
-        gate1.append({"row": "B6 (1-SE)", "reason": "no capacity is eligible on both seeds (I17)"})
+    # Gate 1 ruling on B6 (criterion I): the route control of record of each seed against its registered expectation
+    res["b6_void"] = rule_b6_void({cn: (res["runs"].get(cn) or {}).get("vs_mlp")
+                                   for _, _, cn, _ in pairs[B6_COMPARISON[0]]})
+    g6 = b6_gate1_line(res["b6_void"], res["one_se"])
+    if g6:
+        gate1.append(g6)
     # B3 EMA
     for n, s in D.spec_map().items():
         if s.ema_row and tagged(n) is not None and tagged(f"{n}_ema") is not None:
@@ -807,7 +882,36 @@ def collect(smoke: bool) -> dict:
         a6, a12 = tagged(n), (tagged(comp) if comp in sm else None)
         res["i4"]["companions"][n] = ({"companion": comp, **rule_b1d_convergence(a6, a12)}
                                       if a6 is not None and a12 is not None else None)
+    # convergence (decided by the driver's phase converge): the range of the validation means inside each window
+    res["convergence_window"] = {n: convergence_window((D.done_marker(n) or {}).get("history"), c.get("window_steps"))
+                                 for n, c in (res["decisions"].get("convergence") or {}).items() if c.get("available")}
     return res
+
+
+def requested_rows_text(q: dict, runs: dict) -> str:
+    """Requested guards (Gate 1, finding A1): the guarded registry rows of the requested evaluations named as requested
+    ones (their note is the wording of rule-driven guards; the registry is append-only), and the comparators' verdicts
+    against mlp_std, which are verdicts on a comparison without a gain."""
+    rows = q.get("registry_rows") or {}
+    have = {n: r for n, r in rows.items() if r}
+    out = ""
+    if have:
+        notes = sorted({str(r.get("notes")) for r in have.values()})
+        out += (" The registry rows of these evaluations - "
+                + ", ".join(f"{n} ({r.get('timestamp')})" for n, r in have.items())
+                + " - are requested evaluations; their registry note reads " + " / ".join(f'"{x}"' for x in notes)
+                + " although they were not rule-driven (the registry is append-only).")
+    missing = [n for n, r in rows.items() if not r]
+    if missing:
+        out += f" No guarded registry row yet: {', '.join(missing)}."
+    comps = list(q.get("comparators") or [])
+    if comps:
+        means = [((runs.get(c) or {}).get("vs_mlp") or {}).get("mean") for c in comps]
+        nogain = all(m is not None and m >= 0 for m in means)
+        out += (f" The verdicts printed for the comparators {', '.join(comps)} against `mlp_std` are verdicts on "
+                + ("a comparison without a gain" if nogain else "comparators, not on candidates")
+                + " and carry no meaning.")
+    return out
 
 
 def markdown(res: dict) -> str:
@@ -864,14 +968,16 @@ def markdown(res: dict) -> str:
           + (", ".join(f"{n} {fmtz(p)}" for n, p in res["b1"]["B1d_minus_E5"].items()) or "-") + ".")
     # primary comparisons
     hdr = {"i": "(i) ≤ −5, ≤ −3 SE, replicated", "iii": "(iii) ≤ −3, ≤ −2 SE, half −1.5, mean −3"}
-    verdict_lab = (f"verdict: option ({res['i11_reading']}) as ruled, AWAITING THE USER'S CONFIRMATION"
-                   if res["i11_reading"] != "ii" else "verdict: option (ii), descriptive")
+    verdict_lab = {"i": f"verdict: {I11_CONFIRMATION}", "ii": "verdict: option (ii), descriptive"}.get(
+        res["i11_reading"], f"verdict: option ({res['i11_reading']})")
+    b6v = res.get("b6_void") or {}
     w("\n## Primary comparisons (statement Q, I11; never combined with promotion)\n")
     w(f"| rung | row | pair used | Δ ± SE (z) | note | {verdict_lab} | option (i) | option (iii) (decides nothing) | "
       "replication (i): seed 1 ≤ −2.5 / same sign / mean ≤ −5 / alt. ≤ −3 SE | p < 2 GeV | p ≥ 2 GeV | contained | "
       "side-leaking |")
     w("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for rung, out in res["primary"].items():
+        void = rung == B6_COMPARISON[0] and bool(b6v.get("void"))      # Gate 1 ruling on B6 (rule_b6_void)
         for run, c in out["seeds"].items():
             if not c.get("available"):
                 w(f"| {rung} | seed row | {run} − {c['comparator']} | not available (diverged, blocked or missing) | | | | | "
@@ -879,8 +985,8 @@ def markdown(res: dict) -> str:
                 continue
             sec = c["secondary"]
             w(f"| {rung} | seed row | {run} − {c['comparator']}{' (rerun pair)' if c['rerun_pair'] else ''} | "
-              f"{fmtz(c)} | {c['note'] or ''} | | | | | {fmt(sec['p<2GeV'])} | {fmt(sec['p>=2GeV'])} | "
-              f"{fmt(sec['contained'])} | {fmt(sec['side-leaking'])} |")
+              f"{fmtz(c)} | {c['note'] or ''} |{' **void** |' if void else ' |'} | | | {fmt(sec['p<2GeV'])} | "
+              f"{fmt(sec['p>=2GeV'])} | {fmt(sec['contained'])} | {fmt(sec['side-leaking'])} |")
         v = out["rung"]
         if v:
             r = v["replication"]
@@ -888,12 +994,14 @@ def markdown(res: dict) -> str:
                   f" / {yn(r['replicated_alternative_se'])}") if r else "-"
             pu = " + ".join(f"{a} − {b}" for a, b in v["pairs_used"])
             verdict = ("descriptive" if v["counts"] is None else ("counts" if v["counts"] else "does not count"))
+            if void:
+                verdict = b6v["text"]
             w(f"| {rung} | two-seed mean{' (' + v['label'] + ')' if v.get('label') else ''} | {pu}"
               f"{' (mixed original / rerun)' if v['mixed_original_and_rerun'] else ''} | {fmtz(v['two_seed_mean'])} | "
               f"{v['note'] or ''} | **{verdict}** | {yn(v['option_i'])} | {yn(v['option_iii'])} | {rp} | | | | |")
             if v.get("mechanism_note"):
                 w(f"| {rung} | note | | {v['mechanism_note']} | | | | | | | | | |")
-    w(f"\nOption (i) is the ruling (REVIEW.md 9.1, I11) and needs the user's confirmation; options (iii) and (ii) "
+    w(f"\nOption (i) is the ruling (REVIEW.md 9.1, I11) - {I11_CONFIRMATION}; options (iii) and (ii) "
       f"(the Δ ± SE columns) are printed beside it and decide nothing. Headers: {hdr['i']}; {hdr['iii']}.")
     # guards
     w("\n## Guards (bulk-restricted and other guard numbers; own table; J-a / J-b: three values)\n")
@@ -924,11 +1032,13 @@ def markdown(res: dict) -> str:
         rq = q["request"]
         w(f"\n## Guards requested by the user for a finalist candidate ({rung}); the promotion verdict of this rung is "
           f"unchanged: {'not promoted' if (q['promotion_of_the_rung'] or '').startswith('not promoted') else q['promotion_of_the_rung']}\n")
-        w(f"Request of {rq['date']}: {rq['reason']}. Runs of record {', '.join(q['runs'])}; comparators of record "
+        w(f"Request of {rq['date']} ({REQUESTED_GUARDS_NOTE}): {rq['reason']}. Runs of record "
+          f"{', '.join(q['runs'])}; comparators of record "
           f"{', '.join(q['comparators']) or '-'} (pairs of record: "
           + "; ".join(f"{a} − {b}" for a, b in q["pairs"]) + "). These evaluations were not required by the rule "
           "(no run of record of the rung met promotion parts (a)-(c)); they decide nothing in the promotion or "
-          "primary-comparison columns. Three values per guard as ruled (J-a, J-b).\n")
+          "primary-comparison columns. Three values per guard as ruled (J-a, J-b)."
+          + requested_rows_text(q, res["runs"]) + "\n")
         w("Model-level statement (against `mlp_std`):\n")
         w("| run | G-K Δ | G-K passed / resolved → verdict | G-bulk Δ (stratum) | G-bulk passed / resolved → verdict | "
           "report metric on stratum | G-region flagged share | G-region margin (z) | G-region passed / resolved → "
@@ -970,14 +1080,16 @@ def markdown(res: dict) -> str:
     # 1-SE
     w("\n## 1-SE rule (B6; I17: per seed, then eligibility on both seeds)\n")
     o = res["one_se"]
+    void = bool(b6v.get("void"))                                       # Gate 1 ruling on B6 (rule_b6_void)
     for seed, v in o["per_seed"].items():
         if "eligible" in v:
             w(f"- seed {seed} ({', '.join(f'{c}: {r}' for c, r in v['runs'].items())}): best {v['best']}, eligible "
-              f"{v['eligible']}, selected {v['selected']}")
+              f"{v['eligible']}, " + ("selected: void" if void else f"selected {v['selected']}"))
         else:
             w(f"- seed {seed}: not evaluated (missing or diverged: {', '.join(v['not_evaluated'])})")
-    w(f"- combined: **{o.get('statement')}**" + (f"; eligible on both seeds {o['eligible_on_both_seeds']}"
-                                                 if o.get("eligible_on_both_seeds") is not None else ""))
+    w(f"- combined: **{b6v['text'] if void else o.get('statement')}**"
+      + (f"; eligible on both seeds {o['eligible_on_both_seeds']}" if o.get("eligible_on_both_seeds") is not None
+         else ""))
     # Gate 1 list
     w("\n## Listed for Gate 1 / for the user (not decided automatically)\n")
     if res["gate1"]:
@@ -1036,8 +1148,19 @@ def markdown(res: dict) -> str:
     conv = res["decisions"].get("convergence") or {}
     if conv:
         w("\n## Convergence (AUDIT 4.0)\n")
+        win = max(1, D.CONVERGENCE_WINDOW // D.SMOKE_DIV) if res["smoke"] else D.CONVERGENCE_WINDOW
+        w(f"Definition (run_m2b_list.phase_converge, fixed before the data): the move is the endpoint difference of "
+          f"the validation mean over the last {win:,} steps, |val(last evaluation) − val(last evaluation at least "
+          f"{win:,} steps earlier)| (two evaluations); converged iff the move is below {D.CONVERGED_MOVE * E4:g}. "
+          "Beside each move: "
+          "the range (max − min) of the validation means of all evaluations inside that window, endpoints included "
+          "(from the fit history; description, it decides nothing).\n")
+        cw = res.get("convergence_window") or {}
         for n, c in conv.items():
-            w(f"- {n}: " + (f"moved {c['move'] * E4:.2f} over {c['window_steps']} steps -> "
+            g = cw.get(n) or {}
+            rg = (f" (range in the window {g['range'] * E4:.2f}, {g['n_evaluations']} evaluations)"
+                  if g.get("range") is not None else " (range in the window: not available)")
+            w(f"- {n}: " + (f"moved {c['move'] * E4:.2f} over {c['window_steps']} steps{rg} -> "
                             f"{'converged' if c['converged'] else 'NOT converged, reruns ' + str(c.get('reruns'))}"
                             if c.get("available") else "not available"))
     w("\n## Rulings applied (results/m2b_mlp/REVIEW.md section 9.1; one function each in this script)\n")

@@ -1078,3 +1078,167 @@ no smoke, injection or dirty-clone variable; no other campaign job; do not touch
   are unchanged. This section is the only change to the repository. No test array was opened; the arrays read are
   validation arrays. No git command that writes was used. No GPU computation on the laptop. No job of mine is left on
   the H200.
+
+## 12. Re-check of the text-only re-issue (Gate 1, finding A1) and ruling on a failing unit test
+
+28 Nov 2026, late evening. Written by the second reviewer. Subject: the uncommitted changes against `943741e` in three
+files, as they stood when I read them (SHA-256, first 16 digits): `scripts/run_m2b_list_report.py` `903f7409b8bfe376`,
+`tests/test_run_m2b_list.py` `4c46cff6a241124b`, `results/m2b_mlp/STATUS.md` (new section 11) `219dd943ee7f4ad8`.
+`run_m2b_list.py`, `run_m2b_lib.py`, `src/`, `configs/` and `common.py` have no change. Specification: the four
+required texts of finding A1 in `results/gates/gate1_track_b.md`. Sections 1-11 are not edited. Laptop: CPU only,
+every process under a 4 GB cap with 4 threads (peak 1.1 GB), on the real H200 records in the repository, read-only.
+H200: test copy only, through the helper (my slot). No training, no test data. Reproducers:
+`<scratch>/fable_m2b_recheck/r12/` (`dump2.py`, `walk.py`, `emul.py`, `fixed_test_emul.py`, `after_reissue.py`).
+
+### 12.1 Verdict
+
+**GO** for `run_m2b_list.py report` (phase `report` only) in the real clone, at a commit that contains the three
+files with the hashes above, or the same with the test-only change permitted in 12.4 (the test file then has
+SHA-256 `56c904cf43151262…`) and no other change under `scripts/`, `src/`, `configs/` or to `common.py`.
+No finding of class (A) or (B). Six remarks of class (C), section 12.5.
+
+### 12.2 The four texts
+
+| A1 | required | what the new table prints | result |
+|---|---|---|---|
+| 1 | I11: "option (i), ruled on 26 Nov 2026 before the runs (commit `afc5f78`), confirmed by the user on 28 Nov 2026 after the data were seen" | exactly this text, from one constant, in the header of the verdict column, in the note under the table and in the line "Rulings applied". No "awaiting", "needs the user's confirmation" or "[confirm" is left in the table. `I11_READING` is "i". | met |
+| 2 | requested guards: "requested after the K = 64 result had been seen; diagnostics outside the promotion rule and outside the multiple-testing accounting"; the four registry rows named as requested evaluations | exactly this text in the paragraph of the section; then the four rows with their registry times (`B2b_s0_x2` 16:36:12, `B2b_s1` 16:38:41, `B2a_s0_x2` 16:38:47, `B2a_s1` 16:38:50 UTC), called requested evaluations whose note reads "guard evaluation (AUDIT 4.2 note)" although they were not rule-driven. I read the registry myself: these are its last four lines, and the only guarded rows of the stage with that note are these four. | met |
+| 3 | B6: comparison and 1-SE lines marked void, with the reason | "void - the route control B6a missed its registered expectation (within ±2 of `mlp_std`; measured B6a_s0 +49.70 ± 5.31, B6a_s1 +50.08 ± 4.69); the paired SE does not hold the optimisation noise; no statement on capacity" in the verdict cell of the two-seed row, in the combined 1-SE line and in the Gate-1 list; "**void**" in the two seed rows; "selected: void" in the two per-seed 1-SE lines. The measured values are computed, not typed in. The gate's wording gives them rounded (+49.7, +50.1 against ±2); same content. | met |
+| 4 | convergence: the definition, and the range of the window beside each move (B6c: 7.1 and 16.3) | the definition as the code has it (endpoint difference over the last 1,000 steps, two evaluations, converged iff below 0.5); beside each move "range in the window ..., 5 evaluations": B6c 7.05 and 16.29. I recomputed all eight moves and ranges from the fit histories: equal. | met |
+
+`rule_b6_void` is one function with one constant (2e-4): void iff |Δ of the route control of record against
+`mlp_std`| > 2 on either seed. The registered expectation is the AUDIT's "B6a − `mlp_std` within ±2" (table of
+section 4.2). It is a ruling made at Gate 1, after the data, and the table says so in its line "Rulings applied".
+
+### 12.3 Nothing else changes
+
+Checked independently: the report of `943741e` and the new one run side by side on the real H200 records, each
+serialised as the report itself does.
+
+- The old code reproduces the committed table: `LIST_RESULTS.md` byte-identical (SHA-256 `68d5b681…`),
+  `list_results.json` equal except `created_utc`.
+- JSON, walk over all leaves, old against new: 0 numbers or booleans changed, 0 leaves removed, key order and the
+  order of runs, comparisons and status rows unchanged. 3 text leaves changed (`rulings/I11/status`, `gate1[1]/row`,
+  `gate1[1]/reason`), plus `created_utc`, which changes at every issue. 58 leaves added: `b6_void` 15,
+  `convergence_window` 32, `requested_guards/B2b/registry_rows` 8, `rulings/B6` 3. (My walk counts 4,119 and 4,177
+  leaves, the author's 4,122 and 4,180; both differ by 58.) The numbers under `b6_void/control_vs_mlp` are copies of
+  the B6a rows' own Δ against `mlp_std`.
+- Table: no number of the old table is missing in the new one; 74 table rows in the same order with the same first
+  two cells and the same number of columns; 70 of them byte-identical, the other four are the header of the
+  comparison table and the three B6c rows, changed in the verdict cell only; the 13 headings are identical. 19 lines
+  changed, 3 added (the definition, an empty line, the ruling B6).
+- Function level: the only functions that differ are `collect`, `markdown` and the docstring of
+  `rule_primary_comparison`; four functions are new.
+- Second issue: `LIST_RESULTS.md` byte-identical, JSON identical. Registry: SHA-256 `e7b8c1f7…`, 191 rows, not
+  touched (content, row count and modification time checked before and after every run).
+- H200 test copy, smoke state of section 11: `--smoke report` twice, exit 0; the second table byte-identical to the
+  first; against the table the old code had written there 0 numbers changed and none removed; registry and
+  `list_decisions.json` byte-identical before and after. The void path ran there on rerun pairs.
+
+The author's interpretations, judged:
+- New JSON keys under "every number unchanged": accepted. The acceptance line protects what is on record; item 4 of
+  A1 itself asks for new numbers.
+- Seed rows "void", per-seed 1-SE lines "selected: void", numbers kept: accepted; this is what "marked void" means for
+  rows that still have to show what was measured.
+- A missing control gives "not available"; exactly ±2 counts as inside: accepted ("within ±2" is inclusive).
+- The comparator sentence: its statement is right for the record (`B2a_s0_x2` +0.86 ± 1.12, `B2a_s1` +0.69 ± 0.84:
+  no gain, so a persistence verdict has no object), and PLAN section 29 states the same. See remark C1 for the
+  other branch of that sentence.
+- `created_utc` changes at each issue: inherent.
+
+### 12.4 Ruling on the failing unit test (PLAN section 23, item 13) - incident log
+
+**Incident.** 28 Nov 2026, H200 test copy, the author's test run on the working tree: 30 passed, 1 skipped, 1 failed:
+`test_batch1_runs_recognised_and_sources_verified_on_the_h200_records`, line 255, `FileNotFoundError: ...
+runs/m2b_mlp/B1d_m11/scores/.../val_nll.npy: no such tagged array`. The author neither changed nor re-ran it.
+Reproduced by me in my own slot on the same tree: 1 failed, 30 passed, 1 skipped, same line, same call path
+(`requested_guard_runs` → `records` → `b1d_record` → `tagged` → `row_array` → `load_tagged`).
+
+**Ruling: strictly a test-fixture matter. No production code and no tolerance is involved.** Evidence:
+1. *Not caused by the diff under review.* The failing test and every function on that call path are textually
+   identical at `943741e` and in the working tree (16 functions compared). The code of `943741e` fails in the same
+   way on a tree that holds the tracked H200 records only (built in scratch from `git ls-files`: 1,165 files, among
+   them no array and no model file).
+2. *Onset.* Code and tests are identical from `3d50177` to `943741e`. The tracked registry has 185 rows without
+   companion rows up to `d7994db` and 191 rows with the two companions from `fd1b40b` on. With the registry cut to its
+   first 185 rows the same line passes without any array; at `3d50177` the whole file passed on the test copy (section
+   11). Under I4 (beta), once a companion is registered, `b1d_record` must read the two B1d arrays to decide the run of
+   record. The test line was written when no companion existed.
+3. *Fixture, not product.* The test copy holds tracked files only; per-event arrays are not tracked. Where the arrays
+   exist the same line passes with the old and with the new code (laptop). In the real output root every row has its
+   array, and the job of `fd1b40b` went through this path and ended with exit status 0. A registered row whose array
+   is absent is refused by design. No report path is at risk in the real root.
+4. The other array-dependent lines of the same test are already guarded by the presence of the reference array.
+
+**Permitted fix, exactly this and nothing else.** In `tests/test_run_m2b_list.py`, in that test, replace
+
+```
+        q = rep_.requested_guard_runs(rep_.all_specs())["B2b"]          # derived from the pairs of record
+        assert q["runs"] == ["B2b_s0_x2", "B2b_s1"] and q["comparators"] == ["B2a_s0_x2", "B2a_s1"]
+        if list((H200 / "refsets").glob("*/mlp_val_nll.npy")):        # per-event arrays: laptop repository only
+            assert rep_.guard_candidates(rep_.all_specs()) == []        # the rule required no guard evaluation
+```
+
+by
+
+```
+        if list((H200 / "refsets").glob("*/mlp_val_nll.npy")):        # per-event arrays: laptop repository only
+            q = rep_.requested_guard_runs(rep_.all_specs())["B2b"]      # derived from the pairs of record
+            assert q["runs"] == ["B2b_s0_x2", "B2b_s1"] and q["comparators"] == ["B2a_s0_x2", "B2a_s1"]
+            assert rep_.guard_candidates(rep_.all_specs()) == []        # the rule required no guard evaluation
+```
+
+No assertion, no expected value and no production file changes; the test file then has SHA-256
+`56c904cf43151262…`. I ran the body of the test on the H200 test copy with this replacement applied in memory (the
+file there was not changed): as committed it fails as above, with the guard it passes. After the fix the file is to be
+re-run once on the test copy; expected 31 passed, 1 skipped. Any other outcome is a new incident.
+
+What the guard gives up: on a copy without arrays the derivation of the requested runs on the real state is no longer
+asserted. It stays covered by `test_user_requested_guards_record_and_derivation` (no arrays needed), by the job
+record `guards_requested` in `list_decisions.json`, and by section 11.
+
+### 12.5 Remarks, all (C)
+
+- **C1.** The comparator sentence always ends "and carry no meaning". When a comparator has a negative Δ against
+  `mlp_std`, or is missing, it reads "verdicts on comparators, not on candidates and carry no meaning"; "not on
+  candidates" would be enough there. Not reachable on the record.
+- **C2.** The JSON keeps the rule outputs of B6 (`primary/B6c/rung/counts` false, `one_se/statement`) and adds
+  `b6_void`. Anyone reading the JSON instead of the table must read `b6_void` first.
+- **C3.** The neutral note "between −3 and −5" still stands on the void seed row `B6c_s0 − B6a_s0`. Harmless beside
+  "void"; it could be dropped for void rows.
+- **C4.** With one control run missing and the other outside ±2, `rule_b6_void` says "not available", where "on either
+  seed" would give void. Hypothetical on a closed record.
+- **C5.** The heading "Rulings applied (REVIEW.md section 9.1 ...)" now also lists a ruling of Gate 1; the line
+  itself names its source.
+- **C6.** Routine test runs no longer execute the H200-records test anywhere with arrays present: on the laptop it
+  needs CUDA, which is not used there any more, and the test copy has no arrays. Making it CPU-capable (machine tag
+  from a stored row, as my scripts do) is a test change for another time.
+
+### 12.6 The H200 job: what to read, expected outcome
+
+Command and reading list as in STATUS section 11. Before: clean real clone at the commit of 12.1; no other campaign
+job; do not touch the clone while it runs.
+
+- Log: start lines with the commit and `'clean': True`, guard ACTIVE; `=== phase report` and no other phase; no
+  `registered:` line and no GPU lock line; in the printed table the scoring check "43 finished fits ... 0.0e+00", the
+  I11 text in the header, the requested-guards paragraph with the four rows, "void - ..." three times and "**void**"
+  twice, "selected: void" twice, the definition line and "range in the window 7.05" / "16.29"; `=== finished:
+  ['report']`; exit status 0; no `HARD STOP`.
+- Outcome: `LIST_RESULTS.md` with SHA-256 `3aceee12790310f38c2a5f9595a5954cba500da78f581e0360873b68a690619f` (my
+  reproduction gives the same file as the author's); `list_results.json` differing from the committed one in
+  `created_utc`, the three text leaves and the 58 added leaves of 12.3, nothing removed; `registry.jsonl` still
+  SHA-256 `e7b8c1f7…` with 191 rows; `list_decisions.json` unchanged.
+- A different hash of `LIST_RESULTS.md`, a changed registry or any exit status other than 0: stop and report; do not
+  commit the table.
+
+### 12.7 For the user, not verified, integrity
+
+- For the user: (1) one unit test failed on the H200 test copy; ruled test-only above, fix permitted, to be logged in
+  the plan as an incident under section 23, item 13. (2) The re-issue replaces the table of record; the earlier table
+  stays in git history at `fd1b40b`. (3) B6 now reads "void" through a rule written after the data, on the ruling of
+  Gate 1, which the user accepted (PLAN section 32, D5: void, no rerun, no new design); the table names the ruling.
+- Not verified: the job itself in the real clone; the real output folder of the H200.
+- `results/registry.jsonl` `017edeba…81de`, `results/test_access.log` `effa9734…0c60` and `common.py` `ece3c67f…bb3`
+  are unchanged. This section is the only change I made to the repository. No test array was opened; no recursive
+  content search was run; `cache/`, `results/m0_parity/` and `shape-form-proton/` were not walked. No git command
+  that writes. No GPU computation on the laptop. No job of mine is left on the H200.

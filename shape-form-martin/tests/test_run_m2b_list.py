@@ -252,9 +252,9 @@ def test_batch1_runs_recognised_and_sources_verified_on_the_h200_records(monkeyp
         assert kw["run"].endswith("runs/m2b_mlp/B1d_m11")
         assert D.status(D.spec_map()["B2a_s0"]) == "done"               # the list ran there (28 Nov 2026)
         import run_m2b_list_report as rep_
-        q = rep_.requested_guard_runs(rep_.all_specs())["B2b"]          # derived from the pairs of record
-        assert q["runs"] == ["B2b_s0_x2", "B2b_s1"] and q["comparators"] == ["B2a_s0_x2", "B2a_s1"]
         if list((H200 / "refsets").glob("*/mlp_val_nll.npy")):        # per-event arrays: laptop repository only
+            q = rep_.requested_guard_runs(rep_.all_specs())["B2b"]      # derived from the pairs of record
+            assert q["runs"] == ["B2b_s0_x2", "B2b_s1"] and q["comparators"] == ["B2a_s0_x2", "B2a_s1"]
             assert rep_.guard_candidates(rep_.all_specs()) == []        # the rule required no guard evaluation
         if (H200 / "runs" / "m2a_dist" / "templates" / "full_box.pt").exists():
             t = D.verify_template("full_box")                           # the Track A record of the H200
@@ -441,10 +441,143 @@ def test_promotion_values_and_the_b1d_anomaly():
 
 
 def test_rulings_listed_with_their_status():
-    for k in ("I11", "I12", "I13", "I17", "J-a", "J-b", "B1d", "I4"):
+    for k in ("I11", "I12", "I13", "I17", "J-a", "J-b", "B1d", "I4", "B6"):
         assert k in R.RULINGS and R.RULINGS[k]["function"]
-    assert "confirm" in R.RULINGS["I11"]["status"] and R.I11_READING == "i"       # I11 still open
+    # I11: option (i) ruled before the runs, confirmed by the user after the data (Gate 1, A1); reading unchanged
+    assert R.I11_READING == "i"
+    assert R.I11_CONFIRMATION == ("option (i), ruled on 26 Nov 2026 before the runs (commit `afc5f78`), confirmed by "
+                                  "the user on 28 Nov 2026 after the data were seen")
+    st = R.RULINGS["I11"]["status"]
+    assert R.I11_CONFIRMATION in st and "needs the user's confirmation" not in st and "[confirm" not in st
     assert R.I4_OPTION == "beta" and "decided by the user on 28 Nov 2026" in R.RULINGS["I4"]["status"]
+    assert R.RULINGS["B6"]["function"].startswith("rule_b6_void") and "Gate 1" in R.RULINGS["B6"]["status"]
+    assert R.REQUESTED_GUARDS_NOTE == ("requested after the K = 64 result had been seen; diagnostics outside the "
+                                       "promotion rule and outside the multiple-testing accounting")
+
+
+B6_VOID_REAL = ("void - the route control B6a missed its registered expectation (within ±2 of `mlp_std`; measured "
+                "B6a_s0 +49.70 ± 5.31, B6a_s1 +50.08 ± 4.69); the paired SE does not hold the optimisation noise; no "
+                "statement on capacity")
+
+
+def test_b6_void_iff_the_route_control_is_outside_two_on_either_seed():
+    """Gate 1 ruling on B6 (criterion I; finding A1): the primary comparison B6c - B6a and the 1-SE rule of B6 are void
+    iff the route control B6a lies outside +-2 of mlp_std (its registered expectation) on either seed."""
+    p = lambda m, se=1.0: {"mean": m * 1e-4, "se": se * 1e-4, "z": m / se, "n": 14950}  # noqa: E731
+    v = R.rule_b6_void({"B6a_s0": p(49.6960860, 5.3052714), "B6a_s1": p(50.0827630, 4.6860969)})
+    assert v["available"] and v["void"] is True and v["outside"] == ["B6a_s0", "B6a_s1"]
+    assert v["text"] == B6_VOID_REAL and v["control"] == "B6a" and v["tolerance"] == 2e-4
+    for a, b in ((2.5, 0.0), (0.0, -2.5), (-3.0, 1.9), (2.01, 2.0)):          # outside on one seed is enough
+        v = R.rule_b6_void({"B6a_s0": p(a), "B6a_s1": p(b)})
+        assert v["void"] is True and v["text"].startswith("void - the route control B6a missed"), (a, b)
+        assert v["outside"] == [n for n, m in (("B6a_s0", a), ("B6a_s1", b)) if abs(m) > 2.0]
+    for a, b in ((0.0, 0.0), (1.99, -1.99), (2.0, -2.0), (-0.5, 1.2)):      # inside on both seeds (+-2 included)
+        v = R.rule_b6_void({"B6a_s0": p(a), "B6a_s1": p(b)})
+        assert v["available"] and v["void"] is False and v["text"] is None and v["outside"] == [], (a, b)
+    for missing in ({"B6a_s0": p(50.0), "B6a_s1": None}, {}, None):            # a control run missing: never void
+        v = R.rule_b6_void(missing)
+        assert v["available"] is False and v["void"] is None and v["text"] is None
+    # the Gate-1 list line follows the rule; without a void the I17 line is unchanged
+    none_eligible = {"statement": "no automatic selection - to Gate 1 (no capacity is eligible on both seeds)"}
+    void = R.rule_b6_void({"B6a_s0": p(49.6960860, 5.3052714), "B6a_s1": p(50.0827630, 4.6860969)})
+    assert R.b6_gate1_line(void, none_eligible) == {"row": "B6 (B6c − B6a and 1-SE)",
+                                                    "reason": B6_VOID_REAL + " (Gate 1, criterion I)"}
+    inside = R.rule_b6_void({"B6a_s0": p(0.5), "B6a_s1": p(-0.5)})
+    assert R.b6_gate1_line(inside, none_eligible) == {"row": "B6 (1-SE)",
+                                                      "reason": "no capacity is eligible on both seeds (I17)"}
+    assert R.b6_gate1_line(inside, {"statement": "selected B6a"}) is None
+    assert R.b6_gate1_line(void, {"statement": "selected B6a"})["reason"].startswith("void - ")
+
+
+def test_convergence_window_range_beside_the_move():
+    """Gate 1 (finding A1, remark C3): the move is |val(last) - val(1,000 steps earlier)| (two evaluations); the range
+    of the validation means inside that window, endpoints included, is printed beside it (description only)."""
+    deltas = [5.0, 4.0, 3.0, 0.0, 59.0, 45.4, 43.0, 44.0, 59.3]                 # B6c_s1-like last window
+    h = [{"step": 250 * (i + 1), "val": 18.1 + d * 1e-4} for i, d in enumerate(deltas)]
+    w = R.convergence_window(h, 1000)
+    assert (w["from_step"], w["to_step"], w["n_evaluations"]) == (1250, 2250, 5)
+    assert abs(w["range"] * 1e4 - 16.3) < 1e-9
+    assert abs(abs(h[-1]["val"] - h[-5]["val"]) * 1e4 - 0.3) < 1e-9             # the move itself is small
+    assert R.convergence_window(h[:-1] + [{"step": 2250, "val": float("nan")}], 1000)["range"] is None
+    assert R.convergence_window([], 1000) is None and R.convergence_window(h, None) is None
+    assert R.convergence_window(h, 10)["n_evaluations"] == 1 and R.convergence_window(h, 10)["range"] is None
+
+
+@pytest.mark.skipif(not (H200 / "runs" / "m2b_mlp" / "list_results.json").exists(),
+                    reason="H200 table of record not present")
+def test_report_texts_of_gate1_a1_on_the_h200_table():
+    """Gate 1, finding A1: the table of record re-issued with corrected texts (I11 confirmed; requested guards labelled
+    and their registry rows named; B6 void; convergence definition with the window range). Built from the stored
+    list_results.json, registry rows and fit histories (read-only, no array): no number of the stored table is lost or
+    changed, the table rows and their order are unchanged, and without a void B6 reads as before."""
+    import re
+    from collections import Counter
+    run_dir = H200 / "runs" / "m2b_mlp"
+    res = json.loads((run_dir / "list_results.json").read_text())
+    stored_md = (run_dir / "LIST_RESULTS.md").read_text()
+    res["rulings"] = R.RULINGS
+    ctrl = {c: res["runs"][c]["vs_mlp"] for _, c in res["primary"]["B6c"]["rung"]["pairs_used"]}
+    res["b6_void"] = R.rule_b6_void(ctrl)
+    res["gate1"] = [g for g in res["gate1"] if not g["row"].startswith("B6")] + \
+        [R.b6_gate1_line(res["b6_void"], res["one_se"])]
+    guarded = {}
+    for ln in (H200 / "registry.jsonl").read_text().splitlines():
+        r = json.loads(ln)
+        if r.get("stage") == "m2b_mlp" and r.get("guards"):
+            guarded[r["name"]] = r
+    q = res["requested_guards"]["B2b"]
+    q["registry_rows"] = {n: {"timestamp": guarded[n]["timestamp"], "notes": guarded[n]["notes"]}
+                          for n in q["runs"] + q["comparators"]}
+    res["convergence_window"] = {
+        n: R.convergence_window(json.loads((run_dir / n / "done.json").read_text())["history"], c["window_steps"])
+        for n, c in res["decisions"]["convergence"].items()}
+    md = R.markdown(res)
+    # 1. I11
+    assert f"| verdict: {R.I11_CONFIRMATION} |" in md
+    assert f"Option (i) is the ruling (REVIEW.md 9.1, I11) - {R.I11_CONFIRMATION}; options (iii) and (ii)" in md
+    assert f"- **I11** (ruled: two separate statements; {R.I11_CONFIRMATION}; `rule_primary_comparison" in md
+    assert "AWAITING" not in md and "needs the user's confirmation" not in md and "[confirm" not in md
+    # 2. requested guards: after the result, outside the rule and the accounting; the four rows named
+    assert f"Request of 2026-11-28 ({R.REQUESTED_GUARDS_NOTE}): finalist candidate" in md
+    assert ("The registry rows of these evaluations - B2b_s0_x2 (2026-11-28T16:36:12+00:00), B2b_s1 "
+            "(2026-11-28T16:38:41+00:00), B2a_s0_x2 (2026-11-28T16:38:47+00:00), B2a_s1 (2026-11-28T16:38:50+00:00) - "
+            "are requested evaluations; their registry note reads \"guard evaluation (AUDIT 4.2 note)\" although they "
+            "were not rule-driven") in md
+    assert ("The verdicts printed for the comparators B2a_s0_x2, B2a_s1 against `mlp_std` are verdicts on a "
+            "comparison without a gain and carry no meaning.") in md
+    # 3. B6 void: the numbers stay printed, the verdict and the selection read void; the Gate-1 line follows
+    assert ("| B6c | seed row | B6c_s0 − B6a_s0 | -4.22 ± 1.31 (z -3.24) | between −3 and −5 | **void** | | | | "
+            "-32.72 ± 9.62 |") in md
+    assert "| B6c | seed row | B6c_s1 − B6a_s1 | +9.19 ± 1.75 (z +5.25) |  | **void** | | | | +43.72 ± 13.91 |" in md
+    assert (f"| B6c | two-seed mean | B6c_s0 − B6a_s0 + B6c_s1 − B6a_s1 | +2.48 ± 1.12 (z +2.21) |  | "
+            f"**{B6_VOID_REAL}** | no | no | no / no / no / no |") in md
+    assert md.count("**does not count**") == 4 and md.count("selected: void") == 2
+    assert "best B6b, eligible ['B6b'], selected: void" in md and "best B6a, eligible ['B6a'], selected: void" in md
+    assert f"- combined: **{B6_VOID_REAL}**; eligible on both seeds []" in md
+    assert f"- B6 (B6c − B6a and 1-SE): {B6_VOID_REAL} (Gate 1, criterion I)" in md
+    assert "no capacity is eligible on both seeds" not in md
+    # 4. convergence: definition and the range of the window beside each move
+    assert ("the move is the endpoint difference of the validation mean over the last 1,000 steps, |val(last "
+            "evaluation) − val(last evaluation at least 1,000 steps earlier)| (two evaluations); converged iff the "
+            "move is below 0.5. Beside each move: the range (max − min) of the validation means of all evaluations "
+            "inside that window, endpoints included") in md
+    assert "- B6c_s0: moved 0.19 over 1000 steps (range in the window 7.05, 5 evaluations) -> converged" in md
+    assert "- B6c_s1: moved 0.28 over 1000 steps (range in the window 16.29, 5 evaluations) -> converged" in md
+    assert ("- B2b_s0: moved 1.49 over 1000 steps (range in the window 1.74, 5 evaluations) -> NOT converged, reruns "
+            "['B2b_s0_x2', 'B2a_s0_x2']") in md
+    # no number of the stored table lost or changed; the table rows and their order unchanged
+    nums = lambda t: Counter(re.findall(r"[+-]?\d+\.\d+(?:e[+-]?\d+)?", t))  # noqa: E731
+    assert not (nums(stored_md) - nums(md))
+    rows = lambda t: [ln.split(" | ")[:2] for ln in t.splitlines() if ln.startswith("| ")]  # noqa: E731
+    assert rows(md) == rows(stored_md)
+    # without a void (the route control inside +-2) B6 reads as before
+    res["b6_void"] = R.rule_b6_void({c: {**p, "mean": 1e-4} for c, p in ctrl.items()})
+    res["gate1"] = res["gate1"][:-1] + [R.b6_gate1_line(res["b6_void"], res["one_se"])]
+    md2 = R.markdown(res)
+    assert "**void" not in md2 and "selected: void" not in md2 and "void - the route control" not in md2
+    assert md2.count("**does not count**") == 5 and "best B6b, eligible ['B6b'], selected B6b" in md2
+    assert "- combined: **no automatic selection - to Gate 1 (no capacity is eligible on both seeds)**" in md2
+    assert "- B6 (1-SE): no capacity is eligible on both seeds (I17)" in md2
 
 
 def test_b2_rerun_pair_of_record_and_b3_scope():

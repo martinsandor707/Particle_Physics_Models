@@ -426,3 +426,102 @@ and `LIST_RESULTS.md` (re-issued; the earlier table stays in git history at `17b
 **Staging (explicit paths):** `shape-form-martin/scripts/run_m2b_list.py`, `shape-form-martin/scripts/run_m2b_list_report.py`,
 `shape-form-martin/tests/test_run_m2b_list.py`, `shape-form-martin/results/m2b_mlp/STATUS.md`.
 
+## 11. Gate 1, finding A1 (28 Nov 2026) - text-only re-issue of the table of record
+
+Gate 1 (`results/gates/gate1_track_b.md`, section 3, A1; criteria E, F, I) asks for a re-issue of `LIST_RESULTS.md` /
+`list_results.json` with corrected texts, phase `report` only. No number, rule outcome, registry row or verdict
+column changes. **Dated note:** the statements that I11 is "awaiting / needs the user's confirmation" in sections 2,
+3 (row I11) and 10 of this file are superseded: option (i), ruled on 26 Nov 2026 before the runs (commit `afc5f78`),
+confirmed by the user on 28 Nov 2026 after the data were seen.
+
+Changed: `scripts/run_m2b_list_report.py`, `tests/test_run_m2b_list.py`, this section. `run_m2b_list.py` is unchanged:
+none of the corrected texts lives there. (The driver's registry note "guard evaluation (AUDIT 4.2 note)" also stays as
+it is: the four rows are written and the registry is append-only. The table now names them, see item 2.)
+
+| item | change in the report |
+|---|---|
+| 1. I11 | constant `I11_CONFIRMATION` = "option (i), ruled on 26 Nov 2026 before the runs (commit `afc5f78`), confirmed by the user on 28 Nov 2026 after the data were seen". It appears in the verdict header of the primary-comparison table, in the note under it and in `RULINGS["I11"]["status"]` (line "Rulings applied"). `I11_READING` stays "i"; options (iii) and (ii) are still printed as columns that decide nothing. |
+| 2. requested guards | the paragraph of the section "Guards requested by the user ..." now reads "Request of 2026-11-28 (requested after the K = 64 result had been seen; diagnostics outside the promotion rule and outside the multiple-testing accounting): ...". It names the guarded registry rows of the four evaluations with their timestamps, taken from the registry by `collect` (`requested_guards.<rung>.registry_rows`): `B2b_s0_x2` 16:36:12, `B2b_s1` 16:38:41, `B2a_s0_x2` 16:38:47, `B2a_s1` 16:38:50 UTC. They are called requested evaluations whose registry note reads "guard evaluation (AUDIT 4.2 note)" although they were not rule-driven. A further sentence says that the verdicts printed for the comparators `B2a_s0_x2`, `B2a_s1` against `mlp_std` are verdicts on a comparison without a gain and carry no meaning. This sentence is conditioned on the comparators' Δ against `mlp_std` being ≥ 0. |
+| 3. B6 void | new rule function `rule_b6_void` (one function, constant `B6_ROUTE_TOL` = 2e-4, `RULINGS["B6"]`). It is void iff the route control of record (`B6a_s0`, `B6a_s1`; the reruns where they exist) lies outside ±2 of `mlp_std` on either seed. The boundary ±2 counts as inside. While a control run is missing the rule reports "not available" and is never void. When it is void, the verdict cell of the two-seed row B6c − B6a reads "void - the route control B6a missed its registered expectation (within ±2 of `mlp_std`; measured B6a_s0 +49.70 ± 5.31, B6a_s1 +50.08 ± 4.69); the paired SE does not hold the optimisation noise; no statement on capacity". The verdict cells of the two B6c seed rows read "**void**". In the 1-SE lines the selection text becomes "selected: void" and the combined line carries the void text; best and eligible stay printed. The Gate-1 line becomes "B6 (B6c − B6a and 1-SE): <void text> (Gate 1, criterion I)" (`b6_gate1_line`). All Δ ± SE and the yes/no columns stay. The JSON keeps the rule outputs (`counts`, `one_se.statement`) and adds `b6_void`. |
+| 4. convergence | the section prints the definition: "the move is the endpoint difference of the validation mean over the last 1,000 steps, \|val(last evaluation) − val(last evaluation at least 1,000 steps earlier)\| (two evaluations); converged iff the move is below 0.5". Beside each move it prints the range (max − min) of the validation means of all evaluations inside that window, endpoints included (`convergence_window`, `list_results.json` key `convergence_window`). The values come from the fit histories (`done.json`) that the report already reads, so no evaluation was needed. Real state: B2b 1.74 / 0.34, B2c 1.77 / 0.59, B4f 2.48 / 0.95, **B6c 7.05 / 16.29** (seed 0 / seed 1; 5 evaluations each). |
+
+**Evidence.**
+- *Old against new on the real records* (laptop, CPU only: `CUDA_VISIBLE_DEVICES=""`, 4 GB cap, 4 threads, peak
+  1.06 GB, about 3 s). The scratch harness patches the H200 machine tag in and reads the copied-back records
+  read-only. It runs `collect` and `markdown` and serialises them exactly as `run()` does, but into a scratch folder.
+  - The HEAD report gives a `LIST_RESULTS.md` byte-identical to the committed H200 table (SHA-256 `68d5b681…`), and
+    its `list_results.json` differs from the committed one only in `created_utc`. The harness therefore reproduces
+    the job.
+  - The new report against the old one, by a walk over both JSON trees: 4122 → 4180 leaves; 0 numbers or booleans
+    changed; 0 removed. 4 changed paths, all text: `rulings/I11/status`, `gate1[1]/row`, `gate1[1]/reason`,
+    `created_utc`. 58 added leaves under four new keys: `rulings/B6` (3 texts),
+    `requested_guards/B2b/registry_rows` (8 texts), `b6_void` (its inputs `control_vs_mlp`, copies of the B6a
+    rows' Δ against `mlp_std`, plus tolerance, verdict and text) and `convergence_window` (from_step, to_step,
+    n_evaluations, range for the eight moves).
+  - Markdown: every number of the old table is present in the new one with at least the same multiplicity. The 74
+    table rows are identical in content and order, and the 13 headings are identical. Changed lines: 61, 75-77, 79,
+    89, 111-113, 118, 161-168 and 172. New lines: the definition line and the line of the ruling B6.
+  - Registry: SHA-256 `e7b8c1f7…` and 191 rows, before and after.
+- *Idempotence*: two issues of the new report on the same state. `LIST_RESULTS.md` is byte-identical (SHA-256
+  `3aceee12…`). `list_results.json` is identical apart from `created_utc`, the issue time that was already in the
+  record and is kept. The report reads no output of its own (only the registry, markers and `list_decisions.json`,
+  which it does not write).
+- *H200 test copy* (slot `tb`, root `t3`, the smoke state of section 10, synced working tree): `run_m2b_list.py
+  --smoke report` three times, exit 0 each, about 5 s.
+  - The second and third issue: `LIST_RESULTS.md` byte-identical; JSON identical apart from `created_utc`.
+  - Against the table that the old code had written on the same root: 0 numbers changed, 0 removed.
+  - The root's `registry.jsonl` is unchanged (size and time).
+  - In the smoke state the route controls are the reruns `B6a_s0_x2`, `B6a_s1_x2`, so the void path ran on rerun
+    pairs.
+- *Tests*: `tests/test_run_m2b_list.py`. Three new tests:
+  - `test_b6_void_iff_the_route_control_is_outside_two_on_either_seed`: void on either seed, not void inside, the
+    boundary, missing controls, the Gate-1 line;
+  - `test_convergence_window_range_beside_the_move`;
+  - `test_report_texts_of_gate1_a1_on_the_h200_table`: all four texts on the stored table; no number lost; rows
+    unchanged; without a void B6 reads as before.
+
+  `test_rulings_listed_with_their_status` now checks the confirmed I11 text in place of "confirm".
+  - Laptop without the GPU (4 GB, 4 threads): 29 passed, 3 skipped (need CUDA).
+  - H200 test copy: 30 passed, 1 skipped (real per-event arrays: laptop only), **1 failed**:
+    `test_batch1_runs_recognised_and_sources_verified_on_the_h200_records`. It is a CUDA-only test that this change
+    does not touch. At its line 255, `requested_guard_runs` → `records` → `b1d_record` loads the B1d arrays, because
+    the I4 companions are registered since `fd1b40b`, and the per-event arrays are not in the test copy
+    (`FileNotFoundError ... B1d_m11/.../val_nll.npy`). The call path is unchanged by this diff, and on the laptop,
+    where the arrays exist, the same call runs (the old-against-new comparison above goes through it). Not fixed and
+    not re-run (user rule: a test-fixture fix needs an independent ruling first). The fix would guard line 255 like
+    the later lines (`if list((H200 / "refsets").glob(...))`).
+
+**H200 job (one command, real clone, phase `report` only - no `guards`, no fit; after the re-check):**
+```
+cd <repo>
+export SFM_OUT_ROOT=<area>/sfm_out SFM_USER_CACHE=<area>/sfm_cache
+L=shape-form-martin/scripts/launch.sh; P=.venv/bin/python
+$L m2b_report_a1 $P -B shape-form-martin/scripts/run_m2b_list.py report
+```
+Expected time: under 2 minutes (start-up and data about 0.5 min, the report itself a few seconds on the CPU; no GPU
+lock is taken).
+
+Read in the log:
+1. The start lines: outputs under `<out>/...`, file-access guard ACTIVE, the commit of this change, clean.
+2. Only `=== phase report`; no other phase, no `registered:` line, no `m2b list guards` lock line.
+3. In the printed table:
+   - the scoring check "43 finished fits ... largest difference 0.0e+00";
+   - the I11 header and note with "confirmed by the user on 28 Nov 2026 after the data were seen";
+   - the requested-guards paragraph with the four rows and their note;
+   - B6 "void - ..." in the primary-comparison table, in the 1-SE lines and in the Gate-1 list;
+   - the convergence definition and the ranges 7.05 / 16.29 beside B6c.
+4. `wrote <out>/.../runs/m2b_mlp/LIST_RESULTS.md`, `=== finished: ['report']`, `.exit` = 0.
+5. No `HARD STOP` line and no guard-log line of this job other than the Parquet-reader import.
+
+Any other exit status: stop and report.
+
+Copy back and check:
+- Copy back `list_results.json` and `LIST_RESULTS.md` only. `registry.jsonl` must keep SHA-256 `e7b8c1f7…` (191
+  rows). `list_decisions.json` is not written by this phase.
+- Expected: `LIST_RESULTS.md` byte-identical to the laptop reproduction of the same state (SHA-256 `3aceee12…`).
+- Expected: `list_results.json` against the committed one: only the four text paths above changed (including
+  `created_utc`), the 58 added leaves, nothing removed. The earlier table stays in git history at `fd1b40b`.
+
+**Staging (explicit paths):** `shape-form-martin/scripts/run_m2b_list_report.py`,
+`shape-form-martin/tests/test_run_m2b_list.py`, `shape-form-martin/results/m2b_mlp/STATUS.md`.
+
