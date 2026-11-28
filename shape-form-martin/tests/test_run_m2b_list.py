@@ -250,7 +250,12 @@ def test_batch1_runs_recognised_and_sources_verified_on_the_h200_records(monkeyp
                 assert src["start"]["name"] == member and src["target"]["name"] == "E5_s2"
         kw = D.resolve(D.spec_map()["B1f_s0"])
         assert kw["run"].endswith("runs/m2b_mlp/B1d_m11")
-        assert D.status(D.spec_map()["B2a_s0"]) == "pending"            # nothing of the list ran there yet
+        assert D.status(D.spec_map()["B2a_s0"]) == "done"               # the list ran there (28 Nov 2026)
+        import run_m2b_list_report as rep_
+        q = rep_.requested_guard_runs(rep_.all_specs())["B2b"]          # derived from the pairs of record
+        assert q["runs"] == ["B2b_s0_x2", "B2b_s1"] and q["comparators"] == ["B2a_s0_x2", "B2a_s1"]
+        if list((H200 / "refsets").glob("*/mlp_val_nll.npy")):        # per-event arrays: laptop repository only
+            assert rep_.guard_candidates(rep_.all_specs()) == []        # the rule required no guard evaluation
         if (H200 / "runs" / "m2a_dist" / "templates" / "full_box.pt").exists():
             t = D.verify_template("full_box")                           # the Track A record of the H200
             assert t["track_a_record"] and len(t["file_sha256"]) == 64
@@ -438,8 +443,8 @@ def test_promotion_values_and_the_b1d_anomaly():
 def test_rulings_listed_with_their_status():
     for k in ("I11", "I12", "I13", "I17", "J-a", "J-b", "B1d", "I4"):
         assert k in R.RULINGS and R.RULINGS[k]["function"]
-    assert "confirm" in R.RULINGS["I11"]["status"] and "confirm" in R.RULINGS["I4"]["status"]
-    assert R.I4_OPTION == "alpha"
+    assert "confirm" in R.RULINGS["I11"]["status"] and R.I11_READING == "i"       # I11 still open
+    assert R.I4_OPTION == "beta" and "decided by the user on 28 Nov 2026" in R.RULINGS["I4"]["status"]
 
 
 def test_b2_rerun_pair_of_record_and_b3_scope():
@@ -462,6 +467,45 @@ def test_b2_rerun_pair_of_record_and_b3_scope():
     assert "B2b_s1" not in lab and "B2a_s1" not in lab
     assert R.record_name("B2b_s0", sm) == "B2b_s0_x2" and R.record_name("B2b_s1", sm) == "B2b_s1"
     assert sm["B2b_s0_x2"].rung == "B2b" and sm["B2b_s0_x2"].cls == "rerun"
+
+
+def test_user_requested_guards_record_and_derivation():
+    """PLAN section 27: guards requested by the user for B2b, kept apart from the rule-driven candidates; the runs
+    and comparators are the pairs of record (here with the reruns of the real state), never hard-coded."""
+    (q,) = D.USER_REQUESTED_GUARDS
+    assert q["rung"] == "B2b" and q["date"] == "2026-11-28"
+    assert q["reason"] == ("finalist candidate by the user's decision of 28 Nov 2026; not promoted by the rule of PLAN "
+                           "section 6")
+    assert q["designation"] == "network finalist candidate designated by the user on 28 Nov 2026"
+    sm = dict(D.spec_map())
+    for n in ("B2b_s0", "B2a_s0", "B2c_s0", "B4f_s0", "B4f_s1", "B2a_s1"):   # the reruns of the real H200 state
+        x = D.x2_spec(sm[n])
+        sm[x.name] = x
+    r = R.requested_guard_runs(sm)["B2b"]
+    assert r["runs"] == ["B2b_s0_x2", "B2b_s1"] and r["comparators"] == ["B2a_s0_x2", "B2a_s1"]
+    assert r["pairs"] == [["B2b_s0_x2", "B2a_s0_x2"], ["B2b_s1", "B2a_s1"]]
+    r = R.requested_guard_runs(dict(D.spec_map()))["B2b"]               # without reruns: the originals
+    assert r["runs"] == ["B2b_s0", "B2b_s1"] and r["comparators"] == ["B2a_s0", "B2a_s1"]
+    assert "b1d_companions" not in D.DEFAULT_PHASES and D.PHASE_ORDER.index("b1d_companions") < \
+        D.PHASE_ORDER.index("guards") < D.PHASE_ORDER.index("report")
+
+
+def test_comparison_guards_follow_the_registry_construction():
+    """Mechanism-level guards (run - comparator): stats.guard_persistence on the K = 64 / K = 1024 and the stratum
+    differences, G-region margin flagged - 0.5 main, three values each - as against mlp_std."""
+    rng = np.random.default_rng(13)
+    n = 20000
+    main = -4.4e-4 + rng.normal(0, 5e-5, n)                             # a resolved gain of the comparison
+    idx = np.arange(0, n, 2)
+    keep = main + rng.normal(0, 5e-6, n)
+    g = R.comparison_guard_numbers(main, keep, main[idx], keep[idx], 0.2 * main + rng.normal(0, 1e-6, n))
+    assert (g["gk_decision"]["verdict"], g["bulk_decision"]["verdict"], g["g_region"]["verdict"], g["e"]) == \
+        ("passed", "passed", "passed", "passed")
+    art = rng.normal(0, 5e-6, n)                                        # the gain does not persist at K = 1024
+    g = R.comparison_guard_numbers(main, art, main[idx], keep[idx], 0.8 * main + rng.normal(0, 1e-6, n))
+    assert g["gk_decision"]["verdict"] == "failed" and g["g_region"]["verdict"] == "failed" and g["e"] == "failed"
+    g = R.comparison_guard_numbers(main, keep, main[idx], keep[idx], None)
+    assert g["g_region"] is None and g["e"] == "not evaluated"
 
 
 def test_a2_i_scoring_check_is_a_hard_stop(monkeypatch):

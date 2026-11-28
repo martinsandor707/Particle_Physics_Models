@@ -31,8 +31,11 @@ Phases (default order): verify b1d b1f b2 b3s b4 b5 b6 bceil converge guards rep
               (6 knots; wd 0, 1e-4; 25, 50, 100 % of train), 3000 steps 3e-3 -> 3e-4, K = 16, eval_every 100, seed 0
     converge  AUDIT 4.0: a primary whose validation mean moved by >= 0.5e-4 over its last 1000 steps is rerun once
               with doubled steps together with its comparator (<name>_x2); nothing else changes
-    guards    registry.evaluate(guards=True) (G-K, G-bulk, G-mass) and G-region arrays for every run that meets the
-              promotion parts (a)-(c) on a seed, for its other seed, and G-region arrays of mlp_std as reference
+    guards    registry.evaluate(guards=True) (G-K, G-bulk, G-mass) and G-region arrays for every run of record that
+              meets the promotion parts (a)-(c) on a seed, for its other seed, and G-region arrays of mlp_std as
+              reference; in addition, kept apart, the runs of record and comparators of record of every rung in
+              USER_REQUESTED_GUARDS (the user's decision of 28 Nov 2026 for B2b: guards of a finalist candidate; no
+              promotion verdict changes). Existing guarded rows and G-region arrays are reused, nothing is rewritten
     report    scripts/run_m2b_list_report.py: the pre-registered rules applied to the registered arrays
 Prepared, NOT in the default phases (runs only when named):
     b1d_companions  I4 option (beta) of the Fable ruling (REVIEW.md 9.1; the choice is with the user): one data-free
@@ -105,6 +108,16 @@ PROMO_GAIN, PROMO_Z, B0_Z = -5e-4, -3.0, -1.0
 # same weights are two scorings of one thing; a larger difference is a failed scoring check (hard stop)
 SCORING_TOL = 1e-6
 COMPANION_SUFFIX, COMPANION_KL_FACTOR = "_kl12000", 2                 # I4 (beta): 12,000 instead of 6,000 KL steps
+# Guard evaluations REQUESTED BY THE USER (tracked record; PLAN.md section 27). Kept strictly apart from the
+# rule-driven guard candidates (AUDIT 4.2 note: runs meeting promotion parts (a)-(c)); they change no promotion
+# verdict and no primary-comparison verdict. The guards phase evaluates the runs of record of each requested rung and
+# their comparators of record (derived from the pairs of record, never named here).
+USER_REQUESTED_GUARDS = (
+    {"rung": "B2b", "date": "2026-11-28",
+     "reason": "finalist candidate by the user's decision of 28 Nov 2026; not promoted by the rule of PLAN section 6",
+     "designation": "network finalist candidate designated by the user on 28 Nov 2026",
+     "user_words": "Yes, evaluate the K=64 guards and carry it forward as finalist."},
+)
 
 
 class HardStop(RuntimeError):
@@ -986,30 +999,43 @@ def phase_converge() -> dict:
 
 
 def phase_guards() -> dict:
-    """Guards for every run meeting the promotion parts (a)-(c) on a seed, and its other seed (AUDIT 4.2 note)."""
+    """(1) Rule-driven: guards for every run of record meeting the promotion parts (a)-(c) on a seed, and the other
+    run of record of its rung (AUDIT 4.2 note). (2) Requested by the user (USER_REQUESTED_GUARDS, kept apart): the
+    runs of record of each requested rung and their comparators of record. The same evaluation for both (G-K, G-bulk
+    on the stratum, G-mass, G-region); existing guarded rows and G-region arrays are reused, nothing is rewritten."""
     import run_m2b_list_report as rep
     specs = rep.all_specs()                                            # the list + registered x2 reruns (B2)
     cands = rep.guard_candidates(sm=specs)
-    if CTX.smoke and not cands:                                        # exercise the path in the smoke mode, on
-        cands = [n for n in rep.records(specs)["B2b"] if row(n)]       # the runs of record of B2b (reruns if any)
-    out = {}
-    for n in cands:
+    requested = rep.requested_guard_runs(specs)
+    done = {}
+
+    def evaluate(n):
+        if n in done:
+            return done[n]
         s = specs.get(n)
         if s is None or row(n) is None:
-            continue
+            done[n] = {"status": "not available (not registered: diverged, blocked or missing)"}
+            return done[n]
         try:
-            out[n] = guard_one(s)
+            done[n] = guard_one(s)
         except HardStop:
             raise
         except Exception as err:                                          # a guard that cannot be evaluated
             hard_stop("guard", f"guard evaluation of {n} failed: {type(err).__name__}: {err}")
-    write_json({**decisions(), "guards": out}, decisions_file())
-    return out
+        return done[n]
+    out = {n: evaluate(n) for n in cands}
+    out_req = {}
+    for rung, q in requested.items():
+        log(f"guards requested by the user for {rung} ({q['request']['date']}): runs of record {q['runs']}, "
+            f"comparators of record {q['comparators']} - the promotion verdict is not changed")
+        out_req[rung] = {**q, "evaluated": {n: evaluate(n) for n in q["runs"] + q["comparators"]}}
+    write_json({**decisions(), "guards": out, "guards_requested": out_req}, decisions_file())
+    return {"rule_driven": out, "requested": out_req}
 
 
 def guard_one(s: Spec) -> dict:
     r0 = row(s.name, need_guards=True)
-    sdir_marker = s.out_dir / "g_region.json"
+    sdir_marker = s.out_dir / "g_region" / "g_region.json"            # where g_region() writes it (review 10.4 C1)
     if r0 is not None and sdir_marker.exists():
         return {"row": "exists", "g_region": "exists"}
     sets, extras = data_cpu()

@@ -47,10 +47,17 @@ constant that the user's answer changes (I11_READING, I4_OPTION) and nothing els
         (a)-(e), the primary comparisons, replication, the 1-SE rule and the guard candidates; the original is printed
         as "not converged, NOT used by the rules"; a column names the pairs used when the seeds mix an original and a
         rerun.
-    B1d convergence (I4, [confirm]): option (alpha) implemented (no convergence statement; the KL trajectory as
-        logged - initial, final and the five intermediate lines - is printed); option (beta) prepared (companions
-        with 12,000 KL steps, phase b1d_companions of the driver; the 6,000-step run is of record iff
-        |Delta(12000 - 6000)| < 0.5, else the 12,000-step run) and applied only with I4_OPTION = "beta".
+    B1d convergence (I4): option (beta), the user's decision of 28 Nov 2026 (I4_OPTION = "beta"): companions with
+        12,000 KL steps (phase b1d_companions of the driver); the 6,000-step run is of record iff
+        |Delta(12000 - 6000)| < 0.5, else the 12,000-step run (without a registered companion: the 6,000-step run,
+        with a note). The KL trajectory as logged is printed for every B1d run.
+    guards requested by the user (run_m2b_list.USER_REQUESTED_GUARDS; for B2b, the user's decision of 28 Nov 2026):
+        for the runs of record of the rung and their comparators of record, in their OWN table, never in the
+        promotion columns: the three-valued verdicts (J-a, J-b) against mlp_std (model-level statement) and for the
+        comparison with the comparator of record (mechanism-level statement: the same persistence and G-region
+        construction with the comparator in the place of mlp_std); and a Gate-1 line naming the seed-0 run of record
+        as the finalist candidate the user designated. The promotion verdict and the primary-comparison verdict of
+        the rung are unchanged.
     B1 / B1d: B1d - E5 (paired) for both starts (the distillation loss) in place of a retained fraction.
     scoring check (A2 (i), boundary case): for every finished run the fit's last validation mean (main and EMA
         stream) must equal the registry's mean of the same weights to 1e-6 (run_m2b_list.scoring_check); otherwise a
@@ -82,7 +89,7 @@ ALT_GAIN, ALT_Z = -3e-4, -2.0                  # I11 option (iii): the Track A k
 RESOLVED_Z = 2.0                               # guards: "called resolved only at 2 SE" (PLAN 13)
 B1D_CONV_TOL = 0.5e-4                          # I4 option (beta)
 I11_READING = "i"                              # [confirm] the ruled option; the user's answer changes only this
-I4_OPTION = "alpha"                            # [confirm] "alpha" (implemented) | "beta" (prepared)
+I4_OPTION = "beta"                             # the user's decision of 28 Nov 2026 (PLAN section 27): option (beta)
 LIST_PRIMARY_RUNGS = ("B1d", "B2b", "B2c", "B4f", "B6c")
 COMPARISONS = (("B1d", "mlp_std"), ("B2b", "B2a"), ("B2c", "B2a"), ("B4f", "B2a"), ("B6c", "B6a"))
 B1D_REPLICATION_LABEL = "replicated over starting networks (one teacher)"
@@ -113,11 +120,11 @@ RULINGS = {   # results/m2b_mlp/REVIEW.md section 9.1 (Fable); [within] = follow
     "B1d": {"status": "ruled [within]", "function": "b1d_anomaly, B1D_REPLICATION_LABEL",
             "text": "(d) on the two starts, labelled; B1d - E5 printed; a B1d run meeting (a)-(c) while E5 does not "
                     "is an anomaly for Gate 1"},
-    "I4": {"status": "with the user [confirm]; option (alpha) implemented, option (beta) prepared",
+    "I4": {"status": "decided by the user on 28 Nov 2026 (PLAN section 27): option (beta)",
            "function": "rule_b1d_convergence (constant I4_OPTION)",
-           "text": "(alpha): no convergence statement for B1d, KL trajectory printed; (beta): companions with 12,000 "
-                   "KL steps (driver phase b1d_companions, not in the default list), the 6,000-step run of record iff "
-                   "|Delta| < 0.5"},
+           "text": "(beta): companions with 12,000 KL steps (driver phase b1d_companions, not in the default list); "
+                   "the 6,000-step run is of record iff |Delta(12000 - 6000)| < 0.5, else the 12,000-step run; the KL "
+                   "trajectory of every B1d run is printed as under (alpha)"},
 }
 
 
@@ -455,7 +462,9 @@ def b1d_record(name: str, sm: dict) -> tuple:
     comp = f"{name}{D.COMPANION_SUFFIX}"
     if I4_OPTION != "beta":
         return name, None
-    a6, a12 = tagged(name), (tagged(comp) if comp in sm else None)
+    if comp not in sm:
+        return name, {"note": "I4 (beta): the companion is not registered; the 6,000-step run is used"}
+    a6, a12 = tagged(name), tagged(comp)
     if a6 is None or a12 is None:
         return name, {"note": "I4 (beta): the companion is not registered; the 6,000-step run is used"}
     r = rule_b1d_convergence(a6, a12)
@@ -524,6 +533,78 @@ def guard_candidates(sm: dict | None = None) -> list:
     return sorted(hits)
 
 
+def requested_guard_runs(sm: dict) -> dict:
+    """{rung: {"request", "runs", "comparators", "pairs"}} for every rung in run_m2b_list.USER_REQUESTED_GUARDS: the
+    runs of record (seed order) and their comparators of record, derived from the pairs of record (review B2); the
+    comparator mlp_std is the reference set itself and is not evaluated."""
+    rec = records(sm)
+    pairs = comparison_pairs(sm, rec)
+    out = {}
+    for q in D.USER_REQUESTED_GUARDS:
+        rung = q["rung"]
+        if rung not in pairs:
+            D.hard_stop("reference", f"guards requested for {rung!r}, which is not a primary rung of the list")
+        comps = []
+        for _, _, cn, _ in pairs[rung]:
+            if cn not in (None, "mlp_std") and cn not in comps:
+                comps.append(cn)
+        out[rung] = {"request": dict(q), "runs": list(rec[rung]), "comparators": comps,
+                     "pairs": [[run, cn] for _, run, cn, _ in pairs[rung]]}
+    return out
+
+
+def comparison_guard_numbers(main: np.ndarray, gk: np.ndarray, main_stratum: np.ndarray, gbulk: np.ndarray,
+                             flagged: np.ndarray | None) -> dict:
+    """The guard verdicts of a comparison run - comparator, built exactly as registry._guards builds them against
+    mlp_std, with the comparator in mlp_std's place: main = per-event K = 64 difference, gk = per-event K = 1024
+    difference (G-K), gbulk = per-event bulk-likelihood difference on the stratum with main_stratum the K = 64
+    difference on the same events (G-bulk), flagged = per-event difference of the G-region hit term in flagged cells
+    (G-region). Three values each (J-a, J-b)."""
+    dk = stats.guard_persistence(main, gk)
+    db = stats.guard_persistence(main_stratum, gbulk)
+    row_ = lambda d: {"passed": d.passed, "checks": d.checks, "numbers": d.numbers, "flags": d.flags}  # noqa: E731
+    out = {"main": pd(stats.paired(main, np.zeros_like(main))), "gk": pd(stats.paired(gk, np.zeros_like(gk))),
+           "gk_decision": guard_decision(row_(dk)), "bulk": pd(stats.paired(gbulk, np.zeros_like(gbulk))),
+           "report_on_stratum": pd(stats.paired(main_stratum, np.zeros_like(main_stratum))),
+           "bulk_decision": guard_decision(row_(db)), "g_region": None}
+    if flagged is not None:
+        margin = stats.paired(flagged - 0.5 * main, np.zeros_like(main))
+        gain = float(main.mean())
+        out["g_region"] = {"flagged": pd(stats.paired(flagged, np.zeros_like(flagged))), "margin": pd(margin),
+                           "flagged_share_of_gain": (float(flagged.mean()) / gain) if gain else None,
+                           **rule_g_region(gain, margin)}
+    out["e"] = combine_guards([out["gk_decision"]["verdict"], out["bulk_decision"]["verdict"],
+                               out["g_region"]["verdict"] if out["g_region"] else None])
+    return out
+
+
+def comparison_guards(run: str, comp: str) -> dict | None:
+    """Mechanism-level guards of a comparison (run - comparator of record) from the registered guard arrays of both
+    runs and their G-region arrays; None until both runs carry guard columns."""
+    ra, rc = D.row(run, need_guards=True), D.row(comp, need_guards=True)
+    if ra is None or rc is None:
+        return None
+    a64, c64 = registry.row_array(ra), registry.row_array(rc)
+    a1k, c1k = registry.row_array(ra, kind="k1024"), registry.row_array(rc, kind="k1024")
+    ab, cb = registry.row_array(ra, kind="bulk_zb1221"), registry.row_array(rc, kind="bulk_zb1221")
+    for x, y in ((a64, c64), (a1k, c1k), (ab, cb)):
+        provenance.check_pairable(x, y)
+    main = provenance.paired_difference(a64, c64)
+    gk = provenance.paired_difference(a1k, c1k)
+    sets, _ = D.data_cpu()
+    idx = np.flatnonzero(sets["val"].ev["zb"].numpy() >= registry.ZB_STRATUM_MM)
+    if len(ab.values) != len(idx) or len(cb.values) != len(idx):
+        D.hard_stop("guard", f"{run} - {comp}: bulk arrays of {len(ab.values)} / {len(cb.values)} events, the stratum "
+                    f"has {len(idx)}")
+    okb = np.isfinite(ab.values) & np.isfinite(cb.values)
+    gbulk = provenance.paired_difference(ab, cb, mask=okb)
+    fa, fc = _gr(run, "flagged"), _gr(comp, "flagged")
+    flagged = provenance.paired_difference(fa, fc) if fa is not None and fc is not None else None
+    out = comparison_guard_numbers(main, gk, main[idx][okb], gbulk, flagged)
+    out["mass"] = {"run": ra["guards"]["mass"], "comparator": rc["guards"]["mass"]}
+    return out
+
+
 def scoring_consistency(sm: dict) -> dict:
     """A2 (i), boundary case: for every finished run with a fit history, the fit's last validation mean (and the EMA
     stream's) against the registry's mean of the same weights (run_m2b_list.scoring_check; hard stop on a
@@ -569,6 +650,10 @@ def collect(smoke: bool) -> dict:
                                      if ctrls else None)}
     gate1 = res["gate1"]
     of_record = {x for v in rec.values() for x in v}
+    rule_cands = set(guard_candidates(sm))              # the rule-driven guard candidates (AUDIT 4.2 note)
+    requested = requested_guard_runs(sm)                # the user's requests, kept apart
+    requested_names = {n for q in requested.values() for n in q["runs"] + q["comparators"]}
+    res["guard_candidates_rule"] = sorted(rule_cands)
     for n, s in sm.items():
         st = D.status(s)
         dg = D.diagnosis(n) if st.startswith("diverged") else None
@@ -586,7 +671,8 @@ def collect(smoke: bool) -> dict:
             c = comparator_array(s.comparator)
             e["vs_comparator"] = ({"comparator": s.comparator, **pd(provenance.paired_delta(a, c))}
                                   if c is not None else {"comparator": s.comparator, "available": False})
-        e["guards"] = guards(n, provenance.paired_difference(a, ref))
+        e["guards"] = guards(n, provenance.paired_difference(a, ref)) if n in rule_cands else None
+        e["guards_requested_only"] = bool(n in requested_names and n not in rule_cands)
         e["d_replication"], e["promotion"] = None, None
         res["runs"][n] = e
     # B1 (E5) and its distillation
@@ -662,6 +748,23 @@ def collect(smoke: bool) -> dict:
                                        "shown")
             out["rung"] = v
         res["primary"][rung] = out
+    # guards requested by the user (own table; no verdict of the rules changes)
+    res["requested_guards"] = {}
+    for rung, q in requested.items():
+        model_level = {}
+        for n in q["runs"] + q["comparators"]:
+            a = tagged(n)
+            model_level[n] = guards(n, provenance.paired_difference(a, ref)) if a is not None else None
+        mech = {f"{run} − {cn}": comparison_guards(run, cn) for run, cn in q["pairs"]
+                if cn not in (None, "mlp_std") and tagged(run) is not None and tagged(cn) is not None}
+        r0 = q["runs"][0] if q["runs"] else None
+        prom = (res["runs"].get(r0) or {}).get("promotion") if r0 else None
+        res["requested_guards"][rung] = {**q, "model_level": model_level, "mechanism_level": mech,
+                                         "promotion_of_the_rung": prom}
+        if r0:
+            gate1.append({"row": r0, "reason": f"{q['request']['designation']} (replicate: "
+                                               f"{', '.join(q['runs'][1:]) or '-'}; promotion verdict of the rung "
+                                               f"unchanged: {prom}; guards in their own table)"})
     # 1-SE (B6), on the pairs of record (B6b is never rerun)
     per_seed = {}
     for seed in (0, 1):
@@ -743,9 +846,12 @@ def markdown(res: dict) -> str:
         promo = e["promotion"] or ("n/a (not used)" if not e["used_by_rules"] else f"n/a ({e['cls']})")
         ctl = ", ".join(f"{fmt(p)}" for p in (e.get("vs_controls") or {}).values()) or "-"
         name = n + (f" — {e['label']}" if e.get("label") else "") + (f" — {e['note']}" if e.get("note") else "")
+        e_col = (e["guards"]["e"] if e["guards"] else
+                 ("not required by the rule (user-requested guards: own table)" if e.get("guards_requested_only")
+                  else "not evaluated"))
         w(f"| {name} | {e['rung']}{' (primary, of record)' if e['primary'] else ''} | {e['cls']} | {e['k']} | "
           f"{e['val_mean']:.6f} | {fmt(e['vs_mlp'])} | {yn(e['a_gain'])} | {yn(e['b_z'])} | {fmtz(e['vs_b0'])} | "
-          f"{yn(e['c_b0'])} | {ctl} | {d_lit} | {d_alt} | {e['guards']['e'] if e['guards'] else 'not evaluated'} | "
+          f"{yn(e['c_b0'])} | {ctl} | {d_lit} | {d_alt} | {e_col} | "
           f"{promo} | {(vc['comparator'] + ' ' + fmt(vc) if vc and vc.get('mean') is not None else '-')} |")
     w("\nPromotion is evaluated for the primaries' runs of record only; every other row prints n/a with its class "
       "(review B3). " + MULTIPLICITY_NOTE)
@@ -813,6 +919,54 @@ def markdown(res: dict) -> str:
           f"{_num(g['mass'].get('beyond_zb', {}).get('mean'))} |")
     if not any_g:
         w("No run of record met the promotion parts (a)-(c); no guard evaluation was required (AUDIT 4.2 note).")
+    dec = lambda x: f"{yn(x['passed'])} / {yn(x['resolved'])} → {x['verdict']}"  # noqa: E731
+    for rung, q in (res.get("requested_guards") or {}).items():
+        rq = q["request"]
+        w(f"\n## Guards requested by the user for a finalist candidate ({rung}); the promotion verdict of this rung is "
+          f"unchanged: {'not promoted' if (q['promotion_of_the_rung'] or '').startswith('not promoted') else q['promotion_of_the_rung']}\n")
+        w(f"Request of {rq['date']}: {rq['reason']}. Runs of record {', '.join(q['runs'])}; comparators of record "
+          f"{', '.join(q['comparators']) or '-'} (pairs of record: "
+          + "; ".join(f"{a} − {b}" for a, b in q["pairs"]) + "). These evaluations were not required by the rule "
+          "(no run of record of the rung met promotion parts (a)-(c)); they decide nothing in the promotion or "
+          "primary-comparison columns. Three values per guard as ruled (J-a, J-b).\n")
+        w("Model-level statement (against `mlp_std`):\n")
+        w("| run | G-K Δ | G-K passed / resolved → verdict | G-bulk Δ (stratum) | G-bulk passed / resolved → verdict | "
+          "report metric on stratum | G-region flagged share | G-region margin (z) | G-region passed / resolved → "
+          "verdict | normalisation term | decomposition residual (run / mlp_std) | guards together | mass beyond zb |")
+        w("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+        for n, g in q["model_level"].items():
+            if not g:
+                w(f"| {n} | not evaluated yet (run the guards phase) | | | | | | | | | | | |")
+                continue
+            gr = g["g_region"]
+            share = gr.get("flagged_share_of_gain") if gr else None
+            res_s = (f"{gr['decomposition_residual']['run']:.1e} / {gr['decomposition_residual']['mlp_std']:.1e}"
+                     if gr else "-")
+            w(f"| {n} | {fmt(g['gk'])} | {dec(g['gk_decision'])} | {fmt(g['bulk'])} | {dec(g['bulk_decision'])} | "
+              f"{fmt(g['report_on_stratum'])} | {f'{share:.2f}' if share is not None else '-'} | "
+              f"{fmtz(gr['margin']) if gr else '-'} | {dec(gr) if gr else '-'} | "
+              f"{fmt(gr['normalisation_term']) if gr else '-'} | {res_s} | {g['e']} | "
+              f"{_num(g['mass'].get('beyond_zb', {}).get('mean'))} |")
+        w("\nMechanism-level statement (the comparison with the comparator of record; the same construction with the "
+          "comparator in the place of `mlp_std`):\n")
+        w("| comparison | Δ (K = 64) | G-K Δ | G-K passed / resolved → verdict | G-bulk Δ (stratum) | G-bulk passed / "
+          "resolved → verdict | report metric on stratum | G-region flagged share | G-region margin (z) | G-region "
+          "passed / resolved → verdict | guards together |")
+        w("|---|---|---|---|---|---|---|---|---|---|---|")
+        if not q["mechanism_level"]:
+            w("| - | not evaluated (a run of a pair is missing) | | | | | | | | | |")
+        for c, g in q["mechanism_level"].items():
+            if not g:
+                w(f"| {c} | not evaluated yet (run the guards phase) | | | | | | | | | |")
+                continue
+            gr = g["g_region"]
+            share = gr.get("flagged_share_of_gain") if gr else None
+            w(f"| {c} | {fmtz(g['main'])} | {fmt(g['gk'])} | {dec(g['gk_decision'])} | {fmt(g['bulk'])} | "
+              f"{dec(g['bulk_decision'])} | {fmt(g['report_on_stratum'])} | "
+              f"{f'{share:.2f}' if share is not None else '-'} | {fmtz(gr['margin']) if gr else '-'} | "
+              f"{dec(gr) if gr else '-'} | {g['e']} |")
+        w(f"\nGate 1: **{q['runs'][0] if q['runs'] else '-'}** (replicate {', '.join(q['runs'][1:]) or '-'}) - "
+          f"{rq['designation']}.")
     # 1-SE
     w("\n## 1-SE rule (B6; I17: per seed, then eligibility on both seeds)\n")
     o = res["one_se"]
@@ -832,9 +986,13 @@ def markdown(res: dict) -> str:
     else:
         w("- nothing")
     # I4
-    w(f"\n## B1d convergence (I4, with the user; option ({res['i4_option']}) applied)\n")
-    w("Option (alpha): no convergence statement for B1d (no validation trajectory); the KL of the data-free fit as "
-      "logged (initial, final and every steps/5 steps, 3 digits):")
+    if res["i4_option"] == "beta":
+        w("\n## B1d convergence (I4: option (beta), the user's decision of 28 Nov 2026)\n")
+        w("The KL of every data-free fit as logged (initial, final and every steps/5 steps, 3 digits):")
+    else:
+        w(f"\n## B1d convergence (I4, option ({res['i4_option']}) applied)\n")
+        w("Option (alpha): no convergence statement for B1d (no validation trajectory); the KL of the data-free fit "
+          "as logged (initial, final and every steps/5 steps, 3 digits):")
     for n, k in res["i4"]["kl"].items():
         if not k:
             w(f"- {n}: no KL record")
@@ -845,13 +1003,16 @@ def markdown(res: dict) -> str:
         w(f"- {n}: KL {ini:.4e} -> {fin:.4e} ({k.get('steps')} steps); trajectory {tr}" if ini is not None and
           fin is not None else f"- {n}: trajectory {tr}")
     comps = {n: v for n, v in res["i4"]["companions"].items() if v}
+    beta = res["i4_option"] == "beta"
     if comps:
-        w("\nOption (beta), prepared (companions with 12,000 KL steps; decides only with I4_OPTION = \"beta\"):")
+        w("\nOption (beta): companions with 12,000 KL steps; the 6,000-step run is of record iff |Δ| < 0.5"
+          + (" (APPLIED: the user's decision of 28 Nov 2026):" if beta else " (prepared, not applied):"))
         for n, v in comps.items():
-            w(f"- {v['companion']} − {n}: {fmtz(v['delta_12000_minus_6000'])} -> of record under (beta): the "
-              f"{v['of_record']}-step run")
+            w(f"- {v['companion']} − {n}: {fmtz(v['delta_12000_minus_6000'])} -> of record: the {v['of_record']}-step "
+              "run")
     else:
-        w("\nOption (beta) prepared, not run (driver phase b1d_companions, not in the default list).")
+        w("\nOption (beta): the companions are not registered yet (driver phase b1d_companions)"
+          + ("; until they are, the 6,000-step runs are used." if beta else "."))
     # B3, B-ceil, status, convergence
     w("\n## B3: EMA stream minus last iterate\n")
     for n, p in res["ema"].items():

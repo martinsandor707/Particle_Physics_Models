@@ -80,7 +80,7 @@ reviewer (`results/m2b_mlp/REVIEW.md` section 9.1; implementation in section 9 b
 | I1 | B1d "2 starts" | **decided by the user (26 Nov 2026, PLAN section 23 item 7):** the starts are `s2_seed11` and `s2_seed12`, in this fixed seed order, never picked by a validation score; the two starts are the two replicates (part (d) of B1d compares `B1d_m12` with `B1d_m11`). Replaces the earlier reading "best / second-best member by validation mean", which put validation selection into a primary comparison |
 | I2 | how the starting members are chosen | **decided by the user:** by the fixed seed order above; no registered value of any member is read to choose (test `test_no_validation_number_decides_what_is_trained`) |
 | I3 | "256 training-momentum quantiles" (B1d, B6) | quantiles of the training ln p at probabilities (i + ½)/256 (midpoints, so the grid stays inside the training range that `kl_warm_start` enforces) |
-| I4 | B1d training / convergence | data-free: the factory's KL fit is the whole training. **Ruling (REVIEW 9.1): cannot be checked as written; with the user.** Option (alpha) implemented: no convergence statement, the KL trajectory (initial, final, the five logged lines) stored in `init.json` / `model.pt` / `done.json` and printed; option (beta) prepared as the phase `b1d_companions` (not in the default list) |
+| I4 | B1d training / convergence | data-free: the factory's KL fit is the whole training. **Ruling (REVIEW 9.1): cannot be checked as written. Decided by the user on 28 Nov 2026 (PLAN section 27): option (beta)** - the companions `B1d_m11_kl12000`, `B1d_m12_kl12000` (phase `b1d_companions`, not in the default list) run; the 6,000-step run is of record iff the two differ by less than 0.5, else the 12,000-step run (`I4_OPTION = "beta"`). The KL trajectory of every B1d run is stored and printed as before (section 10) |
 | I5 | B1f "B1d + 3000 steps" | **by the user's principle:** from the first B1d replicate, `B1d_m11` (started from `s2_seed11`). AUDIT 4.2 registers no other rule; its text is: "B1f \| does data fine-tuning undo it \| B1d + 3000 steps, 3e-4 → 3e-5, K = 16 \| T_B otherwise \| 0 \| 3,841 \| 2 min \| exploratory \| drifts back by 1–3". One run, seed 0 |
 | I6 | B3 "EMA streams of B2a, B2b, B2c" | each EMA state registered as `<run>_ema` (exploratory) and compared with its own last iterate. B3s ("with EMA") also gets an EMA row |
 | I7 | unspecified settings of B3s and B-ceil | taken from T_B (batch 256 given, `k_val` 64, selection last, weight decay as stated, dedicated folds, EMA 0.999; no EMA row for B-ceil) |
@@ -361,4 +361,68 @@ printed at the end of the report); the driver changed only for A2 (i), I4 and tw
 **Staging (explicit paths):** `shape-form-martin/scripts/run_m2b_list.py`, `shape-form-martin/scripts/run_m2b_list_report.py`,
 `shape-form-martin/configs/m2b/list_recipes.json`, `shape-form-martin/tests/test_run_m2b_list.py`,
 `shape-form-martin/results/m2b_mlp/STATUS.md`. (`scripts/run_m2b_lib.py` is unchanged since e7d3524.)
+
+## 10. User decisions of 28 Nov 2026 (PLAN.md section 27) - I4 option (beta); guards and finalist status of B2b
+
+The default list ran on the H200 at `d31f6bd` (PLAN section 26; table `results/machines/h200-g1056-97b197a7/runs/
+m2b_mlp/LIST_RESULTS.md`). Two decisions of the user need a narrow change; nothing that trains a run of the default
+list, no promotion rule, no primary-comparison verdict (`I11_READING` stays "i", awaiting the user) and no
+registered run changes. Diff against `b9eea62`: `scripts/run_m2b_list.py` (docstring, the record below, the guards
+phase), `scripts/run_m2b_list_report.py`, `tests/test_run_m2b_list.py`, this file; the pin file is unchanged (the
+companion recipes were pinned on 26 Nov).
+
+| item | change |
+|---|---|
+| **I4: option (beta)** ("You can also start the distillation runs if you are ready.") | `I4_OPTION = "beta"` in the report, recorded as the user's decision of 28 Nov 2026 (`RULINGS["I4"]`). The companions `B1d_m11_kl12000`, `B1d_m12_kl12000` run in the prepared phase `b1d_companions` (not in the default phases); the 6,000-step run is of record iff \|Δ(12000 − 6000)\| < 0.5, else the 12,000-step run (B1d's (a)-(d), its comparison and the guard candidates then use it). Until the companions are registered, the 6,000-step runs are used, with a note. B1f is unaffected (it starts from `B1d_m11`). |
+| **Guards for B2b, finalist candidate** ("Yes, evaluate the K=64 guards and carry it forward as finalist.") | tracked record `run_m2b_list.USER_REQUESTED_GUARDS` (rung B2b, 2026-11-28, reason "finalist candidate by the user's decision of 28 Nov 2026; not promoted by the rule of PLAN section 6", the designation and the user's words), kept apart from the rule-driven candidates. The guards phase evaluates first the rule-driven candidates (unchanged), then the runs of record of every requested rung and their comparators of record, derived from the pairs of record (`requested_guard_runs`); on the real state: `B2b_s0_x2`, `B2b_s1`, `B2a_s0_x2`, `B2a_s1`. Same evaluation as for a rule-driven candidate (`guard_one`: guarded registry row with G-K, G-bulk on the stratum, G-mass; G-region arrays); existing guarded rows and G-region arrays are reused, nothing is rewritten. `list_decisions.json` keeps them under their own key `guards_requested`. |
+| report | own section "Guards requested by the user for a finalist candidate (B2b); the promotion verdict of this rung is unchanged: not promoted": the model-level table (against `mlp_std`, three-valued as ruled: J-a, J-b) for the four runs, and the mechanism-level table for the comparisons `B2b_s0_x2 − B2a_s0_x2`, `B2b_s1 − B2a_s1` (`comparison_guard_numbers`: the construction of `registry._guards` with the comparator in the place of `mlp_std` - persistence of the K = 64 difference at K = 1024 and in the bulk likelihood on the stratum, G-region margin flagged − ½ main); a Gate-1 line "B2b_s0_x2 (replicate B2b_s1): network finalist candidate designated by the user on 28 Nov 2026". The rule-driven guard table, the (e) column and promotion use only rule-driven candidates; the four rows show "not required by the rule (user-requested guards: own table)" in (e). |
+| guards phase re-entered (review 10.4, C1) | `guard_one` now looks for the G-region marker where it is written (`<run>/g_region/g_region.json`), so a re-entered guards phase reuses finished evaluations instead of recomputing them. |
+
+**Evidence.**
+- Real H200 state on the laptop, CPU only (machine tag from a stored row, read-only): the new report's `collect` on
+  the copied-back records gives the same (a), (b), (c), (d), promotion and Δ for all 37 runs and the same
+  primary-comparison and 1-SE verdicts as the job's `list_results.json`; scoring check over 43 fits, largest
+  difference 0.0; rule-driven guard candidates: none; requested runs `B2b_s0_x2`, `B2b_s1` with comparators
+  `B2a_s0_x2`, `B2a_s1`; the Gate-1 list gains the finalist line; the requested tables say "not evaluated yet".
+- H200 test copy (slot `tb`, fresh root `t3`): members re-scored; the smoke list WITHOUT the guards phase (the state of
+  the real run: finished, no guards); then exactly `run_m2b_list.py --smoke b1d_companions guards report`: exit 0,
+  both companions registered, the guards phase logged the requested runs and evaluated the four, report written; job
+  time 86 s. The report's requested tables: model level `B2b_s0_x2` G-K passed, G-bulk and G-region undecided,
+  together undecided; mechanism level `B2b_s0_x2 − B2a_s0_x2`: Δ −4.02 ± 0.81, G-K margin −4.63 (passed, resolved),
+  G-bulk passed, G-region margin +3.19 (z 8.1, passed) - reproduced with plain numpy from the fetched arrays. Then the
+  full default command on the same root: every phase skipped (no fit, no registration, no guard evaluation), report
+  re-issued, exit 0.
+- Tests: `tests/test_run_m2b_list.py` on the H200 test copy 28 passed, 1 skipped (real arrays: laptop only); on the
+  laptop without the GPU 26 passed, 3 skipped (need CUDA). Related files on the H200: all pass except
+  `test_review_fixes.py:342` (asserts git-state fields; the test copy is not a git repository).
+
+**H200 job (one command, real clone, after the re-check):**
+```
+cd <repo>
+export SFM_OUT_ROOT=<area>/sfm_out SFM_USER_CACHE=<area>/sfm_cache
+L=shape-form-martin/scripts/launch.sh; P=.venv/bin/python
+$L m2b_b1dc_guards $P -B shape-form-martin/scripts/run_m2b_list.py b1d_companions guards report
+```
+Expected time: about 4-5 minutes (start-up and data about 0.5 min; the two companions about 45 s each - a 6,000-step
+B1d run took 22-23 s in the real job; guards about 1.5 min - 80 s in the smoke at full size, four guarded evaluations
+plus the one-time `mlp_std` G-region reference; report about 1 min).
+Read in the log: the start lines (outputs under `<out>/...`, file-access guard ACTIVE, the commit, clean);
+`=== phase b1d_companions` with two `field_distill from repo:m2b_mlp/s2_seed1x to out:.../E5_s2: KL a -> b` lines and
+`[B1d_m11_kl12000] registered: ...`, `[B1d_m12_kl12000] registered: ...` (a `DIVERGED` line: read its
+`diverged.json`, "awaiting diagnosis", the job continues); `=== phase guards` with the line `guards requested by the
+user for B2b (2026-11-28): runs of record ['B2b_s0_x2', 'B2b_s1'], comparators of record ['B2a_s0_x2', 'B2a_s1'] - the
+promotion verdict is not changed` and one `m2b list guards <name>` lock line per run; `=== phase report`;
+`=== finished: ['b1d_companions', 'guards', 'report']`, `.exit` = 0, no `HARD STOP` line, no guard-log line of this
+job's process other than the Parquet-reader import. Any other exit status: stop and report (3 = a failed check,
+4 = GPU memory). In the re-issued `LIST_RESULTS.md`: the section "Guards requested by the user for a finalist
+candidate (B2b) ..." with both tables, the Gate-1 finalist line, "B1d convergence (I4: option (beta) ...)" with the
+two companion comparisons and the run of record; the promotion column and the primary-comparison verdicts as in the
+table of `17bb126` (B1d's rows change only if a companion becomes of record under (beta)).
+Copy back: `registry.jsonl`; `runs/m2b_mlp/B1d_m1{1,2}_kl12000/{done.json,init.json}` and their `model.pt` and arrays
+by hand; for the four guarded runs the K = 1024 / bulk arrays, `val_mass_monitors.npz`, `g_region/` (marker and
+arrays) and `runs/m2b_mlp/_mlp_std_reference/g_region/`; every `*.tag.json`; `list_decisions.json`, `list_results.json`
+and `LIST_RESULTS.md` (re-issued; the earlier table stays in git history at `17bb126`).
+
+**Staging (explicit paths):** `shape-form-martin/scripts/run_m2b_list.py`, `shape-form-martin/scripts/run_m2b_list_report.py`,
+`shape-form-martin/tests/test_run_m2b_list.py`, `shape-form-martin/results/m2b_mlp/STATUS.md`.
 
