@@ -2501,3 +2501,89 @@ M2C); the winner's-curse set and whether `B2b_s1` is scored on test as a labelle
 
 **Laptop resources (user, 28 Nov 2026).** After a reviewer's script had reached 13.4 GB of memory on the laptop:
 at most 4 GB per process there; anything that needs more runs on the H200.
+
+## 31. Gate 1, Track A: PASS WITH AMENDMENTS — and the Milestone 2 entry (28 Nov 2026, night)
+
+Gate files: `results/gates/gate1.md` (index and state of the conditions), `gate1_track_a.md`, `gate1_track_b.md`.
+Both tracks: PASS WITH AMENDMENTS. No finding changes a number, a rule outcome or a decision. **The Milestone 2
+commit waits for one condition:** the corrected status text of the Track B table of record (§30, finding A1; the fix
+is in preparation, the report-only re-issue is approved by the user). The two blocking findings of Track A are text
+conditions and are met by this section and by `gate1.md`.
+
+**Milestone 2, Track A — what is established** (validation, 10⁻⁴ nat, paired SE; machine of record)
+
+- **Track A finalist: A11k; the frozen object is `A11k_s0`** (checkpoint SHA-256 `e0b97597…db65`, weights
+  `ffbedfae…63a8`, validation array `57c3dd0c…c607`; validation 18.119713; 104 fitted coefficients). `A11k_s1` is the
+  replication; it moved 0.59 over its last window (limit 0.5), a monotone descent shared by seed-1 runs of every
+  structure, and no rule outcome can depend on it: no rerun required by the gate. The legacy formula no longer stays
+  as the Track A baseline; A11k_s0 is the baseline of the PySR stage and the anchor of its tail rules (§20, item 4).
+- **"Cleaner" than the legacy formula holds by the registered clause (c1)** — and is quoted only with its
+  decomposition:
+
+| Step (report metric) | Seed 0 | Seed 1 |
+|---|---|---|
+| legacy formula → A2s: exact cell integration, refit (training K = 16) | +2.49 ± 0.82 | +2.39 ± 0.82 |
+| A2s → A11: detector-frame halo (training K = 16) | −4.67 ± 0.88 | −4.66 ± 0.89 |
+| A11 → A11k: training K 16 → 64, nothing else changed | −4.76 ± 0.94 | −4.79 ± 0.98 |
+| **legacy formula → A11k** | **−6.95 ± 1.41** | **−7.06 ± 1.45** |
+| for comparison, A11 − formula (both trained at K = 16) | −2.18 ± 1.26 | −2.27 ± 1.26 |
+
+  **A11k is better than the legacy formula as trained by 7.0 ± 1.4. Of this, 4.8 comes from training with the
+  evaluation's number of fold points, a change of recipe that the legacy formula has not received; the model changes
+  at equal training K give 2.2 ± 1.3 (exact integration +2.5, detector-frame halo −4.7), which alone does not reach
+  the registered margin of 3.** The gain from the training K is not specific to the closed form: the network gains
+  the same amount (§26, §29). Whether the legacy formula trained at K = 64 would gain it as well has not been
+  measured. That the *structure* of A11k is better than the legacy structure by the registered margin is therefore
+  not established.
+- **This corrects §28:** "about 30 % of the gap to the MLP is closed" compared a K = 64-trained formula with a
+  K = 16-trained network and must not stand alone. Like for like: A11k is +16.3 ± 3.0 against `mlp_std` (trained at
+  K = 16); against the K = 64-trained network B2b the gap is about +20 (difference of the two validation means,
+  18.119713 − 18.117733; the paired value belongs to the report). Every later comparison with A11k names the training
+  K of both sides.
+- **Guards of the claim against the formula** (own columns; the report has them against A2s only): G-K
+  −10.19 ± 1.37 / −10.52 ± 1.40 (margins −6.72 ± 0.72 / −6.99 ± 0.73) and G-bulk −6.75 ± 1.38 / −7.19 ± 1.42 (margins
+  −2.97 ± 0.77 / −3.41 ± 0.80): passed and resolved. G-region: not failed, not resolved (flagged share 0.40 / 0.44,
+  margin +0.73 ± 0.64 / +0.45 ± 0.66).
+- **The waiver of G-region for `low_abar` (§20) is upheld by the audit** and is recorded as covering the halo inside
+  A11k as well: the gain of A11 there (−2.97) sits at z′ < 0, of which −2.79 ± 0.46 from hits at least 1.5 layers
+  deep, where the model still undershoots the data (0.256 % against 0.313 %). A11k needs no waiver by the letter
+  (share 0.26 against A2s), but only by dilution: the halo's low-acceptance gain is unchanged.
+- **Short events (166 with z_b < 1221 mm; no guard covers this stratum).** A11k − A11: mean −21.1 ± 17.2 /
+  −22.3 ± 18.1, median +6.4 / +9.0, 87 / 89 events worse. A11k − A2c: mean −0.9 ± 19.9 / −0.5 ± 20.8, median +35.3 /
+  +34.7, 100 / 102 worse. A11k − legacy formula: +47.7 ± 20.3 / +37.6 ± 20.7, median +36, 96 worse. The neutral mean
+  is made by the 22 events with z_b < 600 mm, which gain 200 to 350.
+- **The two open checks of §24 are closed.** (i) An independent quadrature of the detector halo agrees with the
+  registered one (KL 2.0·10⁻⁵ nat; single wedge-boundary cells deviate by up to 5 %; effect on the metric 0.00
+  overall, −0.18 ± 0.14 on the short events). (ii) The pathway left untested in §24 **is** the mechanism of the
+  short-event shift in A9 / A11: at the deep, wide hits the far halo loses (+127.5 ± 15.2) what the detector halo
+  gains (−90.5 ± 11.8), total +25.4 ± 6.2. "Nothing specific to the halo" is wrong for A9 / A11; it is a trade-off,
+  not a defect.
+- A11p: the guard verdicts printed for A11p against A11 are verdicts on a comparison without a gain (+0.07 ± 0.07)
+  and mean nothing. A11p is accepted at equal NLL and is not the finalist.
+- Physical reading: A11k's profile near the axis depends on the training K (mass within 6.3 mm up 14 to 51 % against
+  A11): a deconvolution under the model, not a measured core. `log_Rf` is a dead constant (any value above 10⁵ mm
+  gives the same map), and the spike pair carries one degree of freedom: "104 constants" counts fitted coefficients,
+  as "101" does for the legacy formula, which has the same dead constant.
+
+**Milestone 2, Track B — what is established:** §30 (verdict, B2b, B6 void, reconciliation with Milestone 1), §26,
+§29 (table, guards, I11).
+
+**Carried to later steps (from both gate files)**
+- Every refit that is compared with the frozen A11k — PySR likelihood refits, controls C1 and C2, closed-form arms
+  of the θ track and the geometry arm — is trained at K = 64 or paired with a K-matched control; `sfm.sr.refit`
+  defaults to 16. The Fisher weights of the trajectory targets are computed at the anchor's K. Checked at Gate 2-pilot.
+- PySR trajectory targets exclude or fix the rows that carry no information (`log_Rf`; the pair `sp_z` /
+  `log_sp_sz`; the nearly flat `log_Lf`, `q_1`, `q_sig`, `R0`, `zt0`) and do not treat trajectories below about
+  0.2 GeV as determined (8 training events and no validation event below 0.15 GeV).
+- Lock file before Gate 2c: the winner's-curse set and estimator; for the Track A finalist the short-event row with
+  median and count, the number without the event below the training momentum range, the G-region line against the
+  formula; for B2b the same sub-range column.
+- The B-ceil diagnostic is a ceiling under K = 16 training (B2b exceeds it); it is not used as a cap for the PySR
+  residual target without that caveat.
+- Later tolerance checks across machines are made on a GPU: a CPU evaluation flips one fold point across a bin edge
+  (one event at 1.5·10⁻⁴).
+
+**With the user** (brief with context: `OPEN_DECISIONS.md`, a working file, not tracked): two unregistered
+exploratory controls trained at K = 64, A0k (legacy structure) and A2sk (A2s), recommended by the gate before the
+PySR stage builds on the anchor; whether the short-event behaviour of the finalist is accepted; `A11k_s1` without
+rerun; B6; the training K of the trained θ arms; the winner's-curse set and the test row of `B2b_s1`.
