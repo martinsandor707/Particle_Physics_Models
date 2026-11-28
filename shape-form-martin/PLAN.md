@@ -2587,3 +2587,51 @@ conditions and are met by this section and by `gate1.md`.
 exploratory controls trained at K = 64, A0k (legacy structure) and A2sk (A2s), recommended by the gate before the
 PySR stage builds on the anchor; whether the short-event behaviour of the finalist is accepted; `A11k_s1` without
 rerun; B6; the training K of the trained θ arms; the winner's-curse set and the test row of `B2b_s1`.
+
+## 32. User decisions after Gate 1 (28 Nov 2026, night) and the design of the K = 64 controls
+
+**Decisions** (brief: `OPEN_DECISIONS.md`; the user's answer: "All as recommended", with two implementation notes)
+
+| # | Decision |
+|---|---|
+| D1 | **Run the two K = 64 controls A0k and A2sk before the PySR stage builds on the anchor.** They stay explicitly labelled as unregistered exploratory controls and decide no registered rule. The choice of the finalist goes back to the user only if A0k lands within 1 SE of A11k |
+| D2 | The short-event behaviour of the finalist is accepted. A short-event row (mean, median, count of events worse) is pre-registered for the Track A finalist in the test run, next to the headline; the report states the trade-off |
+| D3 | `A11k_s1` is accepted without a rerun; the frozen object is `A11k_s0`, seed 1 is the replication |
+| D4 | The waiver of G-region for the class `low_abar` is recorded as covering the halo inside A11k as well; the report does not say "no waiver needed" without that sentence |
+| D5 | B6 is accepted as "void, capacity not tested"; no rerun and no new design |
+| D6 | **The trained θ arms (Θ2, Θ3) are trained at K = 64**, not at K = 16 as written in `AUDIT.md` §4.3: an amendment of the registered recipe made before any θ run exists, so that the θ effect is measured against the frozen K = 64 start with nothing else changed |
+| D7 | The winner's-curse set for the network finalist candidate is the 53-candidate set ruled by the gate. **`B2b_s1` is scored in the single test run and is tagged in `LOCK.json` as a `non_finalist_replicate` row**, so that Gate 2c and Gate 3 can verify mechanically that it enters no headline claim and no Holm correction |
+
+Approved with the same message: the Milestone 2 commit (once the open condition of §31 is met) and the H200 batch of
+the D1 controls (after the usual review of the driver change).
+
+**Design of the D1 controls, fixed before any of them is run.** Each control is an existing registered run's recipe
+with only the training K changed to 64, exactly as A11k relates to A11 (same structure, start, schedule, seed,
+learning rate; the records differ in `k_train` and in name fields only). Seeds 0 and 1.
+
+| Control | Recipe | Its K = 16 twin |
+|---|---|---|
+| **A0k** | the legacy structure (`legacy_centre`, 101 constants), recipe of A0 | A0 |
+| **A2sk** | the A2s structure continued from the fitted A2s of the seed for 4,000 steps, recipe of A2c | A2c |
+
+Together with A11 and A11k (the A2s structure plus the halo, started from the fitted A2s, 4,000 steps) this gives
+structure × training K with three structures. Reported in a table of its own, never in the Stage-1 or Stage-2 tables
+(the machine reports stay as issued):
+- effect of the training K per structure: A0k − A0, A2sk − A2c, A11k − A11 (−4.76 ± 0.94 / −4.79 ± 0.98);
+- structure at K = 64 training: A2sk − A0k (exact integration), A11k − A2sk (the halo), A11k − A0k (both), each next
+  to its K = 16 counterpart;
+- guards (K = 1024, bulk stratum, G-region, mass monitors) of A11k − A2sk and A11k − A0k in their own columns;
+- the 166 short events for each of these pairs: mean, median, count of events worse.
+
+**Escalation rule (the user's note on D1), in mechanical form.** With Δ_s = NLL(A11k_s) − NLL(A0k_s), paired, and
+its SE_s: A0k is "within 1 SE of A11k" on seed s iff Δ_s + SE_s ≥ 0. On both seeds: the choice of the Track A
+finalist goes back to the user before anything builds on the anchor (A0k has three constants fewer and is not a
+registered candidate). On exactly one seed: the numbers are put before the user as "mixed"; the finalist stays
+unless the user says otherwise. On neither seed: A11k_s0 stays frozen and the PySR stage builds on it. The same
+quantity for A2sk is reported and decides nothing (A2sk has no halo and is not a candidate: the rule of §22 lists
+the candidates).
+
+**What the controls can and cannot show.** They can show whether the legacy structure gains from K = 64 training
+what A11 gained, and whether the model changes (exact integration, halo) are worth more, less or the same under
+K = 64 training. They cannot make "cleaner" a like-for-like statement in the registered sense: the criterion of §5
+compares with the legacy formula as it stands, and that verdict is not re-opened by an unregistered run.
