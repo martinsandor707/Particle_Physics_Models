@@ -46,6 +46,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -1199,6 +1200,14 @@ def a11p_acceptance(share: float | None, name: str = "A11p") -> dict | None:
                         "equal NLL overall, short events hurt" if reg else "not accepted (not equal NLL)")}
 
 
+def stage2_waiver_lines(blk: dict, waivers: list, run: str, comp: str) -> list:
+    """The waiver lines under one Stage-2 guard table: only where the waived guard (G-region) failed (REVIEW 13.4
+    C13-5); a table whose G-region did not fail has no failure to cover and gets no line."""
+    if (blk.get("G-region") or {}).get("passed") is not False:
+        return []
+    return [{**wv, "check": g_region_star_check(run, comp, wv["class"])} for wv in waivers if wv["guard"] == "G-region"]
+
+
 def collect_stage2() -> dict:
     M = _m()
     dec = L.decisions()
@@ -1242,8 +1251,7 @@ def collect_stage2() -> dict:
         if blk is None:
             guards[f"{r_} vs {c_}"] = {"run": r_, "vs": c_, "missing": True}
             continue
-        blk["waiver_lines"] = [{**wv, "check": g_region_star_check(r_, c_, wv["class"])}
-                               for wv in content.get("waivers") or []]
+        blk["waiver_lines"] = stage2_waiver_lines(blk, content.get("waivers") or [], r_, c_)
         guards[f"{r_} vs {c_}"] = blk
     names = [sp.name for sp in specs] + [f"{r}_s{s}" for r in ("A11p", "A11pz") for s in (0, 1)]
     s2dec = {k: {n: v for n, v in (dec.get(k) or {}).items() if L.is_stage2_run(n)}
@@ -1539,18 +1547,84 @@ def report_stage2() -> dict:
     return res
 
 
+class _Absent:
+    """A key missing on one side of a comparison (a sentinel no JSON value can equal)."""
+
+    def __repr__(self):
+        return "<absent>"
+
+
+_ABSENT = _Absent()
+R9_ALLOW_LIST = (
+    "/git/... (the commit fields)",
+    "/kept_status: absent before; now 'yes' exactly for the rungs whose kept_and_replicated is true, 'no' for the "
+    "others",
+    "/lr_net_of_record: absent before; now equal to /plr/lr_net of the approved file",
+    "/warm_start_reruns_not_in_force: absent before; now {}",
+    "/a2c/diagnosed_divergence: absent before; now {}",
+    "/initialisation[i]/claim and /claim_holds: absent or null before; now 'exactly A2s' and true, rows A2c_s0 and "
+    "A2c_s1 only",
+)
+
+
+def _diff_paths(a, b, path: str = ""):
+    """Every path at which two JSON values differ: dicts key by key (a missing key is <absent>), lists of equal length
+    index by index; anything else is compared as a whole."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        for k in sorted(set(a) | set(b)):
+            yield from _diff_paths(a.get(k, _ABSENT), b.get(k, _ABSENT), f"{path}/{k}")
+    elif isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+        for i, (x, y) in enumerate(zip(a, b)):
+            yield from _diff_paths(x, y, f"{path}[{i}]")
+    elif a != b:
+        yield path, a, b
+
+
+def _allow_listed(path: str, old, new, approved: dict) -> str | None:
+    """The allow-list of REVIEW 13.3 (a): the reason if this difference is one of the additions of the aab7aba
+    report code to the Stage-1 table (or the commit), else None."""
+    if path == "/git" or path.startswith("/git/"):
+        return "the commit fields"
+    if path == "/kept_status" and old is _ABSENT and new == {
+            r: ("yes" if v else "no") for r, v in (approved.get("kept_and_replicated") or {}).items()}:
+        return "added by aab7aba (B8-3): 'yes' exactly for the kept-and-replicated rungs"
+    if path == "/lr_net_of_record" and old is _ABSENT and "lr_net" in (approved.get("plr") or {}) and \
+            new == approved["plr"]["lr_net"]:
+        return "added by aab7aba (B8-1): equal to /plr/lr_net of the approved table"
+    if path in ("/warm_start_reruns_not_in_force", "/a2c/diagnosed_divergence") and old is _ABSENT and new == {}:
+        return "added by aab7aba (C8-4 / B8-2): empty"
+    m = re.fullmatch(r"/initialisation\[(\d+)\]/(claim|claim_holds)", path)
+    if m:
+        rows = approved.get("initialisation") or []
+        i = int(m.group(1))
+        if i < len(rows) and rows[i].get("run") in ("A2c_s0", "A2c_s1") and (old is _ABSENT or old is None) and \
+                new == ("exactly A2s" if m.group(2) == "claim" else True):
+            return "added by aab7aba (C8-5): the 'exactly A2s' claim of an A2c row"
+    return None
+
+
 def compare_results(new: Path, approved: Path) -> int:
-    """REVIEW 10.5 R9: the results.json re-issued at a new commit against the one the user approved; 0 if they differ
-    in the key 'git' only, 1 otherwise (the differing keys are printed; a hard stop, PLAN 23 item 13)."""
+    """REVIEW 10.5 R9 with the remedy (a) of REVIEW 13.3: the results.json re-issued at a new commit against the one
+    the user approved, path by path. Every differing path is printed with both values and whether it is
+    allow-listed (R9_ALLOW_LIST: the commit, and exactly the additions of the aab7aba report code to the Stage-1
+    table). 0 if every difference is allow-listed; 1 otherwise - any other difference, any changed number, any added
+    or removed key (a hard stop, PLAN 23 item 13)."""
     a, b = json.loads(Path(approved).read_text()), json.loads(Path(new).read_text())
-    diff = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
-    print(f"keys that differ: {diff}")
-    if diff and set(diff) != {"git"}:
-        print("STOP (PLAN 23 item 13): results.json differs from the approved one beyond the commit; waiting for the "
-              "user")
+    diffs = list(_diff_paths(a, b))
+    bad = 0
+    print(f"{len(diffs)} differing path(s) (approved -> new):")
+    for path, old, nw in diffs:
+        why = _allow_listed(path, old, nw, a)
+        bad += why is None
+        o, n = ("<absent>" if x is _ABSENT else json.dumps(x, sort_keys=True) for x in (old, nw))
+        o, n = (x if len(x) <= 160 else x[:157] + "..." for x in (o, n))
+        print(f"  {path}: {o} -> {n}  [{'allow-listed: ' + why if why else 'NOT allow-listed'}]")
+    if bad:
+        print(f"STOP (PLAN 23 item 13): {bad} difference(s) of results.json from the approved one are not on the "
+              "allow-list of REVIEW 13.3 (a); waiting for the user")
         return 1
-    print(f"OK: only {'git' if diff else 'nothing'} differs (approved commit {(a.get('git') or {}).get('commit')}, "
-          f"new {(b.get('git') or {}).get('commit')})")
+    print(f"OK: every difference is allow-listed (approved commit {(a.get('git') or {}).get('commit')}, new "
+          f"{(b.get('git') or {}).get('commit')}); no number of the table differs")
     return 0
 
 
@@ -1559,7 +1633,8 @@ def main(argv=None) -> int:
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--without-guards", action="store_true", help="tables without guard columns (review C2)")
     ap.add_argument("--compare", nargs=2, metavar=("NEW", "APPROVED"),
-                    help="R9: exit 1 unless two results.json differ in 'git' only (reads the two files, writes nothing)")
+                    help="R9: exit 1 unless every path at which two results.json differ is on the allow-list of REVIEW "
+                         "13.3 (a) (reads the two files, writes nothing)")
     args = ap.parse_args(argv)
     if args.compare:
         return compare_results(Path(args.compare[0]), Path(args.compare[1]))

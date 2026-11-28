@@ -1555,19 +1555,30 @@ def curvature_autodiff(model, prov, coefs: list, data, K: int = A11P_K, seed: in
 CURVATURE_TOL = 0.02                # REVIEW 11.2: agreement of H_j with automatic differentiation within 2 %
 
 
-def curvature_check(model, prov, rows: list, data, want: int = 3, tries: int = 8) -> dict:
-    """REVIEW 11.2 inside the screen: the most resolved candidates (largest |H_j| h_j^2 in the table of seed 0) are
-    compared with automatic differentiation on ``data`` until ``want`` comparisons with a finite derivative exist
-    (an autodiff second derivative can be non-finite through a branch of the model that the second difference does
-    not see; it is recorded and skipped). passed = ``want`` finite comparisons, each within CURVATURE_TOL."""
-    order = sorted(rows, key=lambda r: -abs(r["H"]) * r["h"] ** 2)[:tries]
+NONFINITE_AUTODIFF = ("the automatic second derivative is not finite (the double backward of an operation of the "
+                      "model is singular there; REVIEW 13.4 C13-2); the second difference uses forward evaluations "
+                      "only and is finite, so this is no disagreement and no failure of the second difference - the "
+                      "candidate is recorded and skipped")
+
+
+def curvature_check(model, prov, rows: list, data, want: int = 3) -> dict:
+    """REVIEW 11.2 inside the screen (walk of REVIEW 13.4 C13-2): the candidates are ranked by resolution (largest
+    |H_j| h_j^2 in the table of seed 0) and compared with automatic differentiation on ``data``, walking the WHOLE
+    ranked list until ``want`` comparisons with a finite automatic second derivative exist; candidates whose
+    automatic second derivative is not finite are recorded as skipped (NONFINITE_AUTODIFF). passed = ``want`` finite
+    comparisons, each within CURVATURE_TOL (unchanged). Fewer than ``want`` finite comparisons in the whole list:
+    not passed (a stop, as before)."""
+    order = sorted(rows, key=lambda r: -abs(r["H"]) * r["h"] ** 2)
     out = {}
     for r in order:
         out.update(curvature_autodiff(model, prov, [(r["row"], r["k"])], data))
         if sum(1 for v in out.values() if v["rel_diff"] is not None) >= want:
             break
     fin = [v for v in out.values() if v["rel_diff"] is not None]
-    return {"coefficients": out, "n_finite": len(fin), "tolerance": CURVATURE_TOL,
+    skipped = [k for k, v in out.items() if v["rel_diff"] is None]
+    return {"coefficients": out, "n_finite": len(fin), "tolerance": CURVATURE_TOL, "walked": len(out),
+            "ranked": len(order), "skipped_nonfinite_autodiff": skipped,
+            "skipped_reason": NONFINITE_AUTODIFF if skipped else None,
             "passed": bool(len(fin) >= want and all(v["rel_diff"] <= CURVATURE_TOL for v in fin))}
 
 
@@ -1686,6 +1697,12 @@ def a11p_screen(content: list, share: float, params: Optional[dict] = None) -> d
     want = A11P_N_CANDIDATES.get(tuple(sorted(content)))
     if want is not None and out["n_candidates"] != want:
         raise SystemExit(f"a11p refused: {out['n_candidates']} candidates, REVIEW 11.1 fixes {want} for {content}")
+    if not out["curvature_check"]["passed"]:            # PLAN 23 item 13; BEFORE the file is written and hashed
+        cc = out["curvature_check"]
+        raise SystemExit(f"STOP (PLAN 23 item 13, screen check): the second differences of the A11p screen do not "
+                         f"agree with automatic differentiation within {CURVATURE_TOL:.0%} on the most resolved candidates "
+                         f"(finite comparisons {cc['n_finite']} of the {cc['ranked']} ranked; {cc['coefficients']}); "
+                         "nothing written - a re-issue recomputes the screen; waiting for the user")
     L.write_json(out, f)
     sha = provenance.sha256_file(f)
     note_decision("stage2_a11p_screen", {"file": paths.portable(f), "sha256": sha, "Z": out["Z"], "Z0": out["Z0"],

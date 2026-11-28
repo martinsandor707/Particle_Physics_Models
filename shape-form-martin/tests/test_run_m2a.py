@@ -1181,16 +1181,94 @@ def test_a11n_escalation_line(monkeypatch):
     assert "PLAN 23 item 6" in R.FINALIST_RULE
 
 
-def test_r9_compare_results_only_git(tmp_path, capsys):
+def test_r9_compare_results_path_level(tmp_path, capsys):
     import json as _json
     a = {"git": {"commit": "a", "clean": True}, "x": 1, "decisions": {"k": 1}}
     (tmp_path / "approved.json").write_text(_json.dumps(a))
     (tmp_path / "new.json").write_text(_json.dumps({**a, "git": {"commit": "b", "clean": True}}))
     assert R.compare_results(tmp_path / "new.json", tmp_path / "approved.json") == 0
-    (tmp_path / "new.json").write_text(_json.dumps({**a, "git": {"commit": "b"}, "x": 2}))
+    out = capsys.readouterr().out
+    assert "/git/commit: \"a\" -> \"b\"  [allow-listed: the commit fields]" in out
+    (tmp_path / "new.json").write_text(_json.dumps({**a, "git": {"commit": "b"}, "decisions": {"k": 2}}))
     assert R.compare_results(tmp_path / "new.json", tmp_path / "approved.json") == 1
-    assert "STOP (PLAN 23 item 13)" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "/decisions/k: 1 -> 2  [NOT allow-listed]" in out and "/git/clean: true -> <absent>  [NOT allow-listed]" \
+        not in out and "STOP (PLAN 23 item 13)" in out
     assert R.main(["--compare", str(tmp_path / "new.json"), str(tmp_path / "approved.json")]) == 1
+
+
+APPROVED_H200 = Path(__file__).resolve().parents[1] / "results/machines/h200-g1056-97b197a7/runs/m2a_dist/results.json"
+
+
+def _reissued(approved: dict) -> dict:
+    """What the present report code writes for the state of the approved table (REVIEW 13.3): the approved table
+    plus exactly the additions of the aab7aba report code, at another commit."""
+    import copy
+    new = copy.deepcopy(approved)
+    new["git"] = {"commit": "0123456789abcdef0123456789abcdef01234567", "clean": True}
+    new["kept_status"] = {r: ("yes" if v else "no") for r, v in approved["kept_and_replicated"].items()}
+    new["lr_net_of_record"] = approved["plr"]["lr_net"]
+    new["warm_start_reruns_not_in_force"] = {}
+    new["a2c"]["diagnosed_divergence"] = {}
+    for row in new["initialisation"]:
+        if row["run"] in ("A2c_s0", "A2c_s1"):
+            row["claim"], row["claim_holds"] = "exactly A2s", True
+    return new
+
+
+@pytest.mark.skipif(not APPROVED_H200.exists(), reason="the copy of the H200 table is not in this checkout")
+def test_r9_compare_on_the_real_approved_table(tmp_path, capsys):
+    """REVIEW 13.3 (a), B13-1, on the REAL approved table of the machine of record (the copy in the repository):
+    with exactly the additions of the aab7aba report code and a new commit it passes and lists every path as
+    allow-listed; one more changed number, one extra key, one removed key, a wrong kept_status, a claim on another
+    row or another lr_net each fail with the STOP line."""
+    import copy
+    import json as _json
+    approved = _json.loads(APPROVED_H200.read_text())
+    assert provenance.sha256_file(APPROVED_H200) == "a76f96b43074aece01b3a7f9d154744986579be921866f9254b6ec246d689c1f"
+    assert "kept_status" not in approved and approved["plr"]["lr_net"] == 0.001
+    good = _reissued(approved)
+
+    def check(new):
+        (tmp_path / "new.json").write_text(_json.dumps(new))
+        rc = R.compare_results(tmp_path / "new.json", APPROVED_H200)
+        return rc, capsys.readouterr().out
+    rc, out = check(good)
+    assert rc == 0, out
+    paths = [ln.split(":")[0].strip() for ln in out.splitlines() if ln.startswith("  /")]
+    assert sorted(paths) == sorted(["/git/commit", "/kept_status", "/lr_net_of_record", "/warm_start_reruns_not_in_force",
+                                    "/a2c/diagnosed_divergence", "/initialisation[14]/claim",
+                                    "/initialisation[14]/claim_holds", "/initialisation[15]/claim",
+                                    "/initialisation[15]/claim_holds"])
+    assert out.count("[allow-listed:") == 9 and "NOT allow-listed" not in out and "OK: every difference" in out
+    bad = []
+    b1 = copy.deepcopy(good)                                                     # one changed number
+    b1["primaries"]["A9"]["seeds"]["0"]["paired"]["mean"] += 1e-12
+    bad.append(("number", b1, "/primaries/A9/seeds/0/paired/mean"))
+    b2 = copy.deepcopy(good)                                                     # one extra key
+    b2["new_field"] = 1
+    bad.append(("extra key", b2, "/new_field"))
+    b3 = copy.deepcopy(good)                                                     # one removed key
+    del b3["templates"]
+    bad.append(("removed key", b3, "/templates"))
+    b4 = copy.deepcopy(good)
+    b4["kept_status"]["A7"] = "yes"
+    bad.append(("kept_status", b4, "/kept_status"))
+    b5 = copy.deepcopy(good)
+    b5["initialisation"][0]["claim"] = "exactly A2s"
+    bad.append(("claim on another row", b5, "/initialisation[0]/claim"))
+    b6 = copy.deepcopy(good)
+    b6["lr_net_of_record"] = 0.003
+    bad.append(("lr_net", b6, "/lr_net_of_record"))
+    b7 = copy.deepcopy(good)
+    b7["a2c"]["diagnosed_divergence"] = {"A2c_s1": {}}
+    bad.append(("diagnosed divergence", b7, "/a2c/diagnosed_divergence"))
+    for what, new, path in bad:
+        rc, out = check(new)
+        assert rc == 1, what
+        assert f"  {path}:" in out and "NOT allow-listed" in out and "STOP (PLAN 23 item 13)" in out, (what, out)
+        line = next(ln for ln in out.splitlines() if ln.startswith(f"  {path}:"))
+        assert line.endswith("[NOT allow-listed]"), (what, line)
 
 
 def test_plan23_hard_stop_on_a_diverged_or_blocked_stage2_run(monkeypatch):
@@ -1253,8 +1331,20 @@ def test_a11p_curvature_check_inside_the_screen_and_its_hard_stop(tmp_path, monk
     monkeypatch.setattr(M, "curvature_autodiff", fake)
     c = M.curvature_check(None, None, rows, None)
     assert list(c["coefficients"]) == ["a[1]", "b[1]", "c[1]", "d[1]"] and c["n_finite"] == 3 and c["passed"]
+    assert c["skipped_nonfinite_autodiff"] == ["b[1]"] and "no failure of the second difference" in c["skipped_reason"]
     vals["c"] = 0.05
     assert M.curvature_check(None, None, rows, None)["passed"] is False
+    # REVIEW 13.4 C13-2: the walk goes past eight candidates when the autodiff values are not finite
+    many = [{"row": f"r{i}", "k": 1, "H": 1.0 / (i + 1), "h": 1.0} for i in range(14)]
+    fin = {f"r{i}": None for i in range(10)}
+    fin.update({"r10": 0.001, "r11": 0.002, "r12": 0.003, "r13": 0.004})
+    vals.clear()
+    vals.update(fin)
+    c = M.curvature_check(None, None, many, None)
+    assert c["passed"] and c["n_finite"] == 3 and c["walked"] == 13 and len(c["skipped_nonfinite_autodiff"]) == 10
+    vals.update({"r11": None, "r12": None, "r13": None})                       # two finite in the whole list: stop
+    c = M.curvature_check(None, None, many, None)
+    assert c["passed"] is False and c["n_finite"] == 1 and c["walked"] == 14
     import json as _json
     monkeypatch.setattr(L, "out_dir", lambda: tmp_path)
     (tmp_path / M.A11P_DIR).mkdir()
@@ -1266,3 +1356,27 @@ def test_a11p_curvature_check_inside_the_screen_and_its_hard_stop(tmp_path, monk
     monkeypatch.setattr(L, "run_spec", lambda sp: pytest.fail("no fit may start"))
     with pytest.raises(SystemExit, match=r"STOP \(PLAN 23 item 13, screen check\)"):
         M.a11p_run(["A9"], {"short_event_share": 0.5, "if_vetoed": "fit_Z"})
+
+
+def test_a11p_screen_check_stops_before_the_file_is_written(tmp_path, monkeypatch):
+    """REVIEW 13.4 C13-2: a failed autodiff check stops BEFORE screen.json is written and hashed, so that a re-issue
+    recomputes the screen."""
+    from types import SimpleNamespace
+    monkeypatch.setattr(L, "out_dir", lambda: tmp_path)
+    monkeypatch.setattr(L, "data_cpu", lambda: ({"train": SimpleNamespace(ev={"zb": torch.full((10,), 2000.0)})}, {}))
+    out = {"n_candidates": 58, "Z": [], "Z0": [], "k_A11p": 104,
+           "curvature_check": {"passed": False, "n_finite": 2, "ranked": 58, "coefficients": {}}}
+    monkeypatch.setattr(L, "on_gpu", lambda label, fn: out)
+    with pytest.raises(SystemExit, match=r"STOP \(PLAN 23 item 13, screen check\).*nothing written"):
+        M.a11p_screen(["A9"], 0.5)
+    assert not (tmp_path / M.A11P_DIR / "screen.json").exists() and "stage2_a11p_screen" not in M.decisions()
+
+
+def test_stage2_waiver_line_only_where_the_waived_guard_failed(monkeypatch):
+    """REVIEW 13.4 C13-5."""
+    monkeypatch.setattr(R, "g_region_star_check", lambda run, comp, cls: {"class": cls, "covered": True})
+    wv = [{"rung": "A9", "guard": "G-region", "class": "low_abar"}]
+    assert R.stage2_waiver_lines({"G-region": {"passed": True}}, wv, "A11p_s0", "A11_s0") == []
+    assert R.stage2_waiver_lines({"G-region": None}, wv, "A11p_s0", "A11_s0") == []
+    got = R.stage2_waiver_lines({"G-region": {"passed": False}}, wv, "A11_s0", "A2s_s0")
+    assert len(got) == 1 and got[0]["check"]["covered"] is True
