@@ -19,6 +19,8 @@ review of Stage 2 as coded - the runs are as registered, Stage 2 is not ready to
 section 11, the specification of A11p, written before any Stage-2 result exists.**
 **Fourth addendum (26 Nov 2026): section 12, check of the short-event diagnostic (`2c3c8db`) - no physical bug
 specific to the halo; Stage 2 can proceed with the finding recorded for Gate 1.**
+**Fifth addendum (28 Nov 2026): section 13, final re-check of the Stage-2 code (`70677c6`) - GO for step 1 and for
+`stage2`; the comparison of step 2 will stop as written (B13-1) and needs one of two remedies first.**
 
 ## 0. Files reviewed (SHA-256 of the content in commit `c4f39fd`)
 
@@ -1511,3 +1513,207 @@ them now, with the Stage-1 patterns in view, would be tuning. Four things for th
 changes as input. *Taken from the diagnostic's tables:* the regional hit terms, the deep-wide split including the
 table of (d), the model masses, the component shares, the checks of its section 5. *Not done:* a recomputation of
 A2c's parts; any evaluation of a model; the two Gate-1 checks of 12.4.
+
+## 13. Final re-check of the Stage-2 code (`70677c6`)
+
+Date: 28 Nov 2026. Subject: `scripts/run_m2a.py`, `run_m2a_lib.py`, `run_m2a_report.py`,
+`src/sfm/models/dist_factory.py` and `tests/test_run_m2a.py` as committed in `70677c6` (the working tree at
+`b9eea62` has these files unchanged), section R6 of `STATUS.md`, and the worker's sequence for the machine of record.
+Units: 1e-4 nat per event unless written.
+
+Where things ran. GPU jobs: only in the test copy on the H200 (the reviewer's slot, two fresh output roots, smoke
+stage, through the helper); the test copy is not a git repository. Checks against the registered arrays of the
+machine of record: on the laptop copy, CPU only. The scratch directory of sections 9 to 12 had been cleared again;
+everything here was rebuilt. Approval files used in the test roots were reviewer fixtures and were removed.
+
+### 13.1 Verdicts
+
+| Step of the worker's sequence | Verdict |
+|---|---|
+| 1. `run_m2a.py conditional-controls guards report` | **GO** |
+| 2. `run_m2a_report.py --compare <new> <approved>` expecting "keys that differ: ['git']" | **NO-GO as written: it will stop on the machine of record, with certainty** (B13-1). GO with either remedy of 13.3 |
+| 3. approval file | text endorsed in 13.6, to be placed after step 2 has passed in its corrected form |
+| 4. `run_m2a.py stage2` | **GO**, once step 2 is settled and the approval is in place |
+
+Nothing found makes a number wrong: no finding of class (A). The one blocking finding concerns a comparison whose
+expectation cannot be met; it fails closed.
+
+### 13.2 What was checked, and the result
+
+| Item asked for | How | Result |
+|---|---|---|
+| Tests | test copy, GPU | `test_run_m2a.py`, `test_dist_factory.py`, `test_review_fixes.py`: 130 passed, 3 skipped (templates), 1 failed - `test_C4_git_state_and_env_record`, which needs a git repository (as the worker states). The GPU autodiff test is among the passed |
+| Listing | laptop, `--list` (no GPU) | 128 lines, SHA-256 `1f1808a3...`; first 102 lines `8762ba00...`, first 108 `5d67b5e2...`: the reviewed listing and the block of 25 Nov are byte-identical, the new block is appended. Phase order: conditional-controls, guards, report |
+| R1 refusals | test copy, the real `stage2_approval` with the kept list [A9, A9r] supplied in memory, fixture files | 16 refusals, each with its own message: no file; forged table hash; no `a11_content`; approved list differs; content outside the list; A9r neither content nor excluded; content [A9, A9r] ("does not merge ... conflict on far"); exclusion without reason; exclusion outside the list; exclusion of a content rung; waiver of G-K; waiver of another class; waiver for a rung outside the content; two waivers; waiver without basis; malformed `lr_net_escalation`. (Four further cases met "no guard data for A9" - the smoke state guards A7 and A8 - and were repeated on a table with guard blocks, next two rows) |
+| content check with guard data | test copy, `stage2_content_check` on a table with guard blocks for A9 | G-region fails on both pairs and flagged* covers: accepted; does not cover: refused; flagged* arrays missing: refused; no waiver: refused; nothing fails and a waiver exists: refused ("waivers without a failure"); nothing fails, no waiver: accepted; G-K fails as well: refused (not waivable); failure on one seed only, covered: accepted |
+| A11p parameters | test copy | share 0.5 / `fit_Z` with or without date and basis, and absent (defaults): accepted; share 0, 1.5, "half", an unknown key, an unknown `if_vetoed`: refused |
+| `stage2` end to end with the content [A9] | test copy (coverage check bypassed there: smoke numbers) | A11 (3), memory probe 1.91 GB of 10 GB, A11k (2), A11n (2), 12 guarded runs, screen (10.5 min), A11p (2) with step-0 rows, 4 guarded runs, report; registry 70 -> 93 rows |
+| `stage2` twice | test copy | second issue: no fit, registry byte-identical, no result file changed or added |
+| A11 against A9 | test copy, registered arrays | `A11_s0`, `A11_s1` bit-identical to `A9_s0`, `A9_s1` (smoke length, the H200's GPU) |
+| R3 | `divergence_check`, `recovered_nonfinite` on eight constructed histories | recovered non-finite values: no criterion, counted with their steps; non-finite or missing final value, frozen window, blow-up: terminal |
+| R3, registered runs | laptop copy: the 68 stored fit histories of the machine of record | 608 validation evaluations, none non-finite, no skipped batch: every run has the same class under both definitions |
+| Screen against its definition | test copy, own code, `A11_s0` | base value equal to 9 digits, repeat evaluation bit-identical; for five candidates (smallest, median and largest Q, the last passing and the first failing one - 0.188 and 0.274 around the threshold 0.2) c, H, Q, H^S, f Q^S and both flags equal the screen's to every printed digit |
+| Screen against automatic differentiation | test copy, own double backward, 256 events | `logit_tr[1]` 6.0e-4, `logit_tr[2]` 5.8e-4, `log_w2[1]` 7.5e-3 relative; `s_R[1]`, `log_R[1]`: the autodiff second derivative is not finite (C13-2) |
+| Pruned fit | test copy | k 104 -> 94; mask sum 92 plus two scalars; dropped coefficients exactly zero after training; degrees equal the screen's; `init.json` carries the hashed pruning set and the start A2s of the seed; step-0 rows registered |
+| Stage-2 report | laptop, numpy, own code, from the registered arrays fetched from the test root | no difference: 231 means, SEs and counts of the 34 comparison rows and their strata; acceptance (equal NLL, U1 with margin 45.03, U2 with N of 166) and verdict; candidates, eligibility on both seeds, finalist, the table with A11n, the A11n escalation; (c1), (c2) for four rungs; screen flags, Z_0, Z, pruning set and k from the recorded H and c; the flagged* lines of the two A11 pairs |
+| Hard stops | test copy | a Stage-2 run returning "diverged" or "blocked": `STOP (PLAN 23 item 13) ...`; screen file altered by one byte: "a11p refused ... not the recorded screen; nothing is overwritten"; approval with another share: "the hashed screen used the share 0.5 ..."; another pruning set in a started run: "a11p refused ...". By reading: the guard identity and flagged* stops, the memory stop, `--compare` |
+| `dist_factory.py` | reading (28 lines) and the runs above | `prune=None` (and `{}`) takes no new branch; the argument is appended to the signature; `_prune_rows` acts only on the provider just built, before the start is copied. No existing model can change |
+| Live-tag wrapping | reading | the Stage-2 code pairs registered arrays (`L.tagged`) and tagged derived arrays loaded with their machine id and marker hash; it adds no wrap. The Stage-1 guard block, reused for the Stage-2 guard tables, still wraps the mass-monitor arrays in the live tag after checking the file's SHA-256 against a registry row of the live stream; no cross-stream pairing can arise from it |
+
+**Conformance of A11p with section 11, point by point.** 11.1 candidates: every (row, k >= 1) from the top, 58
+asserted for the content [A9]; objective at K = 16, seed 12345, batch 128, deterministic sums, all 69,783 training
+events; short training events 678. 11.2: h = max(0.1 abs(c), 1e-3) with the realised float32 steps in the
+three-point formula (a refinement within the definition), Q = 0.5 abs(H) c^2, first-order term recorded only,
+threshold 0.2e-4 nat. 11.3 / 11.4: per row from the top, stop at the first failure; both seeds; evaluated once;
+sum of Q, J and J^S recorded; one shot; empty set -> nothing fitted. 11.5: the A11 spec with `prune`, start A2s of
+the seed, comparator `A11_s`, step-0 row. 11.6: short condition f_tr Q^S < share x 0.2e-4 in the screen; equal NLL,
+U1 with M = share x 1e-4 / f, U2 with 95 of 166 on both seeds; only "accepted without hurting the short events"
+makes A11p a candidate. 11.7: table, sums, comparisons against A11, A2s, A2c and the formula with strata, the
+sentence. PLAN 23 items 3 to 6: share 1/2 and `fit_Z` are the recorded defaults; Z_0 is logged; the refit is from
+A2s; A11n is no candidate and the escalation line exists. **Conforms.**
+
+### 13.3 Finding B13-1: step 2 will stop
+
+The approved table (`results.json`, SHA-256 `a76f96b4...`, commit `732039b`) was written by the report code of
+`a05c86e`. The fixes of `aab7aba` (sections 8 and 9) added fields to the Stage-1 table; `70677c6` carries them. The
+worker's evidence compared two versions that both had them.
+
+- By reading: `collect` now also writes `kept_status`, `lr_net_of_record`, `warm_start_reruns_not_in_force`,
+  `a2c.diagnosed_divergence`, and the "exactly A2s" claim of the two A2c rows of the Initialisation table.
+- By execution (test copy): the table computed by the code of `732039b` on the reviewer's smoke state against the
+  present code's: exactly these paths differ - `/a2c/diagnosed_divergence`, `/initialisation[i]/claim` and
+  `/claim_holds` (two A2c rows), `/kept_status`, `/lr_net_of_record`, `/warm_start_reruns_not_in_force`. No number
+  of the table differs.
+- On the real approved file (laptop): with these additions and nothing else, the tool prints
+  "keys that differ: ['a2c', 'git', 'initialisation', 'kept_status', 'lr_net_of_record',
+  'warm_start_reruns_not_in_force']" and "STOP (PLAN 23 item 13) ...", exit 1.
+
+Remedies, either one:
+
+(a) **Preferred: correct the tool** (`compare_results`, a pure function; then a re-check of that function only).
+Compare path by path, print every differing path with both values, and exit 0 only if each is one of: `/git`;
+`/kept_status` absent before, now "yes" exactly for the rungs whose `kept_and_replicated` is true and "no" for the
+others; `/lr_net_of_record` absent before, now equal to `/plr/lr_net` of the approved file (0.001);
+`/warm_start_reruns_not_in_force` absent before, now `{}`; `/a2c/diagnosed_divergence` absent before, now `{}`;
+`/initialisation[i]/claim` and `/claim_holds` absent or null before, now "exactly A2s" and true, for the rows of
+`A2c_s0` and `A2c_s1` only. Anything else: exit 1.
+
+(b) Without a code change: the stop of step 2 is taken to the user as what it is, together with the path-level
+comparison of the copied-back file made on the laptop; the approval is written after the user's reply. This keeps
+the rule of PLAN 23 item 13 but uses it for a difference that is known beforehand.
+
+### 13.4 Other findings (none blocks)
+
+- **C13-1.** STATUS R6.1 says that no rerun pair exists on the machine of record. Three exist: `A4_s1_x2`
+  +1.44 ± 0.58, `A5_s1_x2` +5.93 ± 1.18, `A10_s0_x2` +78.79 ± 4.79 against `A2s_s<seed>_x2`. None passes keep or
+  one-seed equal NLL, and the six mixture pairs are at +20.3 to +115.7, so neither control is triggered - the
+  conclusion stands, the sentence does not. (Reviewer's computation on the registered arrays.)
+- **C13-2. The screen's own autodiff check can stop for a reason that is not a disagreement.** For several rows
+  the second derivative by automatic differentiation is not finite although the function is smooth and its second
+  difference is finite and stable: on the registered `A9_s0` of the machine of record (CPU, 256 training events)
+  this holds for `s_R`, `log_R`, `logit_1`, `logit_th`, `s_2` - 4 of the 8 most resolved candidates and 7 of the
+  14. The check walks at most 8 candidates and needs 3 finite ones; on that proxy it finds 4 and passes
+  (2.9e-4 to 4.5e-3). With the ranking on all events it could find fewer; the phase would then stop with a hashed
+  screen that cannot be redone without a manual step. Recommended with the change of 13.3 (a): walk the ranked
+  list until three finite comparisons exist (no change of the screen). If left as it is: a stop with
+  `n_finite < 3` is this artefact, not a failed comparison. The non-finite second derivatives themselves are for
+  Gate 1 (an operation of the lateral part whose double backward is singular; first derivatives are finite, every
+  fit ran without a skipped batch).
+- **C13-3.** STATUS R6.2 names two prefixes of a stop line. There are more ("a11p refused: ...", "stage2 stopped
+  before ..."). Stops are to be detected by the exit status.
+- **C13-4.** A difference between `A11_s0` / `A11_s1` and `A9_s0` / `A9_s1` on the machine of record is printed by
+  the report and stops nothing. Under PLAN 23 item 13 it is to be treated as a failed parity check for the *use*
+  of Stage 2: read that line first; if it does not say "bit for bit: yes" twice, nothing of Stage 2 goes further
+  until the user has replied. No code change is needed for this.
+- **C13-5.** The waiver line is also printed under guard blocks whose G-region did not fail, with the words "the
+  failure lies within the waived class: yes". Cosmetic; "no failure to cover" would be exact.
+- **C13-6.** Disclosure: for C13-2 a 256-event table of second differences of the registered `A9_s0` was computed
+  on the laptop, which is a coarse preview of the real screen of `A11_s0`. It was looked at only for the ranking and
+  the finiteness of the autodiff values; section 11 was fixed and implemented before, and nothing in it changes.
+
+### 13.5 The waiver line of A9 on the real Stage-1 arrays
+
+In the worker's smoke run the content check refused A9 because the flagged* line did not cover. That is the smoke
+state: after 40 training steps the classes carry other shares (in the reviewer's smoke run the line of
+`A11_s0` against `A2s_s0` has margin -0.26 and does not cover, that of seed 1 covers).
+
+For the machine of record the line was computed here before the machine computes it: per-hit terms of `A9_s0`,
+`A2s_s0`, `A9_s1`, `A2s_s1` recomputed on the laptop CPU on the emulated fold points, class masks written anew from
+the definition. Validation: the five class arrays recomputed this way equal the arrays stored by the guards phase
+within 3.8e-6 per event, and the identity flagged = flagged* + (low_abar only) holds to 3.9e-6.
+
+| Pair | Gain | G-region as registered | flagged* | Margin flagged* - 0.5 gain | Waiver line |
+|---|---|---|---|---|---|
+| `A9_s0` - `A2s_s0` | -4.67 ± 0.88 | flagged -3.31 ± 0.55, share 0.709, margin -0.98 ± 0.37: fails | -0.768 ± 0.170, share 0.165 | **+1.565 ± 0.410** (3.8 SE) | **covers** |
+| `A9_s1` - `A2s_s1` | -4.66 ± 0.89 | flagged -3.33 ± 0.55, share 0.715, margin -1.00 ± 0.38: fails | -0.753 ± 0.170, share 0.162 | **+1.576 ± 0.413** (3.8 SE) | **covers** |
+
+Of the 68,945 flagged hits 16,603 are flagged for low acceptance alone; they carry -2.54 and -2.58 of the gain.
+G-K and G-bulk pass for both pairs; A9r's blocks pass all three (it is excluded anyway). The gate will therefore
+find exactly one failing guard per pair, one waiver, and coverage on both. The numbers the machine will record
+should equal these to about 1e-3.
+
+### 13.6 The endorsed sequence, what to read, when to stop
+
+Every step: a non-zero exit status is a stop; nothing after it is run; the user is told (PLAN 23 item 13).
+
+**Step 1** - `run_m2a.py conditional-controls guards report` (trains nothing, registers nothing).
+Read: "conditional control A2c_x2: not triggered (A4_s1_x2 +1.44 +- 0.58; A5_s1_x2 +5.93 +- 1.18; A10_s0_x2
++78.79 +- 4.79)" and "A2c6k: not triggered" with six pairs between +20.27 and +115.67; "guards: 27 runs"; a "guard
+timing" line per run and no line with STOP (the flagged class recomputed for each of the 27 runs must equal the
+stored one bit for bit - shown so far for two); `registry.jsonl` byte-identical; the report line. Then the 27
+markers `g_region_star.json` with `flagged_recomputed_bit_identical_to_stored: true`. Stop also if a control is
+reported as TRIGGERED (it would train; the numbers above say it cannot).
+
+**Step 2** - the comparison in the form of 13.3 (a) or (b). Expected differing paths: `/git` and the six kinds of
+13.3, with `kept_status` "yes" for A9 and A9r only and `lr_net_of_record` 0.001. Any other path: stop.
+
+**Step 3** - the approval file below, with the SHA-256 of the `results.json` that step 1 wrote.
+
+**Step 4** - `run_m2a.py stage2` (about an hour). Read in the log, in this order: no "stage2 refused"; `A11_s0`,
+`A11_s1`, `A11_s2` registered; "memory probe ... -> fits" (1.9 GB in the test copy); `A11k_s0/1`; `A11n_s0/1` with
+their step-0 parity lines; "stage2 guards: 12 runs"; "a11p screen: N of 58 coefficients pass (Z_0: N0); k 104 ->
+..."; then either "no coefficient passes the screen; nothing is fitted" or `A11p_s0/1` with their step-0 rows and
+"stage2 guards: 4 runs"; "stage2 report: ... finalist ...". In `decisions.json`: `stage2_content.waiver_checks`
+with `covered: true` for both A9 pairs and margins near +1.57 and +1.58.
+Then `RESULTS_stage2.md`, first the reproducibility line (C13-4), then: warnings and re-classification (expected:
+none, 0 runs classified differently); the screen table and its autodiff check; A11p's verdict with the numbers of
+U1 and U2; the candidates table and the finalist; (c1), (c2) and the sentence on the legacy formula; the line
+"ESCALATE TO THE USER AT GATE 1" if present; the guard tables with "G-region as registered ... FAILED" and the
+waiver line for every model with the halo.
+No Stage-2 number changes a rule; the copy-back is as before, with `a11p/`, the timing files and the new arrays.
+
+**Approval text (endorsed).** Placeholders in angle brackets:
+
+    {
+     "results_json_sha256": "<SHA-256 of runs/m2a_dist/results.json as written by step 1>",
+     "replication_reading": "literal",
+     "kept_and_replicated": ["A9", "A9r"],
+     "a11_content": ["A9"],
+     "excluded": {"A9r": {"reason": "User decision (PLAN 20; restated PLAN 23 item 2): A9 is the pre-registered primary; A9r is an exploratory variant of the same far-halo component that cannot be merged with it, and it carries a single-event fragility of about 1.0 nat on the short events.", "date": "2026-11-26"}},
+     "waivers": [{"rung": "A9", "guard": "G-region", "class": "low_abar",
+                  "basis": "User decision (PLAN 20; confirmed in PLAN 23 item 1 and PLAN 24 after the short-event diagnostic and its independent check): A9 is the only replicated primary, passes G-K and G-bulk, improves the inner cells, and shows no gain in the normalisation term or the mass monitors; low_abar is by geometry where a backward-cone detector-frame halo has its support. The waiver is for the class low_abar only.",
+                  "subject_to": "Gate 1", "date": "2026-11-26"}],
+     "lr_net_escalation": null,
+     "a11p_parameters": {"short_event_share": 0.5, "if_vetoed": "fit_Z", "date": "2026-11-26", "basis": "PLAN 23 items 3 to 5; REVIEW 11.6"},
+     "approved_utc": "<time of writing, UTC>",
+     "approved_by": "user (decisions of 26 Nov 2026: PLAN 20, 23, 24; recorded by the orchestrator)",
+     "notes": "Table the user approved: results.json SHA-256 a76f96b43074aece01b3a7f9d154744986579be921866f9254b6ec246d689c1f (commit 732039b). Re-issued by step 1 at commit <commit>; step 2 found only the additions listed in REVIEW 13.3 and no change of a number."
+    }
+
+Both readings give the same list on the machine of record, so "literal" decides nothing here. The gate ignores
+`notes`; every other key is read.
+
+### 13.7 Not verified
+
+- Nothing of the present code has read the real state of the machine of record: step 1 is the first time. In
+  particular the bit-for-bit reproduction of the stored flagged class for all 27 runs (a stop if not), and the
+  content of the re-issued table beyond what 13.3 derives.
+- Training of full length on the H200: whether `A11_s0` / `A11_s1` repeat `A9_s0` / `A9_s1` bit for bit (they do at
+  smoke length), the memory of a k_train = 64 step on real fits (the probe's batch is the same as in smoke), the
+  duration, and the outcome of the screen's autodiff check on the real ranking (C13-2).
+- In the test copy the commit part of the gate and the comparison of step 2 cannot run (no repository); the tool of
+  step 2 was run on the laptop on the real approved file.
+- The gate refusals used a kept list supplied in memory and fixture approvals; the valid approval of 13.6 was
+  not run against real guard data (none exists outside the machine of record) - its outcome is predicted in 13.5.
+- `registry.jsonl`, `test_access.log` and `common.py` of the repository are byte-identical; no git operation; the
+  test split was not opened.
