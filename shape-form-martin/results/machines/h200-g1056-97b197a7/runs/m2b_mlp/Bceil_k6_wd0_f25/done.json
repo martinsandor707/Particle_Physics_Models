@@ -1,0 +1,472 @@
+{
+ "name": "Bceil_k6_wd0_f25",
+ "stage": "m2b_mlp",
+ "smoke": false,
+ "rung": "B-ceil",
+ "cls": "diagnostic",
+ "spec": {
+  "name": "Bceil_k6_wd0_f25",
+  "rung": "B-ceil",
+  "cls": "diagnostic",
+  "factory": "residual_table",
+  "kwargs": {
+   "base": "mlp_std",
+   "n_knots": 6,
+   "knots": "uniform",
+   "freeze_base": true
+  },
+  "seed": 0,
+  "steps": 3000,
+  "lr": 0.003,
+  "lr_end": 0.0003,
+  "batch": 256,
+  "k_train": 16,
+  "fold": "iid",
+  "smooth": 0.0,
+  "weight_decay": 0.0,
+  "ema_decay": 0.999,
+  "eval_every": 100,
+  "selection": "last",
+  "train_fraction": 0.25,
+  "data_free": false,
+  "ema_row": false,
+  "comparator": "mlp_std",
+  "replicate_of": null,
+  "notes": ""
+ },
+ "recipe_hash": "ea689a03a5d58be3",
+ "build_kwargs": {
+  "base": "mlp_std",
+  "n_knots": 6,
+  "knots": "uniform",
+  "freeze_base": true
+ },
+ "fit": {
+  "name": "Bceil_k6_wd0_f25",
+  "config_hash": "ee5dae9004f84f0a",
+  "step": 3000,
+  "skipped_loss": 0,
+  "skipped_grad": 0,
+  "selection": "last",
+  "selected_step": 3000,
+  "selected_val": 18.121783728009483,
+  "final_val": 18.121783728009483,
+  "final_val_ema": 18.121017697694707,
+  "best_val": 18.118290519204027,
+  "best_step": 100,
+  "has_ema": true,
+  "resumed_from": null,
+  "seconds": 21.055911540985107,
+  "out_dir": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2b_mlp/Bceil_k6_wd0_f25",
+  "model_path": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2b_mlp/Bceil_k6_wd0_f25/model.pt"
+ },
+ "history": [
+  {
+   "step": 100,
+   "lr": 0.0029927515961884325,
+   "train_nll": 18.12251533508301,
+   "n_train_steps": 100,
+   "val": 18.118290519204027,
+   "val_ema": 18.118085712126664,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 0.7029907703399658
+  },
+  {
+   "step": 200,
+   "lr": 0.002970792465120453,
+   "train_nll": 18.13292911529541,
+   "n_train_steps": 100,
+   "val": 18.118616600419365,
+   "val_ema": 18.118095969069362,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 1.4069774150848389
+  },
+  {
+   "step": 300,
+   "lr": 0.00293436245541102,
+   "train_nll": 18.133385124206544,
+   "n_train_steps": 100,
+   "val": 18.11890997245559,
+   "val_ema": 18.118117779058757,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 2.1198136806488037
+  },
+  {
+   "step": 400,
+   "lr": 0.0028838607018699803,
+   "train_nll": 18.124966468811035,
+   "n_train_steps": 100,
+   "val": 18.119184928243374,
+   "val_ema": 18.11815250160702,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 2.8300788402557373
+  },
+  {
+   "step": 500,
+   "lr": 0.0028198405122773027,
+   "train_nll": 18.12743932723999,
+   "n_train_steps": 100,
+   "val": 18.11949459994517,
+   "val_ema": 18.118203863188576,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 3.535187244415283
+  },
+  {
+   "step": 600,
+   "lr": 0.0027430033052272523,
+   "train_nll": 18.127563610076905,
+   "n_train_steps": 100,
+   "val": 18.119648107190596,
+   "val_ema": 18.118270689731457,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 4.23790979385376
+  },
+  {
+   "step": 700,
+   "lr": 0.0026541909252394843,
+   "train_nll": 18.119913158416747,
+   "n_train_steps": 100,
+   "val": 18.11985942693857,
+   "val_ema": 18.118351834338643,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 4.9436657428741455
+  },
+  {
+   "step": 800,
+   "lr": 0.0025543764193343326,
+   "train_nll": 18.13361011505127,
+   "n_train_steps": 100,
+   "val": 18.120105586992857,
+   "val_ema": 18.118444133171668,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 5.649922132492065
+  },
+  {
+   "step": 900,
+   "lr": 0.0024446533761260172,
+   "train_nll": 18.1240922164917,
+   "n_train_steps": 100,
+   "val": 18.120245065720983,
+   "val_ema": 18.11854918272599,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 6.353679895401001
+  },
+  {
+   "step": 1000,
+   "lr": 0.002326223944236959,
+   "train_nll": 18.123368911743164,
+   "n_train_steps": 100,
+   "val": 18.12046200985095,
+   "val_ema": 18.118666387003003,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 7.057388544082642
+  },
+  {
+   "step": 1100,
+   "lr": 0.0022003856613058855,
+   "train_nll": 18.12627405166626,
+   "n_train_steps": 100,
+   "val": 18.120565174319673,
+   "val_ema": 18.11878808445755,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 7.766796350479126
+  },
+  {
+   "step": 1200,
+   "lr": 0.0020685172378939447,
+   "train_nll": 18.124746856689452,
+   "n_train_steps": 100,
+   "val": 18.12071871907416,
+   "val_ema": 18.118917115444322,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 8.4722900390625
+  },
+  {
+   "step": 1300,
+   "lr": 0.0019320634520432756,
+   "train_nll": 18.12271041870117,
+   "n_train_steps": 100,
+   "val": 18.12084297186555,
+   "val_ema": 18.119051559984086,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 9.18120002746582
+  },
+  {
+   "step": 1400,
+   "lr": 0.0017925193199864382,
+   "train_nll": 18.129082355499268,
+   "n_train_steps": 100,
+   "val": 18.121010975662283,
+   "val_ema": 18.11919100477544,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 9.892118453979492
+  },
+  {
+   "step": 1500,
+   "lr": 0.001651413716435746,
+   "train_nll": 18.129554862976075,
+   "n_train_steps": 100,
+   "val": 18.121062039021265,
+   "val_ema": 18.119330471957408,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 10.597897052764893
+  },
+  {
+   "step": 1600,
+   "lr": 0.001510292623911944,
+   "train_nll": 18.12279804229736,
+   "n_train_steps": 100,
+   "val": 18.121188524239837,
+   "val_ema": 18.119469700306155,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 11.30556845664978
+  },
+  {
+   "step": 1700,
+   "lr": 0.0013707021946362113,
+   "train_nll": 18.114233379364013,
+   "n_train_steps": 100,
+   "val": 18.121258675629477,
+   "val_ema": 18.119609099742163,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 12.010300397872925
+  },
+  {
+   "step": 1800,
+   "lr": 0.0012341718105628693,
+   "train_nll": 18.122935237884523,
+   "n_train_steps": 100,
+   "val": 18.121342151858734,
+   "val_ema": 18.119745912775148,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 12.71756911277771
+  },
+  {
+   "step": 1900,
+   "lr": 0.0011021973271506458,
+   "train_nll": 18.12972906112671,
+   "n_train_steps": 100,
+   "val": 18.12141553457764,
+   "val_ema": 18.11987921022651,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 13.41337251663208
+  },
+  {
+   "step": 2000,
+   "lr": 0.0009762246844572382,
+   "train_nll": 18.118573398590087,
+   "n_train_steps": 100,
+   "val": 18.121488532126946,
+   "val_ema": 18.12001002723158,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 14.097905397415161
+  },
+  {
+   "step": 2100,
+   "lr": 0.0008576340651174669,
+   "train_nll": 18.11700912475586,
+   "n_train_steps": 100,
+   "val": 18.121528586448235,
+   "val_ema": 18.12013549632452,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 14.7811119556427
+  },
+  {
+   "step": 2200,
+   "lr": 0.0007477247727734981,
+   "train_nll": 18.129810447692872,
+   "n_train_steps": 100,
+   "val": 18.121596245845424,
+   "val_ema": 18.12025691144044,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 15.465156078338623
+  },
+  {
+   "step": 2300,
+   "lr": 0.0006477009966322499,
+   "train_nll": 18.116021575927736,
+   "n_train_steps": 100,
+   "val": 18.121636383222498,
+   "val_ema": 18.12037426543475,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 16.150294065475464
+  },
+  {
+   "step": 2400,
+   "lr": 0.0005586586181164498,
+   "train_nll": 18.122081089019776,
+   "n_train_steps": 100,
+   "val": 18.121649761263743,
+   "val_ema": 18.120484260316676,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 16.834665536880493
+  },
+  {
+   "step": 2500,
+   "lr": 0.00048157320415843235,
+   "train_nll": 18.12194429397583,
+   "n_train_steps": 100,
+   "val": 18.121672746026796,
+   "val_ema": 18.120587823989002,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 17.523401975631714
+  },
+  {
+   "step": 2600,
+   "lr": 0.0004172893186846819,
+   "train_nll": 18.123431816101075,
+   "n_train_steps": 100,
+   "val": 18.121700057792026,
+   "val_ema": 18.120684853556963,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 18.229468822479248
+  },
+  {
+   "step": 2700,
+   "lr": 0.000366511269396717,
+   "train_nll": 18.12607322692871,
+   "n_train_steps": 100,
+   "val": 18.121720504952116,
+   "val_ema": 18.120776104496475,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 18.93483304977417
+  },
+  {
+   "step": 2800,
+   "lr": 0.0003297953912285266,
+   "train_nll": 18.124016494750975,
+   "n_train_steps": 100,
+   "val": 18.121751275333672,
+   "val_ema": 18.120861798162046,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 19.639684200286865
+  },
+  {
+   "step": 2900,
+   "lr": 0.00030754395102461265,
+   "train_nll": 18.127087173461913,
+   "n_train_steps": 100,
+   "val": 18.12176524095312,
+   "val_ema": 18.12094237528517,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 20.343727350234985
+  },
+  {
+   "step": 3000,
+   "lr": 0.00030000074022026234,
+   "train_nll": 18.122236824035646,
+   "n_train_steps": 100,
+   "val": 18.121783728009483,
+   "val_ema": 18.121017697694707,
+   "skipped_loss": 0,
+   "skipped_grad": 0,
+   "seconds": 21.050419330596924
+  }
+ ],
+ "warnings": [],
+ "val_mean": 18.121783728009483,
+ "k": 28417,
+ "checkpoint_sha256": "4fd6d64af4f759bfeddf85b7ea419116de566ebd1f18fa098887d151acb55444",
+ "weights_sha256": "11a96e3c8b1f9b3cbff770d77cbb97b4517470154d5d0587dadcf038a4d0eb5b",
+ "val_nll_sha256": "86b3246371a0ea21852381bf28be46ed446c92c5b74b40c3bb51785727403a17",
+ "ema_row": null,
+ "scoring_check": {
+  "note": "Fable ruling A2 (i), boundary case (REVIEW.md 9.1): the fit's last validation mean and the registry's mean of the same weights are two scorings of one thing. They are computed alike: K = 64 (FitConfig.k_val = registry.EVAL_K), the same fold points (generator on the data's CUDA device seeded 12345, batches of 128 in storage order: train.val_nll is the loop of common.test_nll, metric.event_nll at its defaults is common.event_nll), both inside sfm.metric.deterministic() (the fit's TRAINING runs non-deterministically, its validation does not), and the same weights (selection 'last': the fit validates the final iterate at step == steps and saves exactly that state; the EMA row is the saved EMA state, validated the same way as 'val_ema'). Remaining differences: inference_mode (fit) vs grad mode (registry) - identical numbers - and the float64 mean of the same float32 array. So they must agree to 1e-6 nat per event; a finite fit value with a non-finite registry score, or a larger difference, is a failed scoring check (hard stop). Not applicable to the data-free B1d runs (no validation inside their KL fit): there a non-finite registry score stays a recorded divergence (a candidate's outcome).",
+  "main": {
+   "fit_last_val": 18.121783728009483,
+   "registry_val_mean": 18.121783728009483,
+   "abs_diff": 0.0,
+   "tolerance": 1e-06,
+   "consistent": true
+  }
+ },
+ "kl": null,
+ "sources_verified": {
+  "mlp_std": {
+   "file_sha256": "ee1978a4b4cb3b3c1ea16d19e280327b4df433e24506f5a3f782f6d1fc120469"
+  }
+ },
+ "train_subset": {
+  "fraction": 0.25,
+  "n": 17446,
+  "seed": 0,
+  "indices_sha256": "21833e6494902383aa6a45c61dcad55b3d2911ec5ea90f82622f2b080e9b3548"
+ },
+ "job_seconds": 21.445216178894043,
+ "machine_tag": {
+  "id": "h200-g1056-97b197a7",
+  "fields": {
+   "cublas_workspace_config": null,
+   "cuda": "13.0",
+   "cudnn": 92400,
+   "deterministic": true,
+   "draw": "native",
+   "gpu_name": "NVIDIA H200",
+   "launch_grid": 1056,
+   "max_threads_per_sm": 2048,
+   "python": "3.13.12",
+   "sm_count": 132,
+   "tf32_cudnn": false,
+   "tf32_matmul": false,
+   "torch": "2.14.0+cu130"
+  },
+  "settings_sha8": "f03f136f"
+ },
+ "stream_id": "g1056-s12345-b128-iid-val731a1997@h200-g1056-97b197a7",
+ "batch": {
+  "what": "run_m2b_list (m2b_mlp)",
+  "machine_id": "h200-g1056-97b197a7",
+  "host_id": "d9e68da0aed7",
+  "caps": {
+   "gpu_mem_cap_gb": 10.0,
+   "cpu_threads": 4,
+   "device_total_gb": 139.80242919921875,
+   "gpu_mem_fraction": 0.07152951531156858
+  },
+  "git": {
+   "commit": "d31f6bd51ac69660c848b3b0ac1a8c036b8bc87c",
+   "clean": true,
+   "n_changed": 0,
+   "upstream": "d31f6bd51ac69660c848b3b0ac1a8c036b8bc87c",
+   "head_equals_upstream": true
+  },
+  "pristine_mode": true,
+  "out_results": "<out>/shape-form-martin/results",
+  "file_access_guard_active": true,
+  "laptop_of_record": false,
+  "env": {
+   "SFM_GUARD_AREA": "<area>",
+   "SFM_CPU_THREADS": "4"
+  }
+ },
+ "finished_utc": "2026-11-28T15:01:33+00:00"
+}

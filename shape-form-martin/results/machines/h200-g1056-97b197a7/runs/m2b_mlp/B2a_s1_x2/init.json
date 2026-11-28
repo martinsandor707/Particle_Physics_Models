@@ -1,0 +1,66 @@
+{
+ "spec": {
+  "name": "B2a_s1_x2",
+  "rung": "B2a",
+  "cls": "rerun",
+  "factory": "field_mlp_std",
+  "kwargs": {},
+  "seed": 1,
+  "steps": 12000,
+  "lr": 0.001,
+  "lr_end": 0.0001,
+  "batch": 256,
+  "k_train": 16,
+  "fold": "iid",
+  "smooth": 0.0,
+  "weight_decay": 0.0,
+  "ema_decay": 0.999,
+  "eval_every": 250,
+  "selection": "last",
+  "train_fraction": 1.0,
+  "data_free": false,
+  "ema_row": false,
+  "comparator": null,
+  "replicate_of": null,
+  "notes": "convergence rerun of B2a_s1 (doubled steps)"
+ },
+ "recipe_hash": "194954e6160143e2",
+ "build_kwargs": {},
+ "init_info": null,
+ "sources_verified": {
+  "mlp_std": {
+   "file_sha256": "ee1978a4b4cb3b3c1ea16d19e280327b4df433e24506f5a3f782f6d1fc120469"
+  }
+ },
+ "train_subset": null,
+ "n_params": 3841,
+ "weights_sha256_at_start": "60f23193b997ca7ab5993581a98985c96764c7f1c362183c3790228b8742e76e",
+ "kl": null,
+ "machine_id": "h200-g1056-97b197a7",
+ "batch": {
+  "what": "run_m2b_list (m2b_mlp)",
+  "machine_id": "h200-g1056-97b197a7",
+  "host_id": "d9e68da0aed7",
+  "caps": {
+   "gpu_mem_cap_gb": 10.0,
+   "cpu_threads": 4,
+   "device_total_gb": 139.80242919921875,
+   "gpu_mem_fraction": 0.07152951531156858
+  },
+  "git": {
+   "commit": "d31f6bd51ac69660c848b3b0ac1a8c036b8bc87c",
+   "clean": true,
+   "n_changed": 0,
+   "upstream": "d31f6bd51ac69660c848b3b0ac1a8c036b8bc87c",
+   "head_equals_upstream": true
+  },
+  "pristine_mode": true,
+  "out_results": "<out>/shape-form-martin/results",
+  "file_access_guard_active": true,
+  "laptop_of_record": false,
+  "env": {
+   "SFM_GUARD_AREA": "<area>",
+   "SFM_CPU_THREADS": "4"
+  }
+ }
+}

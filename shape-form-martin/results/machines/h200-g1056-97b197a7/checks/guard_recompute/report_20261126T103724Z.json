@@ -1,0 +1,336 @@
+{
+ "what": "guards recomputed with the current code vs the registered arrays (bit for bit)",
+ "stage": "m2a_dist",
+ "machine_id": "h200-g1056-97b197a7",
+ "batch": {
+  "what": "verify_m2a_guards",
+  "machine_id": "h200-g1056-97b197a7",
+  "startup_tag": {
+   "id": "h200-g1056-97b197a7",
+   "fields": {
+    "cublas_workspace_config": null,
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "deterministic": true,
+    "draw": "native",
+    "gpu_name": "NVIDIA H200",
+    "launch_grid": 1056,
+    "max_threads_per_sm": 2048,
+    "python": "3.13.12",
+    "sm_count": 132,
+    "tf32_cudnn": false,
+    "tf32_matmul": false,
+    "torch": "2.14.0+cu130"
+   },
+   "settings_sha8": "f03f136f"
+  },
+  "host_id": "d9e68da0aed7",
+  "caps": {
+   "gpu_mem_cap_gb": 10.0,
+   "cpu_threads": 4,
+   "device_total_gb": 139.80242919921875,
+   "gpu_mem_fraction": 0.07152951531156858
+  },
+  "git": {
+   "commit": "dde1764f4ed108f7fb17e9f09a7b3a2d79ae4793",
+   "clean": true,
+   "n_changed": 0,
+   "upstream": "dde1764f4ed108f7fb17e9f09a7b3a2d79ae4793",
+   "head_equals_upstream": true
+  },
+  "pristine_mode": true,
+  "stage": "m2a_dist",
+  "smoke": false,
+  "out": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2a_dist",
+  "file_access_guard_active": true
+ },
+ "runs": {
+  "A7_s0": {
+   "k1024": {
+    "byte_identical": true,
+    "max_abs_diff": 0.0,
+    "dtype": [
+     "float32",
+     "float32"
+    ]
+   },
+   "bulk_zb1221": {
+    "byte_identical": true,
+    "max_abs_diff": 0.0,
+    "dtype": [
+     "float32",
+     "float32"
+    ]
+   },
+   "mass_monitors": {
+    "beyond_zb": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "first_z": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "inside_zb": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "last_ring": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "last_z": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "mask_abar_le_0.01": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "outside_bulk": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "total": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    }
+   },
+   "g_region": {
+    "deep": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "border_ring": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "border_zbin": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "low_abar": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "flagged": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "inner": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "normalisation": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    }
+   },
+   "all_byte_identical": true
+  },
+  "A2s_s0": {
+   "k1024": {
+    "byte_identical": true,
+    "max_abs_diff": 0.0,
+    "dtype": [
+     "float32",
+     "float32"
+    ]
+   },
+   "bulk_zb1221": {
+    "byte_identical": true,
+    "max_abs_diff": 0.0,
+    "dtype": [
+     "float32",
+     "float32"
+    ]
+   },
+   "mass_monitors": {
+    "beyond_zb": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "first_z": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "inside_zb": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "last_ring": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "last_z": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "mask_abar_le_0.01": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "outside_bulk": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "total": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    }
+   },
+   "g_region": {
+    "deep": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "border_ring": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "border_zbin": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "low_abar": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "flagged": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "inner": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    },
+    "normalisation": {
+     "byte_identical": true,
+     "max_abs_diff": 0.0,
+     "dtype": [
+      "float64",
+      "float64"
+     ]
+    }
+   },
+   "all_byte_identical": true
+  }
+ },
+ "passed": true
+}

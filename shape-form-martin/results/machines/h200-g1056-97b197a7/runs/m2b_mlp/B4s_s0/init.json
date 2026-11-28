@@ -1,0 +1,113 @@
+{
+ "spec": {
+  "name": "B4s_s0",
+  "rung": "B4s",
+  "cls": "exploratory",
+  "factory": "field_acc",
+  "kwargs": {
+   "template": "stored",
+   "base": "mlp_std",
+   "warm_steps": 500
+  },
+  "seed": 0,
+  "steps": 6000,
+  "lr": 0.001,
+  "lr_end": 0.0001,
+  "batch": 256,
+  "k_train": 16,
+  "fold": "iid",
+  "smooth": 0.0,
+  "weight_decay": 0.0,
+  "ema_decay": 0.999,
+  "eval_every": 250,
+  "selection": "last",
+  "train_fraction": 1.0,
+  "data_free": false,
+  "ema_row": false,
+  "comparator": "B2a_s0",
+  "replicate_of": null,
+  "notes": ""
+ },
+ "recipe_hash": "37054516271c3dd4",
+ "build_kwargs": {
+  "template": "stored",
+  "base": "mlp_std",
+  "warm_steps": 500
+ },
+ "init_info": null,
+ "sources_verified": {
+  "mlp_std": {
+   "file_sha256": "ee1978a4b4cb3b3c1ea16d19e280327b4df433e24506f5a3f782f6d1fc120469"
+  },
+  "template": {
+   "kind": "stored",
+   "file": "shape-form-proton/results/particles/pion/abar.pt",
+   "file_sha256": "32eade22cc46307f0ba7848a65a638b84de334b2d6ac8f36609b66b6c00d3458"
+  }
+ },
+ "train_subset": null,
+ "n_params": 3841,
+ "weights_sha256_at_start": "570e619a49fa6ca31ad73fb2b9f244416c4272413847adb2d237cdb802d0b38c",
+ "kl": {
+  "initial": null,
+  "final": null,
+  "steps": null,
+  "trajectory": [
+   {
+    "step": 0,
+    "kl": 0.00706
+   },
+   {
+    "step": 100,
+    "kl": 0.0006389
+   },
+   {
+    "step": 200,
+    "kl": 0.000283
+   },
+   {
+    "step": 300,
+    "kl": 0.000176
+   },
+   {
+    "step": 400,
+    "kl": 0.000124
+   }
+  ],
+  "log_lines": [
+   "warm start step     0  KL 7.060e-03",
+   "warm start step   100  KL 6.389e-04",
+   "warm start step   200  KL 2.830e-04",
+   "warm start step   300  KL 1.760e-04",
+   "warm start step   400  KL 1.240e-04",
+   "field_acc warm start (stored): KL 7.0602e-03 -> 9.3296e-05"
+  ]
+ },
+ "machine_id": "h200-g1056-97b197a7",
+ "batch": {
+  "what": "run_m2b_list (m2b_mlp)",
+  "machine_id": "h200-g1056-97b197a7",
+  "host_id": "d9e68da0aed7",
+  "caps": {
+   "gpu_mem_cap_gb": 10.0,
+   "cpu_threads": 4,
+   "device_total_gb": 139.80242919921875,
+   "gpu_mem_fraction": 0.07152951531156858
+  },
+  "git": {
+   "commit": "d31f6bd51ac69660c848b3b0ac1a8c036b8bc87c",
+   "clean": true,
+   "n_changed": 0,
+   "upstream": "d31f6bd51ac69660c848b3b0ac1a8c036b8bc87c",
+   "head_equals_upstream": true
+  },
+  "pristine_mode": true,
+  "out_results": "<out>/shape-form-martin/results",
+  "file_access_guard_active": true,
+  "laptop_of_record": false,
+  "env": {
+   "SFM_GUARD_AREA": "<area>",
+   "SFM_CPU_THREADS": "4"
+  }
+ }
+}

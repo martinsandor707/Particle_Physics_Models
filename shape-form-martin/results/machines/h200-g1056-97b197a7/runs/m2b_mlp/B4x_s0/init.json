@@ -1,0 +1,114 @@
+{
+ "spec": {
+  "name": "B4x_s0",
+  "rung": "B4x",
+  "cls": "exploratory",
+  "factory": "field_acc",
+  "kwargs": {
+   "template": "full_box",
+   "base": "mlp_std",
+   "warm_steps": 500
+  },
+  "seed": 0,
+  "steps": 6000,
+  "lr": 0.001,
+  "lr_end": 0.0001,
+  "batch": 256,
+  "k_train": 16,
+  "fold": "iid",
+  "smooth": 0.0,
+  "weight_decay": 0.0,
+  "ema_decay": 0.999,
+  "eval_every": 250,
+  "selection": "last",
+  "train_fraction": 1.0,
+  "data_free": false,
+  "ema_row": false,
+  "comparator": "B2a_s0",
+  "replicate_of": null,
+  "notes": ""
+ },
+ "recipe_hash": "f6dc7f42ed013d28",
+ "build_kwargs": {
+  "template": "full_box",
+  "base": "mlp_std",
+  "warm_steps": 500
+ },
+ "init_info": null,
+ "sources_verified": {
+  "mlp_std": {
+   "file_sha256": "ee1978a4b4cb3b3c1ea16d19e280327b4df433e24506f5a3f782f6d1fc120469"
+  },
+  "template": {
+   "kind": "full_box",
+   "file": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2a_dist/templates/full_box.pt",
+   "file_sha256": "d91146541ce4a6e63687340d3decfa57b9ee85227ab1a4fa59a3add8c71fd04c",
+   "track_a_record": true
+  }
+ },
+ "train_subset": null,
+ "n_params": 3841,
+ "weights_sha256_at_start": "c9a71ae019a943420426d28790b55d76ffe3ca661a9845bf616807001b44fe74",
+ "kl": {
+  "initial": null,
+  "final": null,
+  "steps": null,
+  "trajectory": [
+   {
+    "step": 0,
+    "kl": 0.007176
+   },
+   {
+    "step": 100,
+    "kl": 0.0005759
+   },
+   {
+    "step": 200,
+    "kl": 0.000269
+   },
+   {
+    "step": 300,
+    "kl": 0.0001693
+   },
+   {
+    "step": 400,
+    "kl": 0.0001198
+   }
+  ],
+  "log_lines": [
+   "warm start step     0  KL 7.176e-03",
+   "warm start step   100  KL 5.759e-04",
+   "warm start step   200  KL 2.690e-04",
+   "warm start step   300  KL 1.693e-04",
+   "warm start step   400  KL 1.198e-04",
+   "field_acc warm start (full_box): KL 7.1757e-03 -> 9.0388e-05"
+  ]
+ },
+ "machine_id": "h200-g1056-97b197a7",
+ "batch": {
+  "what": "run_m2b_list (m2b_mlp)",
+  "machine_id": "h200-g1056-97b197a7",
+  "host_id": "d9e68da0aed7",
+  "caps": {
+   "gpu_mem_cap_gb": 10.0,
+   "cpu_threads": 4,
+   "device_total_gb": 139.80242919921875,
+   "gpu_mem_fraction": 0.07152951531156858
+  },
+  "git": {
+   "commit": "d31f6bd51ac69660c848b3b0ac1a8c036b8bc87c",
+   "clean": true,
+   "n_changed": 0,
+   "upstream": "d31f6bd51ac69660c848b3b0ac1a8c036b8bc87c",
+   "head_equals_upstream": true
+  },
+  "pristine_mode": true,
+  "out_results": "<out>/shape-form-martin/results",
+  "file_access_guard_active": true,
+  "laptop_of_record": false,
+  "env": {
+   "SFM_GUARD_AREA": "<area>",
+   "SFM_CPU_THREADS": "4"
+  }
+ }
+}
