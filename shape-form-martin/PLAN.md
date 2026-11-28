@@ -2316,3 +2316,25 @@ registry value, difference 0.0). Results: `results/machines/h200-g1056-97b197a7/
 - Convergence: four of the eight primary runs moved by more than 0.5 over their last 1,000 steps and were re-run
   with doubled steps together with their comparators; the rerun pairs are the pairs of record.
 - No run of record met promotion parts (a)–(c), so no guard evaluation was required.
+
+## 27. User decisions of 28 Nov 2026 on the Track B table
+
+- **The K = 64 network (B2b) is carried forward as the network finalist candidate** for the locked test evaluation
+  (§8: best network or ensemble, best closed form, simplest within 1 SE). The pre-registered promotion rule of §6 is
+  not changed: B2b stays "not promoted" (−3.50 ± 1.62 and −3.92 ± 1.40 against `mlp_std`; the rule needs −5 at 3 SE).
+  Context given to the user: the earlier study selected by a 1-SE rule; under such a rule B2b would be selected,
+  because `mlp_std` has the same number of weights and lies 2.2 to 2.8 SE behind it. The run of record of the rung is
+  the seed-0 run of record (`B2b_s0_x2`, the doubled-step rerun), with `B2b_s1` as its replicate.
+- **The guards of B2b are evaluated on the H200** although the rule did not require them (it did not meet promotion
+  parts (a)–(c)): G-K, G-bulk, G-mass and G-region for its runs of record and their comparators, in their own table,
+  labelled as requested by the user for a finalist candidate. A gain from training at the evaluation K could be a
+  property of the metric; its gain sits in the side-leaking events (−23 ± 2) while the contained events lose
+  (+2.2 ± 1.1).
+- **I4: option (β).** The two companion distillation runs with 12,000 KL steps are run; the 6,000-step run is of
+  record if the two differ by less than 0.5.
+- **I11 (which rule decides the primary comparisons) is still open.** The Fable ruling of 26 Nov (a comparison counts
+  at −5 and 3 SE with replication) stands in the report as "awaiting the user's confirmation"; the orchestrator's
+  recommendation is to confirm it as it stood before the data.
+
+Code for the two additions is with the Track B worker; a Fable re-check precedes the H200 job
+(`run_m2b_list.py b1d_companions guards report`).
