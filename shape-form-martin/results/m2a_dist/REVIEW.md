@@ -21,6 +21,8 @@ section 11, the specification of A11p, written before any Stage-2 result exists.
 specific to the halo; Stage 2 can proceed with the finding recorded for Gate 1.**
 **Fifth addendum (28 Nov 2026): section 13, final re-check of the Stage-2 code (`70677c6`) - GO for step 1 and for
 `stage2`; the comparison of step 2 will stop as written (B13-1) and needs one of two remedies first.**
+**Sixth addendum (28 Nov 2026): section 14, re-check of `5a61c1f` - GO for the sequence on the machine of record;
+the approval text is in 14.4.**
 
 ## 0. Files reviewed (SHA-256 of the content in commit `c4f39fd`)
 
@@ -1717,3 +1719,118 @@ Both readings give the same list on the machine of record, so "literal" decides 
   not run against real guard data (none exists outside the machine of record) - its outcome is predicted in 13.5.
 - `registry.jsonl`, `test_access.log` and `common.py` of the repository are byte-identical; no git operation; the
   test split was not opened.
+
+## 14. Re-check of `5a61c1f` (the change set asked for in section 13)
+
+Date: 28 Nov 2026. Subject: commit `5a61c1f` on top of `70677c6`. Among the Track A files it changes
+`scripts/run_m2a.py` (+24/-7), `scripts/run_m2a_report.py` (+87/-12) and `tests/test_run_m2a.py`;
+`run_m2a_lib.py`, everything under `src/` and `common.py` are unchanged.
+
+### 14.1 Verdict
+
+**GO for the sequence on the machine of record: step 1, step 2, the approval file of 14.4, `stage2`.** No finding
+of class (A) or (B). One remark (C14-1), which blocks nothing.
+
+### 14.2 What was checked
+
+| Question | How | Result |
+|---|---|---|
+| Is the allow-list exactly 13.3 (a)? | reading; and `compare_results` on the real approved table (laptop copy, SHA-256 `a76f96b4...`) against copies with differences of the reviewer's making | The six kinds of 13.3 (a) and `/git/...`, nothing else. Exactly the additions and the commit: 9 differing paths, each printed with both values and its reason, exit 0. The commit alone: exit 0. Exit 1, with the path printed as "NOT allow-listed", for each of 24 other differences: a guard-block number changed by 1e-12 relative; a guard verdict flipped; a row added to the Initialisation table; an exploratory rung added; two thresholds changed (`kl_threshold_nat`, the scale floor); a number turned into a string (twice); true turned into "yes"; a dict turned into null; a kept rung flipped; `kept_status` wrong for A9r, with a rung missing, with another text; a top-level key removed; a key added at the top and deep inside; `claim_holds` false on an A2c row; the claim on another row; `kl_map` of an A2c row changed; `lr_net_of_record` 0.003; either of the two dicts non-empty; two table rows swapped |
+| The autodiff walk | reading; test copy, GPU | The whole ranked list is walked until three finite comparisons exist; the criterion (each within 2 %) is unchanged; skipped candidates are recorded with the reason. On the smoke `A11_s0`: 5 of 58 walked, `s_R[1]` and `log_R[1]` skipped, 6.0e-4, 5.8e-4, 7.5e-3, passed. Forced: every autodiff value non-finite - all 58 walked, not passed; the second of three finite comparisons at 5 % - not passed |
+| The stop before the hash | reading; test copy, forced failing check with the screen file moved aside | "STOP (PLAN 23 item 13, screen check) ... nothing written"; `screen.json` does not exist afterwards and `decisions.json` is unchanged, so a re-issue recomputes the screen. The second check in `a11p_run` remains |
+| Nothing else changed | the difference against `70677c6`; `--list` | driver: `curvature_check` and the stop in `a11p_screen` only; report: `compare_results` with its helpers and `stage2_waiver_lines` (the waiver line only under a guard table whose G-region failed, C13-5); listing byte-identical (`1f1808a3...`) |
+| Tests | test copy | the three Track A test files: 133 passed, 3 skipped (templates), 1 failed (`test_C4_git_state_and_env_record`, no repository in the test copy, as before); the GPU test is among the passed |
+| The approval text of 14.4 | the gate's own functions of `5a61c1f` on the real approved table (laptop, no GPU) | the kept list under the reading is [A9, A9r]; the format checks pass; the content check on the real guard blocks (G-region fails on both A9 pairs, G-K and G-bulk pass) accepts the content [A9] with one waiver when the flagged* line covers - as computed in 13.5 - and refuses without the waiver or without coverage |
+
+**C14-1.** The comparison uses Python equality, under which the JSON values true, 1 and 1.0 are equal (likewise an
+integer and the same number written as a float). Two of the reviewer's type changes - true -> 1, and 14950 ->
+14950.0 - are therefore not reported. No value can change unnoticed this way, only its JSON type; a verdict cannot
+flip (true against 0 differs) and no number can move. The approved file contains no NaN or Infinity, so no path can
+differ from itself. Not blocking; a type-strict comparison is a possible later tightening.
+
+### 14.3 The sequence, what to read, when to stop
+
+A non-zero exit status of any step is a stop: nothing after it is run and the user is told (PLAN 23 item 13). The
+clone carries the Track A files of `5a61c1f`.
+
+1. **`run_m2a.py conditional-controls guards report`** - trains nothing, registers nothing.
+   Read: "conditional control A2c_x2: not triggered (A4_s1_x2 +1.44 +- 0.58; A5_s1_x2 +5.93 +- 1.18; A10_s0_x2
+   +78.79 +- 4.79)"; "A2c6k: not triggered" with six pairs between +20.27 and +115.67; "guards: 27 runs" with one
+   "guard timing" line per run; the report line; `registry.jsonl` byte-identical; 27 markers `g_region_star.json`,
+   each with `flagged_recomputed_bit_identical_to_stored: true`. A "WARNING: guard part ... took" line is
+   information. Stop also on any "TRIGGERED".
+2. **`run_m2a_report.py --compare <re-issued results.json> <approved results.json of the clone>`** (may be chained
+   to step 1 with `&&`). Read: 9 differing paths (10 if the clean flag differs), each "allow-listed": `/git/...`;
+   `/kept_status` with "yes" for A9 and A9r only; `/lr_net_of_record` 0.001; `/warm_start_reruns_not_in_force` {};
+   `/a2c/diagnosed_divergence` {}; `claim` and `claim_holds` of the rows `A2c_s0` and `A2c_s1`; last line "OK: every
+   difference is allow-listed ...". Any "NOT allow-listed": stop.
+3. **The approval file** `runs/m2a_dist/stage2_approval.json`: the text of 14.4 with the SHA-256 of the
+   `results.json` that step 1 wrote and the time of writing.
+4. **`run_m2a.py stage2`** (about an hour). Read in the log, in order: no "stage2 refused"; `A11_s0`, `A11_s1`,
+   `A11_s2` registered; "memory probe ... -> fits"; `A11k_s0/1`; `A11n_s0/1` with their step-0 parity lines;
+   "stage2 guards: 12 runs"; "a11p screen: N of 58 coefficients pass (Z_0: N0); k 104 -> ..."; then either "no
+   coefficient passes the screen; nothing is fitted" or `A11p_s0/1` with their step-0 rows and "stage2 guards: 4
+   runs"; "stage2 report: ... finalist ...". In `decisions.json`: `stage2_content.waiver_checks` with
+   `covered: true` for both A9 pairs, margins near +1.57 and +1.58 (13.5).
+   A stop by "STOP (PLAN 23 item 13, screen check)" writes nothing; its message lists the comparisons - a finite
+   one beyond 2 % is a disagreement, fewer than three finite ones in 58 is the artefact of C13-2.
+5. **Before any Stage-2 number is used**, in `RESULTS_stage2.md`: the reproducibility line - if it does not say
+   "bit for bit: yes" for both seeds, nothing goes further until the user has replied (C13-4). Then: warnings and
+   re-classification (expected: none; 0 runs classified differently); the screen table and its check; A11p's
+   verdict with the numbers of U1 and U2; the candidates and the finalist; (c1), (c2) and the sentence on the legacy
+   formula; "ESCALATE TO THE USER AT GATE 1" if present; the guard tables ("G-region as registered ... FAILED" and
+   the waiver line for every model with the halo). Copy back as before, with `a11p/`, the timing files and the new
+   arrays.
+
+### 14.4 The approval text (endorsed; valid JSON; two placeholders)
+
+To be completed in two places only: `results_json_sha256` and `approved_utc`.
+
+    {
+     "results_json_sha256": "<SHA-256 of runs/m2a_dist/results.json as written by step 1>",
+     "replication_reading": "literal",
+     "kept_and_replicated": [
+      "A9",
+      "A9r"
+     ],
+     "a11_content": [
+      "A9"
+     ],
+     "excluded": {
+      "A9r": {
+       "reason": "User decision (PLAN 20; restated PLAN 23 item 2): A9 is the pre-registered primary; A9r is an exploratory variant of the same far-halo component that cannot be merged with it, and it carries a single-event fragility of about 1.0 nat on the short events.",
+       "date": "2026-11-26"
+      }
+     },
+     "waivers": [
+      {
+       "rung": "A9",
+       "guard": "G-region",
+       "class": "low_abar",
+       "basis": "User decision (PLAN 20; confirmed in PLAN 23 item 1 and PLAN 24 after the short-event diagnostic and its independent check): A9 is the only replicated primary, passes G-K and G-bulk, improves the inner cells, and shows no gain in the normalisation term or the mass monitors; low_abar is by geometry where a backward-cone detector-frame halo has its support. The waiver is for the class low_abar only.",
+       "subject_to": "Gate 1",
+       "date": "2026-11-26"
+      }
+     ],
+     "lr_net_escalation": null,
+     "a11p_parameters": {
+      "short_event_share": 0.5,
+      "if_vetoed": "fit_Z",
+      "date": "2026-11-26",
+      "basis": "PLAN 23 items 3 to 5; REVIEW 11.6"
+     },
+     "approved_utc": "<time of writing, UTC, e.g. 2026-11-28T18:00:00Z>",
+     "approved_by": "user (decisions of 26 Nov 2026: PLAN 20, 23, 24; recorded by the orchestrator)",
+     "notes": "Table the user approved: results.json SHA-256 a76f96b43074aece01b3a7f9d154744986579be921866f9254b6ec246d689c1f (commit 732039b). Re-issued by step 1 with the Track A code of commit 5a61c1f; step 2 (run_m2a_report.py --compare) found only the allow-listed additions of REVIEW 13.3 (a) and no change of a number."
+    }
+
+The gate reads every key except `notes`. The sentence about step 2 in `notes` is to be true when the file is
+written, that is, after step 2 has ended with exit 0.
+
+### 14.5 Not verified
+
+As in 13.7: the present code has not yet read the real state of the machine of record (step 1 is the first time);
+the bit-for-bit reproduction of the stored flagged class for all 27 runs; training of full length on the H200;
+the outcome of the autodiff walk on the real ranking; the commit part of the gate, which cannot run in the test
+copy. `registry.jsonl`, `test_access.log` and `common.py` are byte-identical; no git operation; the test split was
+not opened; the reviewer's screen file in the test root was restored to its recorded hash.
