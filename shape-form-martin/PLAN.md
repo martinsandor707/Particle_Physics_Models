@@ -2670,3 +2670,12 @@ candidate `B2b_s0_x2` by the user's designation). User decisions after the gate:
    rows), the one-seed pilot, Gate 2-pilot.
 3. Code for the θ track (trained arms at K = 64) and the geometry arm (E7); `final_test.py` and `LOCK.json` (E8)
    with the entries fixed in §31 and §32.
+
+## 34. User rule for the PySR searches (28 Nov 2026, late)
+
+The PySR searches stay on the laptop (§23, item 11, confirmed). **No PySR search is started on the laptop without the
+user's explicit permission at that time** — read by the orchestrator as covering the one-seed pilot as well as the
+trajectory, Stage-1 and Stage-2 searches. Before asking, the orchestrator states the thread count and the expected
+duration. Preparation (target design and code, target export, reviews, Gate 2-pilot paperwork) does not need the
+permission. Standing limits for everything else on the laptop: at most 4 GB of memory per process and 4 CPU threads;
+heavier work goes to the H200 (§30).
