@@ -2444,3 +2444,60 @@ that was fixed before them, and the user had the three readings with the data un
 that column; the wording is corrected with the next re-issue of the report, together with what Gate 1 asks for.
 
 **Next:** Gate 1 (Fable, fresh context) on Tracks A and B.
+
+## 30. Gate 1, Track B: PASS WITH AMENDMENTS; test-lock incident; user decisions (28 Nov 2026, evening)
+
+Gate 1 runs as two independent Fable reviews with fresh context, one per track. Track B: `results/gates/gate1_track_b.md`
+(criteria A–N). Track A was still in review when this section was written.
+
+**Verdict for Track B: PASS WITH AMENDMENTS.** No finding changes a number, a rule outcome or a decision.
+- Cross-machine check (A6 revised, point 10): `mlp_std`, `B2b_s0_x2`, `B2b_s1` and `B2a_s0_x2` recomputed on the laptop
+  with the emulated H200 stream are bit-identical to the H200 arrays (largest per-event difference 0; 7.2 s of laptop GPU).
+- Recomputed from the stored arrays and equal to the tables: every Δ ± SE of batch 1 and of the list, promotion parts
+  (a)–(e), the rulings I11 (i), I12, I13, I17, I4 (β), the guards of B2b at model and mechanism level, mass monitors;
+  hashes of 71 registry rows; the registry is append-only across the three result commits. B2b differs from B2a only
+  in the training K.
+- **B2b** is the best rung on validation, not separated at 2 SE from E6 or the distilled network; no simpler network
+  lies within 1 SE, so Track B supplies no separate "simplest within 1 SE" finalist. Winner's-curse ruling: 53
+  candidates enter, bias about −1.0, corrected validation gain about −2.5 ± 1.6. Its gain is a sharpening below the
+  cell size (a steeper wall upstream of the shower origin, a narrower lateral core) that pays in side-leaking events;
+  the loss on contained events at K = 64 is real (+2.20 ± 1.08, +2.02 ± 1.11; the Jensen surcharge of the sharper
+  map). No excess ringing, no mass moved behind `z_b` or into dead cells.
+- **B6 is void, not a null on capacity:** the KL warm-start code has no defect, but 3,000 steps from a random start
+  reach only a KL of 6.3·10⁻³ to 7.0·10⁻³ (still falling), so the route control B6a misses its registered expectation
+  (+49.7, +50.1 against ±2), and the sign conflict of B6c − B6a is last-iterate noise.
+- **Reconciliation with Milestone 1:** the audit measured the evaluation-K dependence of two models both trained at
+  K = 16; these runs change the training K. The audit's statement holds for the formula − MLP gap, not for either
+  model's level.
+- **Blocking finding A1:** the table of record needs corrected status text before the Milestone 2 commit (the user's
+  confirmation of I11; "guards requested after the result was seen"; B6 marked void; the convergence definition).
+  No number changes. Findings B1–B6 are tied to later steps (`LOCK.json`, the report text, the θ track, the final test).
+
+**Incident: a breach of the letter of the test lock, disclosed by the reviewer.** One recursive text search of the
+Track B reviewer over the whole campaign folder (`grep -rl` for a literal string) walked `cache/` and
+`results/m0_parity/`; the search program therefore read the bytes of the test cache, of the four laptop test arrays
+and of `test_event_number.npy`. Its whole output was one file name (`AUDIT.md`). No content of those files was
+printed, copied or used; no test value reached the review, a file or a decision. `results/test_access.log` does not
+record such a read and is unchanged (two lines, SHA-256 `effa9734…0c60`). Cause: the orchestrator's brief said "never
+open" and did not forbid recursive searches.
+
+**User decisions (28 Nov 2026).**
+1. The report-only re-issue of the Track B table on the H200 is approved, once the text fix has been re-checked.
+2. The incident is recorded here and in the gate file and goes to **Gate 2c** for review; the access log is not
+   altered. The extra safeguard is applied: the six campaign-owned test-derived files on the laptop
+   (`cache/pion_s1_test.pt`, the four `results/m0_parity/*_test_nll*.npy`, `results/m0_parity/test_event_number.npy`)
+   have had every permission removed (mode 000, from 644) and stay so until they are transferred after Gate 2c;
+   `chmod 644` restores them, and `make_transfer_package.py list` / `verify --source-machine` need that first. The
+   copy of `test_v3_nll.npz` inside `shape-form-proton/` and the raw Parquet table are protected files and were not
+   touched, so the rule below still carries the lock for them.
+3. Rule for every agent from now on: no recursive content search over the campaign folder; tracked text is searched
+   with `git grep`, which cannot reach the caches; `cache/`, `results/m0_parity/`, `shape-form-proton/` and the data
+   folder are never walked by a content-reading tool.
+
+**Still with the user** (none blocks the Milestone 2 commit): B6 — accept "void, no rerun" or ask for a new
+exploratory design; the training K of the trained θ arms now that the starting network is a K = 64 network (before
+M2C); the winner's-curse set and whether `B2b_s1` is scored on test as a labelled non-finalist row (before
+`LOCK.json`).
+
+**Laptop resources (user, 28 Nov 2026).** After a reviewer's script had reached 13.4 GB of memory on the laptop:
+at most 4 GB per process there; anything that needs more runs on the H200.
