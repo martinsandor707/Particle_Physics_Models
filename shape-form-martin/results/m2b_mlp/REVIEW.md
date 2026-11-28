@@ -939,3 +939,142 @@ rerun), longer if the machine stays as loaded by other users as it was today.
   are unchanged. This section is the only change to the repository; no file inside the repository was written by any
   check. No test array was opened; the only arrays read are validation arrays. No git command that writes was used.
   No GPU computation on the laptop. No job of mine is left on the H200.
+
+## 11. Re-check of the companion and requested-guard change
+
+28 Nov 2026, evening. Written by the second reviewer. Subject: the committed state of `3d50177` (working tree clean
+for every tracked file); its diff against `b9eea62` in the Track B code is `run_m2b_list.py`, `run_m2b_list_report.py`
+and `tests/test_run_m2b_list.py`; the pin file, `run_m2b_lib.py`, `src/` and `common.py` have no diff, and the Track A
+changes in that range do not touch the helpers Track B imports. Sections 1-10 are not edited. Laptop: CPU only, on the
+real H200 records in the repository. H200: test copy only, through the helper (my slot, fresh scratch root). No fit of
+real length, no test data. Reproducers: `<scratch>/fable_m2b_recheck/r11/` (`dump_collect.py`, `compare.py`,
+`recheck_collect_new.py`, `recheck_mech.py`).
+
+### 11.1 Verdict
+
+**GO** for the H200 job `run_m2b_list.py b1d_companions guards report` in the real clone at the pushed HEAD
+`3d50177`, or at a later commit that touches nothing under `scripts/`, `src/`, `configs/` and not `common.py`.
+No finding of class (A) or (B). Six remarks of class (C), section 11.3.
+
+### 11.2 The five points
+
+1. **Nothing of the default list changes: confirmed.**
+   - The list: the text of `--list` on the real records is identical with the old and the new driver (48 lines); the
+     31 recipes and the two companion recipes are identical and equal the pin file.
+   - The table on the real H200 records: I ran the old report (`b9eea62`) and the new one side by side and compared
+     both with the job's `list_results.json`. For all 37 runs the deltas, (a), (b), (c), (d), promotion, labels and
+     secondary columns are identical; so are the five primary comparisons (all "does not count" under option (i)),
+     the 1-SE lines, the runs of record, B1d − E5, the EMA and B-ceil sections and the scoring check (43 fits). The
+     old code reproduces the text of the job's `LIST_RESULTS.md` exactly.
+   - The only differences of the new table: the (e) cell of four rows now reads "not required by the rule
+     (user-requested guards: own table)" instead of "not evaluated"; the new section; one Gate-1 line; the I4 section.
+   - `I11_READING` is "i". I note for the gate that the choice is no longer neutral: on the real table B2b − B2a and
+     B2c − B2a do not count under (i) and would count under (iii). The ruling was made before these data; the
+     constant must not follow the outcome.
+   - The rule logic itself: my 116 checks of section 10.5 on constructed arrays pass unchanged against the new report.
+2. **I4 (beta): as specified, in one place.** `b1d_record` decides, per start, through `rule_b1d_convergence`: the
+   6,000-step run is of record iff |mean(12,000 − 6,000)| < 0.5 on the registered arrays, otherwise the 12,000-step
+   run. `records` is its only caller, and (a)-(d), the comparison, B1d − E5 and the guard candidates all read
+   `records`. Checked on constructed arrays (one start below 0.5, one above): runs of record `B1d_m11`,
+   `B1d_m12_kl12000`; replication from those two; the run that is not of record is labelled and carries no verdict;
+   every other rung unchanged. Before the companions exist the 6,000-step runs are used and the table says "the
+   companions are not registered yet (driver phase b1d_companions); until they are, the 6,000-step runs are used";
+   the rows are then those of option (alpha). Smoke on the H200: −0.39 ± 0.20 and −0.22 ± 0.19, both 6,000-step runs
+   of record, equal to numpy.
+3. **The requested guards.**
+   - Derivation: from the pairs of record. On the real state `requested_guard_runs` gives runs `B2b_s0_x2`, `B2b_s1`,
+     comparators `B2a_s0_x2`, `B2a_s1`, pairs `B2b_s0_x2 − B2a_s0_x2` and `B2b_s1 − B2a_s1`; rule-driven candidates:
+     none.
+   - Evaluation: the same `guard_one` as for a rule-driven candidate. In the smoke each of the four runs got one
+     additional registry row with guard columns; its K = 64 array, mean, checkpoint hash and weight count equal the
+     first row's; nothing was overwritten. A second issue of the same command evaluated nothing (no GPU lock taken),
+     left the registry and `LIST_RESULTS.md` byte-identical and exited 0.
+   - Separation: the rule-driven guard table still says "No run of record met the promotion parts (a)-(c)"; (e) and
+     promotion of the four rows are untouched ("not promoted" for `B2b_s0_x2`); the requested tables stand in their
+     own section, whose heading repeats the unchanged promotion verdict; `list_decisions.json` keeps them under
+     `guards_requested`, the rule-driven `guards` stays empty.
+   - **The mechanism-level construction is statistically right.** It is the registry's construction with the
+     comparator's arrays in the place of the reference arrays, and every quantity is linear in per-event values, so
+     each mechanism-level margin is the difference of the two model-level margins on the same events. Main: K = 64
+     difference of the two registered arrays (same stream, same fold points; `check_pairable`). G-K: K = 1024
+     difference, margin guard − 0.5 main, paired SE over the events. G-bulk: the bulk arrays on the stratum
+     zb ≥ 1221 mm, restricted to events finite in both, against the K = 64 difference on the same events. G-region:
+     flagged hit term of the run minus that of the comparator, margin flagged − 0.5 main, sign as ruled (J-b). The
+     verdicts are the three values of J-a / J-b; "guards together" is not called (e).
+   - Recomputed with plain numpy from the arrays of my smoke state (both pairs; the stratum index from the validation
+     events' zb, 14,784 events): `B2b_s0_x2 − B2a_s0_x2`: main −4.02 ± 0.81; G-K −6.64 ± 0.77, margin −4.63
+     (z −11.7), passed; G-bulk −4.60 ± 0.80 against −3.57 ± 0.80 on the stratum, margin −2.81 (z −6.3), passed;
+     G-region share −0.29, margin +3.19 ± 0.39 (z +8.1), passed. `B2b_s1 − B2a_s1`: −3.45 ± 0.79; margins −4.01,
+     −2.48, +2.78 ± 0.39; all passed. Every number and verdict equals the report's (differences below 1e-12). These
+     are smoke numbers and say nothing about the real networks.
+   - How to read the real table: these guards were asked for after the K = 64 result was seen and are outside the
+     promotion rule. They are diagnostics for Gate 1, with no place in the multiple-testing accounting.
+4. **C1 of section 10.4: fixed.** `guard_one` now looks at `<run>/g_region/g_region.json`. Shown by the second issue
+   of the command in point 3 (`{"row": "exists", "g_region": "exists"}` for all four).
+5. **GO**, section 11.1; what to read in the log, section 11.4.
+
+Tests: `tests/test_run_m2b_list.py` on the H200 test copy 28 passed, 1 skipped (real arrays); on the laptop without
+the GPU 26 passed, 3 skipped (need CUDA).
+
+### 11.3 Remarks, all (C)
+
+- **C1.** The registry rows written by the requested evaluations carry the note "guard evaluation (AUDIT 4.2 note)",
+  the wording of a rule-driven evaluation. The registry is append-only, so the note stays. No code reads it; the
+  correct label is in `list_decisions.json` (`guards_requested`, with the user's words), in the job log and in the
+  table. Either change that one string before the job or state the fact where the copy-back is recorded.
+- **C2.** Under (beta) the two B1d runs of record can have different KL budgets (6,000 and 12,000 steps). The (d)
+  cell names a mixed pair only for `_x2` reruns, not for this case. The rows are labelled individually and the I4
+  section says which run is of record, so the table can be read; the cell should name the two runs. This may occur on
+  the real data: `B1d_m12` − E5 is +1.52 ± 0.82.
+- **C3.** If one companion diverges, its start keeps the 6,000-step run; the I4 section then lists only the other
+  companion, and the diverged one appears in the status section. Rule for reading: in that case "of record iff
+  |Δ| < 0.5" was not evaluated for that start, and B1d goes to Gate 1 with that remark.
+- **C4.** A second issue of the command replaces the `evaluated` record under `guards_requested` (row timestamp and
+  array hashes of the first evaluation) by "exists". Nothing is lost (registry and markers hold it); copy back
+  `list_decisions.json` after the first job.
+- **C5.** Timing. The G-region host part took 177 s and 102 s for the first two runs in my smoke and a few seconds
+  for the other two (the machine was loaded by other users; the log prints `WARNING: guard part 'G-region host
+  work' of  took ... s`, with an empty run name because Track B does not pass it). These lines are timing notes, not
+  failures. My job took about 5 minutes instead of the author's 86 s; the real job can take 5 to 15 minutes.
+- **C6.** The mechanism-level table has no normalisation-term and residual columns. Both are in the model-level
+  table for each of the four runs, and the decomposition is checked at evaluation time (hard stop above 1e-4).
+
+### 11.4 What to read in the log of the H200 job
+
+The command and the list of STATUS section 10, with these additions. Before: clean real clone at an allowed commit;
+no smoke, injection or dirty-clone variable; no other campaign job; do not touch the clone while it runs.
+
+- Start lines: machine `h200-g1056-97b197a7`, `'clean': True`, outputs under the output root, guard ACTIVE.
+- `=== phase b1d_companions`: for each companion five `warm start step` lines, `field_distill from
+  repo:m2b_mlp/s2_seed1x to out:.../E5_s2: KL a -> b`, then `[B1d_m1x_kl12000] registered: ...`. The companion is
+  the same fit continued, so its logged KL at steps 0, 2400 and 4800 should be close to the 6,000-step run's
+  (8.672e-04, 2.786e-05, 1.936e-05 for `m11`; 6.853e-04, 2.292e-05, 1.539e-05 for `m12`) and its final KL below
+  1.71e-05 and 1.36e-05. Small differences in the last digits are not an error; a clearly different trajectory is to
+  be reported with the results.
+- `=== phase guards`: the line `guards requested by the user for B2b (2026-11-28): runs of record ['B2b_s0_x2',
+  'B2b_s1'], comparators of record ['B2a_s0_x2', 'B2a_s1'] - the promotion verdict is not changed` with exactly these
+  names; four `m2b list guards <name>` lock lines; timing warnings as in C5.
+- `=== phase report`: "Scoring check (A2 (i)): 43 finished fits ... 0.0e+00" as before; the rule-driven guard table
+  still "No run of record met the promotion parts (a)-(c)"; the section "Guards requested by the user for a finalist
+  candidate (B2b); the promotion verdict of this rung is unchanged: not promoted" with four model-level rows and two
+  mechanism-level rows filled; the Gate-1 list with the B6 line and the finalist line; "B1d convergence (I4: option
+  (beta) ...)" with two lines "-> of record: the 6000-step run" or "the 12000-step run".
+- End: `=== finished: ['b1d_companions', 'guards', 'report']`, exit status 0, no line of this job's process in the
+  guard log other than the Parquet-reader import.
+- Stops: exit status 3 with a `HARD STOP` last line means a failed check; wait for the user and do not issue the
+  command again. In particular `FileExistsError` there means a re-evaluated K = 64 array was not bit-identical to the
+  registered one. Exit status 4: issue the same command later. Any other status: report, do not edit. A `DIVERGED`
+  line for a companion: the job continues; see C3.
+- After: compare the re-issued table with the table of `17bb126`. Expected differences only: two companion rows,
+  the (e) cell of the four requested rows, the new section, the Gate-1 line, the I4 section, and the B1d rows if a
+  companion becomes of record. Anything else is to be reported before the table is used.
+
+### 11.5 Not verified, and integrity
+
+- Not verified: the companions and the four guard evaluations at real length (the job itself); a hard stop on the
+  requested path; the request for a rung that is not a primary (unit level only: it is a hard stop in the code);
+  the real H200 output folder.
+- `results/registry.jsonl` `017edeba…81de`, `results/test_access.log` `effa9734…0c60` and `common.py` `ece3c67f…bb3`
+  are unchanged. This section is the only change to the repository. No test array was opened; the arrays read are
+  validation arrays. No git command that writes was used. No GPU computation on the laptop. No job of mine is left on
+  the H200.
