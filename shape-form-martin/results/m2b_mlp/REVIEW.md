@@ -691,3 +691,251 @@ are a routine re-check.
 - `results/registry.jsonl` `017edeba…81de`, `results/test_access.log` `effa9734…0c60` and `common.py` `ece3c67f…bb3`
   are unchanged. This section is the only change to the repository. No test array was opened; no git command that
   writes was used.
+
+## 10. Re-check of the fix commits (e7d3524, b9eea62)
+
+28 Nov 2026. Written by the second reviewer (mathematics and statistics). Subject: the committed state of `b9eea62`
+(the working tree was clean for every tracked file). Sections 1-9 above are not edited. Where things ran: on the
+laptop, CPU only, plain numpy and the report's own functions on the H200 batch-1 validation arrays that are in the
+repository; on the H200 test copy (my slot, synced from the clean tree at `b9eea62`, a fresh scratch output root),
+the tests and the smoke mode through the launcher. No fit of real length, no test data, nothing in the real clone or
+the real output folder of the H200. Reproducers: `<scratch>/fable_m2b_recheck/` (`recheck_real.py`,
+`recheck_collect.py`, `recheck_sources.py`, `recheck_realstage.py`, `recheck_b4x.py`, `recheck_smoke.py`).
+
+### 10.1 Verdict
+
+**GO** for running `shape-form-martin/scripts/run_m2b_list.py` (default phases, no arguments) on the H200 at the
+pushed HEAD `b9eea62`, or at a later commit whose diff against `b9eea62` touches nothing under `scripts/`, `src/`,
+`configs/` and not `common.py` (a commit that only adds this section is such a commit). While this section was
+written the branch moved to `7671b31`: its diff against `b9eea62` is one file, the text of the Track A review, so
+it is such a commit too.
+
+- No finding of class (A) (before the run) and none of class (B) (before the table is read). Nine remarks of
+  class (C), section 10.4.
+- All twelve items of my list 9.3 are met, section 10.2.
+- Two rulings still wait for the user: I11 (which reading gives the verdict of a primary comparison) and I4 (B1d
+  convergence). Neither changes what is trained, re-run or guarded: I11 is one constant of the report
+  (`I11_READING`), and the table says "AWAITING THE USER'S CONFIRMATION" in the header of that column; I4 option
+  (alpha) needs no run, option (beta) is two extra unconditional data-free runs in their own phase
+  (`b1d_companions`), which can be added afterwards. So the batch does not have to wait for either answer; the
+  primary-comparison verdict column is not final until I11 is confirmed.
+
+### 10.2 The twelve items of 9.3
+
+| # | item | result | how I know |
+|---|---|---|---|
+| 1 | scope | met | `git diff 43ccfd6 b9eea62 --stat`: Track B code changes only in `run_m2b_list.py`, `run_m2b_list_report.py`, `run_m2b_lib.py` (`finish`), `configs/m2b/list_recipes.json`, `tests/test_run_m2b_list.py`. `common.py`, `registry.py`, `metric.py`, `train.py`, `provenance.py`, `stats.py`, the field factories: no diff. Track A files changed in the same range (`run_m2a.py`, `run_m2a_lib.py`, `run_m2a_report.py`, `dist_factory.py`): reviewed for the helpers Track B imports, section 10.3 point 4. |
+| 2 | A1 | met | `B1D_START_ORDER = ("s2_seed11", "s2_seed12")` in the spec; runs `B1d_m11`, `B1d_m12`; `B1f_s0` from `<B1d_m11>`; `member_ranking` is gone, `registered_members` returns the seed order. Every use of a validation number in the driver read again (10.3 point 7): none chooses a start, a recipe or a checkpoint. Pins: `B1d_best`, `B1d_second` removed, `B1d_m11`, `B1d_m12`, `B1f_s0` and two companion recipes added, the other 28 + 12 hashes unchanged; the pin test passes on both machines. On the real H200 records (CPU, the machine tag taken from a stored row): `verify_sources` accepts `s2_seed11` (file `0a1c0f02c393`), `s2_seed12` (`165123ad4ed7`) and `E5_s2` (`4e1c073bddba`) against their H200 rows, by file and by weights; all 13 batch-1 runs are found; the full_box template verifies against the Track A record; the reference set is licensed (parity PASS). |
+| 3 | A2 | met | Code read: a non-finite last validation mean, a non-finite KL in a factory and a non-finite score of the data-free B1d stay recorded divergences; a finite fit value with a non-finite registry score, or a difference above 1e-6, is `HardStop("scoring")`; `finish` exits 3 with a `HARD STOP` line if the clone is not clean at the end. Smoke: four injected divergences recorded, the job continued; 39 fits compared, largest difference 0.0. Hard stop end to end through the launcher on the test copy: exit status 3 and the last line as specified (10.5). The end-of-job clone check itself: unit test and reading only (10.3 point 6). |
+| 4 | B1, J-a, J-b | met | `guard_decision` takes the registry's `passed` and `resolved`; `rule_guard_part` gives three values; `rule_g_region` as ruled, with the normalisation term and both decomposition residuals in the table. Real rows, numpy against the report: `E5_s2` G-K margin −0.07 (z −0.11), G-bulk −0.20 (z −0.29): passed, not resolved → undecided. `b0h_seed0` +0.70 (z +2.81) and +0.58 (z +2.10) → failed. `s2_seed15` +3.43 (z +3.07) → failed. `s2_seed12` +1.98 (z +2.28) → failed. `s2_seed11` +1.17 (z +1.36) → undecided. The two synthetic cases of 5.2 are the author's test (passes) and part of my scenario (10.5). |
+| 5 | B2 | met | Scenario with a rerun of `B2b_s0` and of its comparator: the runs of record are `B2b_s0_x2`, `B2b_s1`; (a)-(e), replication, the comparison pair (`B2b_s0_x2 − B2a_s0_x2`), the guard candidates and the 1-SE candidates use them; the original prints "not converged, NOT used by the rules", "n/a (not used)"; the mixed pair is named in the (d) column. Same in the smoke on the H200 (five primaries rerun there). |
+| 6 | B4, I13 | met | `rule_replication`: seed 1 ≤ −2.5 with the sign of seed 0 and two-seed mean ≤ −5; alternative column "and two-seed mean ≤ −3 SE", deciding nothing; a disagreement is listed for the user. Constants read from the function: −2.5e-4, −5e-4, −3. Checked against my own arithmetic on five rungs (promotion) and five comparisons. |
+| 7 | I11, I12, I17, B1d | met | I11: option (i), never combined with promotion (a promoted model whose comparison does not count gets the note "the mechanism is not shown"); options (iii) and (ii) in labelled columns; setting the constant to "iii" or "ii" changes the verdict column and nothing else (checked). I12: `Δ_B0`, SE and z equal numpy to 1e-12 on nine real arrays (`E5_s2` −1.6155 ± 1.4167, z −1.140; `b0h_seed2` −0.4761, z −1.209); seed sd of the controls 0.4126; Δ against each control printed. I17: per seed, eligible on both seeds, fewest weights, else Gate 1. B1d: label, B1d − E5, anomaly listed for Gate 1 and not promoted. |
+| 8 | B3 | met | Non-primary rows print "n/a (<class>)"; the multiplicity sentence is under the table. Either form was acceptable. |
+| 9 | I4 | met for (alpha); (beta) prepared | The KL lines of every build are kept in `init.json`, `model.pt` (data-free runs) and `done.json`; the report prints initial, final and the five logged values for the B1d runs, no convergence statement. Phase `b1d_companions` (pinned, not in the default phases) ran in the smoke; under (alpha) its rows are labelled "NOT used by the rules". |
+| 10 | tests | met | H200 test copy: `tests/test_run_m2b_list.py` 26 passed, 1 skipped (the real-array test; those arrays are not in the test copy). Laptop without the GPU: 24 passed, 3 skipped (need CUDA); the related files (`test_review_fixes`, `test_stats`, `test_provenance`, `test_registry`, `test_guard`) 59 passed, 16 skipped. The H200-records check with the fixed starts: item 2 (my own script: that test needs CUDA on the laptop, and on the test copy its SHA-256 part runs only where the model files are present, which I could not see from here). |
+| 11 | end to end | met, with two limits | Smoke on the H200 test copy, 10.5. Limits: the scratch root was seeded with a valid reference set by the helper (the two-step creation was not repeated here; that code is unchanged since my earlier check); "no write inside the clone" cannot be checked there (the test copy is not a git repository). |
+| 12 | numbers | met | 10.5: nine real arrays, zero disagreements with numpy; the report's `collect` run on the real H200 records gives B0 complete, `E5_s2` −0.8258 ± 1.3548, against B0 −1.6155 (z −1.140), (a) no, (b) no, (c) yes. |
+
+### 10.3 The points raised with the hand-over
+
+1. **J-b, the sign.** Correct as implemented: G-region passes iff main < 0 and mean(flagged − 0.5 main) ≥ 0. Gains
+   are negative, so "at most half of the gain from flagged cells" is flagged ≥ 0.5 main. The opposite sign to G-K is
+   intended: there at least half must persist, here at most half may come from the flagged cells. Three checks: the
+   Track A report uses the same expression; its A9 row (flagged share 0.709, margin −0.98 ± 0.37) fed to
+   `rule_g_region` gives "failed", and the same margin with the sign reversed gives "passed"; in my scenario a share
+   of 0.2 passes and 0.8 fails; on the smoke row `B2b_s0_x2` numpy from the fetched arrays gives share −0.53, margin
+   +0.99 ± 0.63 (z +1.57), passed but not resolved → undecided, as the table says.
+2. **Scoring-consistency hard stop: like with like.** Yes. Both numbers are `float(np.mean(x, dtype=float64))` of a
+   float32 per-event array; both arrays come from the loop of `common.test_nll` with K = 64, generator seed 12345 on
+   the data's device, batches of 128, on the same validation object, inside `metric.deterministic()`; the fit
+   validates the final iterate at `step == steps` before anything else touches the weights, and the EMA value is of
+   the state that is saved. `check_scoring_settings` stops if the fit's K, seed or batch ever differ from the
+   registry's. Measured: 39 fits in the smoke (main and EMA rows, one of them resumed from a checkpoint in a second
+   process), every difference exactly 0.0. A false stop would need the same computation to give two answers on one
+   GPU in deterministic mode, which is itself the thing the stop is for. Not applicable to the data-free B1d: agreed.
+3. **Module identity.** Fixed and exercised: the guards and report phases ran inside the driver process on the H200
+   test copy and worked under the smoke stage (with the defect the guards phase looked under the real stage). The
+   unit test asserts that the report's `D` is the running module and that there is one `HardStop` class; it passes on
+   both machines. A hard stop raised from inside the report was not produced end to end (10.7).
+4. **Track A helpers at HEAD.** `g_region_compute` now takes two optional arguments (`timing`, `run`) and wraps its
+   two halves in `PartTimer`; arithmetic and return value are unchanged. `PartTimer` reads `/proc` files (outside the
+   guarded area, read errors tolerated) and writes nothing. `_g_region_static`, `_g_region_masks`: no diff since
+   `43ccfd6`. `dist_factory`: the diff adds `_prune_rows` and a `prune` argument of `component`; `template_dir`,
+   `acceptance_template`, `exit_depth` have no diff. Run at HEAD on the H200 under the active guard: decomposition
+   residual 1.2e-05 (run) and 1.0e-05 (`mlp_std`), difference to the registered array 0.0, no guard-log line.
+5. **"n/a (<class>)" with the multiplicity sentence.** Accepted (item 8).
+6. **End-of-job clone check not covered by a smoke.** Accepted as it is: ten lines, read; the unit test passes on
+   both machines; the exit path is `SystemExit(3)` from `finish`, which `main` does not catch. On the real clone the
+   job starts only from a clean clone, so the check can fail only if something changes the clone during the run.
+   Consequence for the operator in 10.6.
+7. **Where a validation number still acts in the driver** (my own sweep of `run_m2b_list.py`; it agrees with the
+   author's table in STATUS 3a): the blow-up criterion of the divergence definition (a run's last value against the
+   lowest of its own history and its comparator's registered mean, threshold 1 nat); the convergence rule (what is
+   re-run with doubled steps); the guard candidates (what gets a guard evaluation); the scoring check; log lines. All
+   are pre-registered rules or records. None selects a start, a recipe, a checkpoint or a run to report.
+
+### 10.4 New findings
+
+(A) before the run: none. (B) before the table is read: none.
+
+(C) not blocking; the report-side ones can be fixed at any time, because the report only re-reads registered arrays
+and markers:
+- **C1.** `guard_one` looks for its marker at `<run>/g_region.json`; the marker is written to
+  `<run>/g_region/g_region.json`. The "already done" shortcut therefore never fires, and a guards phase that is
+  entered again recomputes the G-region pass of every candidate (seconds each). It then relies on `save_tagged`
+  finding the arrays bit-identical. Confirmed on the test copy: a second `guards report` job recomputed both
+  candidates, kept the arrays, exit 0, same table. One-line fix later.
+- **C2.** `pair_of_record`: if `<primary>_x2` is registered and `<comparator>_x2` has neither a row nor a divergence
+  marker, the comparison pairs the rerun with the ORIGINAL comparator (12,000 against 6,000 steps) and still prints
+  "(rerun pair)". This cannot happen after a complete converge phase (the driver runs both reruns and reports
+  afterwards). It can happen only if the report script is started by hand between the two reruns of an interrupted
+  converge phase. Rule for reading: the table of record is the one written after `=== phase converge` has completed.
+- **C3.** 1-SE with reruns: when `B6c_s<seed>` is rerun, that seed's line compares `B6a_x2` and `B6c_x2` (12,000
+  steps) with `B6b` (6,000 steps; exploratory, never rerun). The line names the three runs but carries no caveat. My
+  ruling I17 said "pairs of record" and did not spell this consequence out. Rule for reading: in that case the
+  eligibility of B6b on that seed is not a like-for-like statement, and the combined statement goes to Gate 1 with
+  this remark. Nothing is trained on the outcome.
+- **C4.** The Gate-1 list gets a "replication: literal and alternative disagree" entry also for a rung that fails
+  (a)-(c), where the disagreement is moot. Harmless.
+- **C5.** `check_guard_log` selects lines by process ID only, and the guard log of an output root accumulates over
+  jobs. A line of an earlier process with the same ID would be read as this job's (a false hard stop at the start;
+  safe, and improbable). Related: the acceptance line "the guard log holds only `pyarrow` lines" (STATUS section 5)
+  should read "no line with this job's process ID other than the Parquet-reader import". In my scratch root the
+  pytest job left eight refusal lines: pytest clearing stale temporary folders that hold fixture files with deferred
+  names, refused by name; nothing real was opened or removed. No pytest job should point at the real output root.
+- **C6.** The git state at the end, which `finish` returns, is checked but not stored by the list driver (the other
+  scripts write it into their report). The state at the start is in the batch record.
+- **C7.** Part (e) of the promotion uses the guards of the seed-0 run of record, which is the literal reading (seed 0
+  is the result). The replicate's guard verdicts are in the guards table, but a replicate with a failed guard beside
+  a promoted seed 0 is not put on the Gate-1 list automatically. Rule for reading: read both rows of a promoted rung.
+- **C8.** Errors that are not one of the listed checks (for example a checkpoint with another configuration, an
+  out-of-memory error inside the 10 GB cap, an unexpected error in a factory) end the job with a traceback and exit
+  status 1, without the `HARD STOP` line. The job stops all the same and no later phase runs. The operator treats
+  every status other than 0 and 4 as "stop and report" (10.6).
+- **C9.** `B4x_s0` (`field_acc` with the Track A `full_box` template) is skipped by every smoke, because a scratch
+  root has no Track A template. I built it on the CPU with the H200's template from the repository: the factory
+  builds, the warm start runs, the NLL of 256 validation events is finite. It has not run on a GPU. It is
+  exploratory; an error there would stop the job in phase b4 with status 1, resumable.
+
+Of the first review's (C) list, C2 (B-ceil keeps EMA 0.999), C7 (the smoke mode is not refused off the laptop) and C8
+(no post-build weight check of the `mlp_std` starts) are unchanged and stay non-blocking. C3 is covered in practice:
+the KL lines of every build, B4 included, are now in `init.json` and `done.json` (`kl.log_lines`).
+
+### 10.5 What I ran
+
+Laptop, CPU only (GPU hidden), outputs in the scratch folder:
+- **Real H200 arrays against numpy** (`recheck_real.py`): Δ, SE, z against `mlp_std` and against the per-event mean
+  of the three controls for `E5_s2`, `s2_seed11..15`, `b0h_seed0..2`; the two-seed mean of `s2_seed14`, `s2_seed13`
+  (+1.1350 ± 1.3963); the seed sd of the controls (0.4126); the G-K margin recomputed from the K = 1024 arrays and
+  compared with the stored decision and the report's verdict for five rows. Disagreements: 0.
+- **The report's `collect` and `markdown` on constructed arrays** (`recheck_collect.py`): 31 runs plus reruns, EMA
+  rows, guard rows and G-region arrays built so that the cases the smoke cannot produce occur: a promoted primary
+  through a rerun pair (B2b), an undecided guard with a replication disagreement (B2c), a model promoted while its
+  mechanism does not count (B4f), a replication failure with option (iii) yes and option (i) no and the note "between
+  −3 and −5" (B6c), the B1d anomaly, G-region shares 0.2 and 0.8, a 1-SE case where the per-seed selections differ,
+  and both [confirm] constants switched. Every verdict compared with my own arithmetic from the same arrays: 116
+  checks, 0 disagreements. (Three first mismatches were errors of my checking script, not of the report.)
+- **Starts and teacher on the real records** (`recheck_sources.py`), item 2 above.
+- **The report's read path for the batch-1 rows** (`recheck_realstage.py`): `collect` on the H200 records in the
+  repository, nothing written; numbers in item 12.
+- **B4x** (`recheck_b4x.py`), finding C9.
+
+H200 test copy, through the helper only (file-access guard active, 10 GB cap, one job at a time):
+- Two members re-scored in the scratch root: PASS, +1.82 ± 1.74 and +3.40 ± 1.73, the values of the real H200 rows;
+  the reference array of the scratch root is byte-identical to the real H200 one in the repository.
+- Tests: 26 passed, 1 skipped.
+- Smoke job 1, injected divergences `B2c_s0` (primary), `B6a_s0` (comparator), `B3s_s1` (exploratory),
+  `Bceil_k6_wd0_f50` (diagnostic): the first three recorded with the right label, "the job continues"; stopped with
+  the stop helper inside the fit of `Bceil_k1_wd0_f100` (exit status 143).
+- Smoke job 2, the same command: finished runs skipped by their markers, diverged runs not run again,
+  `[Bceil_k1_wd0_f100] resuming from step 28 of 30`, the fourth divergence recorded, all twelve phases, exit status
+  0. Converge: `B2b_s0` (forced in the smoke mode), `B4f_s0`, `B4f_s1`, `B6c_s0`, `B6c_s1` not converged, nine
+  reruns with their comparators; `B6a_s0_x2` trained although `B6a_s0` had diverged, so the rerun pair exists.
+  Guards on the runs of record of B2b (`B2b_s0_x2`, `B2b_s1`). Report: scoring check over 39 fits, largest
+  difference 0.0; rerun pairs, labels and the mixed pair as in item 5; `B2c_s1` "not evaluated (the other seed of
+  record is missing or diverged)"; three values per guard; KL lines of both B1d runs; Gate-1 list empty.
+- The guard row of `B2b_s0_x2` recomputed with numpy from the fetched validation arrays (`recheck_smoke.py`): main
+  −0.97 ± 1.30; G-K guard −3.26, margin −2.78 (z −4.23) → passed, resolved; G-region as in 10.3 point 1;
+  normalisation term +0.14 ± 0.08; residual 1.2e-05. Equal to the table.
+- `guards report` again on the finished root: exit status 0, same table (finding C1).
+- `b1d_companions report`: two companions registered, labelled as not used, the (beta) comparison printed and not
+  applied; exit status 0.
+- `--list` in the real mode: 31 runs, 159,000 steps, B1d from `s2_seed11` and `s2_seed12`, B1f from `B1d_m11`, the
+  two companions listed as prepared; exit status 0.
+- The `verify` phase alone in the real mode in the scratch root, where only two members are registered: exit status
+  3, last line `HARD STOP (PLAN.md section 23, item 13) - reference: verify: batch-1 run s2_seed13 (S2-11..15) is not
+  registered on the live stream - no later phase was run; waiting for the user`. No fit ran.
+- The real mode with `SFM_M2B_INJECT_DIVERGENCE` set: refused before anything ran (exit status 1).
+- Guard log of the scratch root: every line of the seven driver processes is the tolerated Parquet-reader import.
+
+### 10.6 Step list I endorse
+
+Section 5 of STATUS.md, with these additions. `$L` is the launcher, `$P` the Python of the clone.
+
+1. **Before.** The real clone: pull only; `git status --porcelain` empty; `git rev-parse HEAD` equal to the pushed
+   branch and equal to `b9eea62` or a commit allowed in 10.1. No other campaign job running. `SFM_M2B_SMOKE`,
+   `SFM_M2B_INJECT_DIVERGENCE` and `SFM_ALLOW_DIRTY_CLONE` are not set. No test run inside the real clone and none
+   against the real output root (the test copy has run them).
+2. **List.** `$L m2b_list_ls $P -B shape-form-martin/scripts/run_m2b_list.py --list`. Read: the 13 batch-1 runs
+   "registered", 31 runs "pending", 159,000 steps, B1d "from s2_seed11" / "from s2_seed12", B1f "from B1d_m11", the
+   two companions under "Prepared, NOT in the default phases". The launcher may print "FAILED: job ... ended within
+   3 s (exit status 0)" for this short job: status 0 is success (known message, finding N1 of the enabling review).
+3. **Run.** `$L m2b_list $P -B shape-form-martin/scripts/run_m2b_list.py`: one detached job, no arguments. **Do not
+   touch the real clone while it runs** (no pull, no edit, no test run): the job ends with exit status 3 if
+   `git status` is not clean at the end. Stop only with `stop_job.sh` and the PID file; resume = the same command.
+4. **Read in the log.**
+   - First lines: the machine `h200-g1056-97b197a7`, `git {'commit': <the commit of step 1>, 'clean': True, ...}`,
+     outputs under the output root, `file-access guard ACTIVE`.
+   - `verify: reference set {... 'parity': 'PASS'}; batch-1 runs present: 13/13; templates ['front', 'full_box',
+     'stored']; recipes pinned`.
+   - One `registered:` line per run: 31, with `; EMA ...` on the 8 runs that carry an EMA row; one more per rerun.
+   - The final KL of the three kinds of warm start, to be reported with the results: `field_distill ... KL a -> b`
+     (B1d, twice, with five `warm start step` lines each), `field_acc warm start (...)` (B4, four times),
+     `field_kl(...) warm start` (B6, six times); reruns repeat theirs. No threshold is pre-registered for them; they
+     are read at Gate 1.
+   - A `DIVERGED` line is not a reason to stop: the job continues. Note the run and its class. Afterwards: an
+     exploratory run stays recorded; a primary, comparator or diagnostic is "diverged - awaiting diagnosis" and needs
+     the diagnosis before anyone calls it failed or runs it again; `BLOCKED` on `B1f_s0` means `B1d_m11` diverged.
+   - `=== phase converge`: reruns `<name>_x2` appear only for primaries that moved by 0.5 or more over the last 1000
+     steps, each with its comparator; the moves are in the report's convergence section.
+   - `=== phase guards`: either nothing, or one `m2b list guards <name>` block per run of record of a rung that met
+     (a)-(c).
+   - `=== phase report`: the line "Scoring check (A2 (i)): N finished fits ... largest difference"; the section
+     "Listed for Gate 1 / for the user"; then `=== finished: [...]` with the twelve phases.
+5. **When it stops.**
+   - Exit status 0 and `=== finished`: done.
+   - Exit status 3 and a last line `HARD STOP (PLAN.md section 23, item 13) - ...`: a failed check. Do nothing on
+     the H200; give the user that line. Do not issue the command again before the user answers (it would stop at the
+     same check).
+   - Exit status 4, `STOPPED (resources)`: too little free GPU memory; issue the same command again later.
+   - Any other status (a traceback, or 143 after a stop): do not edit anything on the H200; report the last 40 lines.
+     The same command resumes, at the same commit, once the cause is understood.
+   - By hand: stop only if the user asks, or if the log gets no new line for 15 minutes while the job is alive.
+6. **After.** The guard log has no line with this job's process ID other than the Parquet-reader import. Copy back as
+   in STATUS section 5 (the `kl` records travel inside `init.json` and `done.json`). `LIST_RESULTS.md` of this job is
+   the table for Gate 1, with two reservations that are printed in it: the verdict column of the primary comparisons
+   waits for the user's answer on I11, and B1d carries no convergence statement (I4, option (alpha)). Nothing is
+   promoted before Gate 1; "undecided", "anomaly" and every entry of the Gate-1 list are for the gate.
+7. **Later, if the user chooses.** I11 other than (i): change `I11_READING`, commit, pull, and run
+   `run_m2b_list.py report` as its own job (no training). I4 (beta): set `I4_OPTION = "beta"`, commit, pull, and run
+   `run_m2b_list.py b1d_companions report` (two data-free runs of 12,000 KL steps; the recipes are pinned already).
+
+Expected duration: as in STATUS section 5 and 9.2 (35 to 65 minutes without reruns, up to about two hours with every
+rerun), longer if the machine stays as loaded by other users as it was today.
+
+### 10.7 Not verified, and integrity
+
+- Not verified: any fit of real length (by rule); the warm-start quality of B1d, B4 and B6 at real length (smoke
+  only; read from the log, step 4); `B4x_s0` on a GPU (C9); the end-of-job clone check on a real git clone on the
+  H200 (unit test and reading); "no write inside the clone" on the test copy (not a git repository; the path checks
+  that enforce it are unchanged and were exercised in my earlier exports); a stop during a KL warm start (the
+  rebuild path `init_rebuild<k>.json` was read, not exercised here); a hard stop raised from inside the report
+  through the launcher (the stop I produced came from the verify phase); the divergence of a data-free B1d run and
+  the resulting `BLOCKED` of B1f (the injection hook acts inside a fit only; code read); a guard evaluation of a B1d
+  run (its loading path is exercised by B1f); the real H200 output folder (not readable from the test copy), in
+  particular whether its guard log already holds lines of earlier jobs (C5).
+- `results/registry.jsonl` `017edeba…81de`, `results/test_access.log` `effa9734…0c60` and `common.py` `ece3c67f…bb3`
+  are unchanged. This section is the only change to the repository; no file inside the repository was written by any
+  check. No test array was opened; the only arrays read are validation arrays. No git command that writes was used.
+  No GPU computation on the laptop. No job of mine is left on the H200.
