@@ -1,0 +1,103 @@
+{
+ "name": "T64_ens5",
+ "stage": "m3_teacher",
+ "cls": "teacher_only",
+ "rung": "T64",
+ "smoke": false,
+ "teacher_only": true,
+ "members": [
+  "out:machines/h200-g1056-97b197a7/runs/m3_teacher/T64_seed11",
+  "out:machines/h200-g1056-97b197a7/runs/m3_teacher/T64_seed12",
+  "out:machines/h200-g1056-97b197a7/runs/m3_teacher/T64_seed13_x2",
+  "out:machines/h200-g1056-97b197a7/runs/m3_teacher/T64_seed14_x2",
+  "out:machines/h200-g1056-97b197a7/runs/m3_teacher/T64_seed15"
+ ],
+ "member_runs": [
+  "T64_seed11",
+  "T64_seed12",
+  "T64_seed13_x2",
+  "T64_seed14_x2",
+  "T64_seed15"
+ ],
+ "member_info": {
+  "out:machines/h200-g1056-97b197a7/runs/m3_teacher/T64_seed11": {
+   "sha256": "8285d8e36930936ad928310d24d171c4c0581f1af64be4d86310dd5fe64361b7",
+   "run": "T64_seed11",
+   "trained_on": "h200-g1056-97b197a7"
+  },
+  "out:machines/h200-g1056-97b197a7/runs/m3_teacher/T64_seed12": {
+   "sha256": "6bf9ce5ef872b69f169129b2b65013eff8a1e941634c65ad06e21cd23cbebfc0",
+   "run": "T64_seed12",
+   "trained_on": "h200-g1056-97b197a7"
+  },
+  "out:machines/h200-g1056-97b197a7/runs/m3_teacher/T64_seed13_x2": {
+   "sha256": "196d58eaedfb4bf81d7af6fcf46e880c3a53ac31552b7aca70f5a2c864aa23ec",
+   "run": "T64_seed13_x2",
+   "trained_on": "h200-g1056-97b197a7"
+  },
+  "out:machines/h200-g1056-97b197a7/runs/m3_teacher/T64_seed14_x2": {
+   "sha256": "a84896dbdfc2878049f6d208b1fcc4f6506364f54404d648ed01f56a080338a9",
+   "run": "T64_seed14_x2",
+   "trained_on": "h200-g1056-97b197a7"
+  },
+  "out:machines/h200-g1056-97b197a7/runs/m3_teacher/T64_seed15": {
+   "sha256": "ea878c2d71ba860f5754afa8ee205a510eba59b7fe29c0f73f99774c552e9dd8",
+   "run": "T64_seed15",
+   "trained_on": "h200-g1056-97b197a7"
+  }
+ },
+ "k": 19205,
+ "val_mean": 18.11735893549329,
+ "model_sha256": "421e31377f0dc958f7193b5a462e1b8bd1cf365de7ea565db73142629624755a",
+ "checkpoint_sha256": "421e31377f0dc958f7193b5a462e1b8bd1cf365de7ea565db73142629624755a",
+ "val_nll_sha256": "0226e5d702780877f3bf5cecbfc9308a00ca7eb0d01f13f81912211a3da033fb",
+ "registry_timestamp": "2026-12-03T20:11:17+00:00",
+ "job_seconds": 0.8188550472259521,
+ "machine_tag": {
+  "id": "h200-g1056-97b197a7",
+  "fields": {
+   "cublas_workspace_config": null,
+   "cuda": "13.0",
+   "cudnn": 92400,
+   "deterministic": true,
+   "draw": "native",
+   "gpu_name": "NVIDIA H200",
+   "launch_grid": 1056,
+   "max_threads_per_sm": 2048,
+   "python": "3.13.12",
+   "sm_count": 132,
+   "tf32_cudnn": false,
+   "tf32_matmul": false,
+   "torch": "2.14.0+cu130"
+  },
+  "settings_sha8": "f03f136f"
+ },
+ "stream_id": "g1056-s12345-b128-iid-val731a1997@h200-g1056-97b197a7",
+ "batch": {
+  "what": "run_teacher_k64 (m3_teacher)",
+  "machine_id": "h200-g1056-97b197a7",
+  "host_id": "d9e68da0aed7",
+  "caps": {
+   "gpu_mem_cap_gb": 10.0,
+   "cpu_threads": 4,
+   "device_total_gb": 139.80242919921875,
+   "gpu_mem_fraction": 0.07152951531156858
+  },
+  "git": {
+   "commit": "af41220eead4d3f48e10fe53991dfb9509fec11d",
+   "clean": true,
+   "n_changed": 0,
+   "upstream": "af41220eead4d3f48e10fe53991dfb9509fec11d",
+   "head_equals_upstream": true
+  },
+  "pristine_mode": true,
+  "out_results": "<out>/shape-form-martin/results",
+  "file_access_guard_active": true,
+  "laptop_of_record": false,
+  "env": {
+   "SFM_GUARD_AREA": "<area>",
+   "SFM_CPU_THREADS": "4"
+  }
+ },
+ "finished_utc": "2026-12-03T20:11:17+00:00"
+}

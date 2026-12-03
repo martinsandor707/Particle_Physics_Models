@@ -1,0 +1,113 @@
+{
+ "spec": {
+  "name": "T64_seed12",
+  "rung": "T64",
+  "cls": "teacher_only",
+  "factory": "from_run",
+  "kwargs": {
+   "run": "<s2_seed12>"
+  },
+  "seed": 12,
+  "steps": 6000,
+  "lr": 0.001,
+  "lr_end": 0.0001,
+  "batch": 256,
+  "k_train": 64,
+  "fold": "iid",
+  "smooth": 0.0,
+  "weight_decay": 0.0,
+  "ema_decay": 0.999,
+  "eval_every": 250,
+  "selection": "last",
+  "train_fraction": 1.0,
+  "data_free": false,
+  "ema_row": false,
+  "comparator": null,
+  "replicate_of": null,
+  "notes": "TEACHER-ONLY (class teacher_only, PLAN.md section 35 item 1): K = 64 continuation of s2_seed12 with the registered recipe of B2b_s0 (only the start changed; seed 12 = the member's own)"
+ },
+ "recipe_hash": "7e1fa0b62fd64ee9",
+ "stage": "m3_teacher",
+ "cls": "teacher_only",
+ "smoke": false,
+ "recipe_of": "B2b_s0",
+ "build_kwargs": {
+  "run": "repo:m2b_mlp/s2_seed12"
+ },
+ "start": {
+  "start": "s2_seed12",
+  "ref": "repo:m2b_mlp/s2_seed12",
+  "file": "<repo>/shape-form-martin/results/m2b_mlp/s2_seed12/model.pt",
+  "file_sha256": "165123ad4ed76680c1bf996b992d8487307369a3f5e2a056d063b1b93790419a",
+  "kind": "repo",
+  "pinned_sha256": "165123ad4ed76680c1bf996b992d8487307369a3f5e2a056d063b1b93790419a",
+  "pinned_kind": "repo",
+  "pinned_match": true,
+  "weights_sha256": "02f3559dc7d973458709157d236ddec10ef7c35534ea17c67e4a8a7aed52fe08",
+  "row_stage": "m2b_mlp",
+  "row_name": "s2_seed12",
+  "row_timestamp": "2026-11-25T20:34:02+00:00",
+  "row_val_nll_sha256": "7ca3750d6d4afcb2764a34aad845fb78834f750ed22223108ebacba4d5ca25e4",
+  "trained_on": {
+   "label": "laptop-rtx4060-g144 (untagged laptop record, 24 Nov 2026)",
+   "laptop": {
+    "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "launch_grid": 144,
+    "torch": "2.14.0+cu130",
+    "python": "3.12",
+    "note": "rows and arrays of 24 Nov 2026 written before machine tags existed"
+   }
+  }
+ },
+ "fit_config": {
+  "steps": 6000,
+  "lr": 0.001,
+  "lr_end": 0.0001,
+  "batch": 256,
+  "k_train": 64,
+  "fold": "iid",
+  "k_val": 64,
+  "eval_every": 250,
+  "selection": "last",
+  "ema_decay": 0.999,
+  "smooth": 0.0,
+  "weight_decay": 0.0,
+  "seed": 12,
+  "name": "T64_seed12",
+  "clip": 5.0,
+  "val_seed": 12345,
+  "val_batch": 128,
+  "fold_rng": "dedicated",
+  "deterministic": false
+ },
+ "n_params": 3841,
+ "weights_sha256_at_start": "02f3559dc7d973458709157d236ddec10ef7c35534ea17c67e4a8a7aed52fe08",
+ "machine_id": "h200-g1056-97b197a7",
+ "batch": {
+  "what": "run_teacher_k64 (m3_teacher)",
+  "machine_id": "h200-g1056-97b197a7",
+  "host_id": "d9e68da0aed7",
+  "caps": {
+   "gpu_mem_cap_gb": 10.0,
+   "cpu_threads": 4,
+   "device_total_gb": 139.80242919921875,
+   "gpu_mem_fraction": 0.07152951531156858
+  },
+  "git": {
+   "commit": "af41220eead4d3f48e10fe53991dfb9509fec11d",
+   "clean": true,
+   "n_changed": 0,
+   "upstream": "af41220eead4d3f48e10fe53991dfb9509fec11d",
+   "head_equals_upstream": true
+  },
+  "pristine_mode": true,
+  "out_results": "<out>/shape-form-martin/results",
+  "file_access_guard_active": true,
+  "laptop_of_record": false,
+  "env": {
+   "SFM_GUARD_AREA": "<area>",
+   "SFM_CPU_THREADS": "4"
+  }
+ },
+ "notes": "TEACHER-ONLY (class teacher_only, PLAN.md section 35 item 1): K = 64 continuation of s2_seed12 with the registered recipe of B2b_s0 (only the start changed; seed 12 = the member's own); decides no registered Track B rule; never enters Track B promotion or finalist selection, the multiple-testing or winner's-curse accounting; never a Track B competitor in LOCK.json"
+}

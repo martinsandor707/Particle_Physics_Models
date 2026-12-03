@@ -1,0 +1,122 @@
+{
+ "spec": {
+  "name": "T64_seed15",
+  "rung": "T64",
+  "cls": "teacher_only",
+  "factory": "from_run",
+  "kwargs": {
+   "run": "<s2_seed15>"
+  },
+  "seed": 15,
+  "steps": 6000,
+  "lr": 0.001,
+  "lr_end": 0.0001,
+  "batch": 256,
+  "k_train": 64,
+  "fold": "iid",
+  "smooth": 0.0,
+  "weight_decay": 0.0,
+  "ema_decay": 0.999,
+  "eval_every": 250,
+  "selection": "last",
+  "train_fraction": 1.0,
+  "data_free": false,
+  "ema_row": false,
+  "comparator": null,
+  "replicate_of": null,
+  "notes": "TEACHER-ONLY (class teacher_only, PLAN.md section 35 item 1): K = 64 continuation of s2_seed15 with the registered recipe of B2b_s0 (only the start changed; seed 15 = the member's own)"
+ },
+ "recipe_hash": "6aeb6e6c2c5e871a",
+ "stage": "m3_teacher",
+ "cls": "teacher_only",
+ "smoke": false,
+ "recipe_of": "B2b_s0",
+ "build_kwargs": {
+  "run": "out:machines/h200-g1056-97b197a7/runs/m2b_mlp/s2_seed15"
+ },
+ "start": {
+  "start": "s2_seed15",
+  "ref": "out:machines/h200-g1056-97b197a7/runs/m2b_mlp/s2_seed15",
+  "file": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2b_mlp/s2_seed15/model.pt",
+  "file_sha256": "20e7bdf853d65200232c1abdf83a40912cd5a93ca909e5051f07e73649e7b8de",
+  "kind": "out",
+  "pinned_sha256": "20e7bdf853d65200232c1abdf83a40912cd5a93ca909e5051f07e73649e7b8de",
+  "pinned_kind": "out",
+  "pinned_match": true,
+  "weights_sha256": "5b4fc6278d02c2b2256a7beabcc7407f88d26d57dea91e254db82db027a56aab",
+  "row_stage": "m2b_mlp",
+  "row_name": "s2_seed15",
+  "row_timestamp": "2026-11-25T20:36:42+00:00",
+  "row_val_nll_sha256": "b82348e9a71dbee09ffa2cdd91dacaf7e8dd31195b902ad8870b0d442c1ca5b1",
+  "trained_on": {
+   "machine_id": "h200-g1056-97b197a7",
+   "source": "trained in this job",
+   "init_from": {
+    "run": "m2b_mlp/s1_seed15",
+    "factory": "from_run",
+    "file": "<repo>/shape-form-martin/results/m2b_mlp/s1_seed15/model.pt",
+    "file_sha256": "95cb4fa4fde34e2dd8a17dd67255fcb7af00bb8b6fc7a458653fd50704752613",
+    "weights_sha256": "186910a4f59da78f099a60de6db82211a5ece4488c763be801b327c17379dffd",
+    "trained_on": "laptop-rtx4060-g144 (untagged laptop record, 24 Nov 2026)",
+    "source_row": {
+     "stage": "m2b_mlp",
+     "name": "s1_seed15",
+     "timestamp": "2026-11-24T23:04:11+00:00",
+     "checkpoint_sha256": "95cb4fa4fde34e2dd8a17dd67255fcb7af00bb8b6fc7a458653fd50704752613",
+     "val_nll_sha256": "910c38df1a7f6d6227c0ae688821b00a014bfbbc219ecd478c65c5c0289af5d5"
+    }
+   }
+  }
+ },
+ "fit_config": {
+  "steps": 6000,
+  "lr": 0.001,
+  "lr_end": 0.0001,
+  "batch": 256,
+  "k_train": 64,
+  "fold": "iid",
+  "k_val": 64,
+  "eval_every": 250,
+  "selection": "last",
+  "ema_decay": 0.999,
+  "smooth": 0.0,
+  "weight_decay": 0.0,
+  "seed": 15,
+  "name": "T64_seed15",
+  "clip": 5.0,
+  "val_seed": 12345,
+  "val_batch": 128,
+  "fold_rng": "dedicated",
+  "deterministic": false
+ },
+ "n_params": 3841,
+ "weights_sha256_at_start": "5b4fc6278d02c2b2256a7beabcc7407f88d26d57dea91e254db82db027a56aab",
+ "machine_id": "h200-g1056-97b197a7",
+ "batch": {
+  "what": "run_teacher_k64 (m3_teacher)",
+  "machine_id": "h200-g1056-97b197a7",
+  "host_id": "d9e68da0aed7",
+  "caps": {
+   "gpu_mem_cap_gb": 10.0,
+   "cpu_threads": 4,
+   "device_total_gb": 139.80242919921875,
+   "gpu_mem_fraction": 0.07152951531156858
+  },
+  "git": {
+   "commit": "af41220eead4d3f48e10fe53991dfb9509fec11d",
+   "clean": true,
+   "n_changed": 0,
+   "upstream": "af41220eead4d3f48e10fe53991dfb9509fec11d",
+   "head_equals_upstream": true
+  },
+  "pristine_mode": true,
+  "out_results": "<out>/shape-form-martin/results",
+  "file_access_guard_active": true,
+  "laptop_of_record": false,
+  "env": {
+   "SFM_GUARD_AREA": "<area>",
+   "SFM_CPU_THREADS": "4"
+  }
+ },
+ "notes": "TEACHER-ONLY (class teacher_only, PLAN.md section 35 item 1): K = 64 continuation of s2_seed15 with the registered recipe of B2b_s0 (only the start changed; seed 15 = the member's own); decides no registered Track B rule; never enters Track B promotion or finalist selection, the multiple-testing or winner's-curse accounting; never a Track B competitor in LOCK.json"
+}

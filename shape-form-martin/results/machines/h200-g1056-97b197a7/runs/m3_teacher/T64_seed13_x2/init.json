@@ -1,0 +1,122 @@
+{
+ "spec": {
+  "name": "T64_seed13_x2",
+  "rung": "T64",
+  "cls": "teacher_only",
+  "factory": "from_run",
+  "kwargs": {
+   "run": "<s2_seed13>"
+  },
+  "seed": 13,
+  "steps": 12000,
+  "lr": 0.001,
+  "lr_end": 0.0001,
+  "batch": 256,
+  "k_train": 64,
+  "fold": "iid",
+  "smooth": 0.0,
+  "weight_decay": 0.0,
+  "ema_decay": 0.999,
+  "eval_every": 250,
+  "selection": "last",
+  "train_fraction": 1.0,
+  "data_free": false,
+  "ema_row": false,
+  "comparator": null,
+  "replicate_of": null,
+  "notes": "TEACHER-ONLY (class teacher_only, PLAN.md section 35 item 1): convergence rerun of T64_seed13 (doubled steps; the rule of B2b_s0)"
+ },
+ "recipe_hash": "ab52cfb84e3b5cef",
+ "stage": "m3_teacher",
+ "cls": "teacher_only",
+ "smoke": false,
+ "recipe_of": "B2b_s0",
+ "build_kwargs": {
+  "run": "out:machines/h200-g1056-97b197a7/runs/m2b_mlp/s2_seed13"
+ },
+ "start": {
+  "start": "s2_seed13",
+  "ref": "out:machines/h200-g1056-97b197a7/runs/m2b_mlp/s2_seed13",
+  "file": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2b_mlp/s2_seed13/model.pt",
+  "file_sha256": "e83f06d8ca1008b7830751d5368532f1f150ccf34ddc2825e57652181f969629",
+  "kind": "out",
+  "pinned_sha256": "e83f06d8ca1008b7830751d5368532f1f150ccf34ddc2825e57652181f969629",
+  "pinned_kind": "out",
+  "pinned_match": true,
+  "weights_sha256": "768649e552e96ec68bb0f14c160b4d8b6e5067875b39f4d9b5144f603a5f36bc",
+  "row_stage": "m2b_mlp",
+  "row_name": "s2_seed13",
+  "row_timestamp": "2026-11-25T20:35:22+00:00",
+  "row_val_nll_sha256": "741f88f3b28e82b011e1593493174a04b1ea5a759c588923203684186c4ee4ef",
+  "trained_on": {
+   "machine_id": "h200-g1056-97b197a7",
+   "source": "trained in this job",
+   "init_from": {
+    "run": "m2b_mlp/s1_seed13",
+    "factory": "from_run",
+    "file": "<repo>/shape-form-martin/results/m2b_mlp/s1_seed13/model.pt",
+    "file_sha256": "5e8e7ef9f434550cf60e65e5a7363b8c198a97be2d4893977e8bbcc58a2a22f6",
+    "weights_sha256": "ce1e8c6695cafc8b2e9bc96ccea88604b0d35060ee4d3062249446371893512c",
+    "trained_on": "laptop-rtx4060-g144 (untagged laptop record, 24 Nov 2026)",
+    "source_row": {
+     "stage": "m2b_mlp",
+     "name": "s1_seed13",
+     "timestamp": "2026-11-24T22:47:45+00:00",
+     "checkpoint_sha256": "5e8e7ef9f434550cf60e65e5a7363b8c198a97be2d4893977e8bbcc58a2a22f6",
+     "val_nll_sha256": "0d8ca31bd667a1d60bfbb873441260cec16bba8d29ad104a70b3ac703766b9a6"
+    }
+   }
+  }
+ },
+ "fit_config": {
+  "steps": 12000,
+  "lr": 0.001,
+  "lr_end": 0.0001,
+  "batch": 256,
+  "k_train": 64,
+  "fold": "iid",
+  "k_val": 64,
+  "eval_every": 250,
+  "selection": "last",
+  "ema_decay": 0.999,
+  "smooth": 0.0,
+  "weight_decay": 0.0,
+  "seed": 13,
+  "name": "T64_seed13_x2",
+  "clip": 5.0,
+  "val_seed": 12345,
+  "val_batch": 128,
+  "fold_rng": "dedicated",
+  "deterministic": false
+ },
+ "n_params": 3841,
+ "weights_sha256_at_start": "768649e552e96ec68bb0f14c160b4d8b6e5067875b39f4d9b5144f603a5f36bc",
+ "machine_id": "h200-g1056-97b197a7",
+ "batch": {
+  "what": "run_teacher_k64 (m3_teacher)",
+  "machine_id": "h200-g1056-97b197a7",
+  "host_id": "d9e68da0aed7",
+  "caps": {
+   "gpu_mem_cap_gb": 10.0,
+   "cpu_threads": 4,
+   "device_total_gb": 139.80242919921875,
+   "gpu_mem_fraction": 0.07152951531156858
+  },
+  "git": {
+   "commit": "af41220eead4d3f48e10fe53991dfb9509fec11d",
+   "clean": true,
+   "n_changed": 0,
+   "upstream": "af41220eead4d3f48e10fe53991dfb9509fec11d",
+   "head_equals_upstream": true
+  },
+  "pristine_mode": true,
+  "out_results": "<out>/shape-form-martin/results",
+  "file_access_guard_active": true,
+  "laptop_of_record": false,
+  "env": {
+   "SFM_GUARD_AREA": "<area>",
+   "SFM_CPU_THREADS": "4"
+  }
+ },
+ "notes": "TEACHER-ONLY (class teacher_only, PLAN.md section 35 item 1): convergence rerun of T64_seed13 (doubled steps; the rule of B2b_s0); decides no registered Track B rule; never enters Track B promotion or finalist selection, the multiple-testing or winner's-curse accounting; never a Track B competitor in LOCK.json"
+}
