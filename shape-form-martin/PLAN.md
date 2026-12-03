@@ -2679,3 +2679,46 @@ trajectory, Stage-1 and Stage-2 searches. Before asking, the orchestrator states
 duration. Preparation (target design and code, target export, reviews, Gate 2-pilot paperwork) does not need the
 permission. Standing limits for everything else on the laptop: at most 4 GB of memory per process and 4 CPU threads;
 heavier work goes to the H200 (§30).
+
+## 35. User decisions of 3 Dec 2026: the PySR teacher, and the θ track / geometry arm pre-registration
+
+**Fable allowance (3 Dec 2026, about 19:10).** Fable ran out (reset announced for 22:00 Budapest time). Under the
+user's rule (§23, item 12) and with the user notified: the re-check of the K = 64 controls driver (a routine code
+re-check) was handed to an independent **Opus** reviewer; the review of the PySR preparation (teacher construction,
+Fisher information, row selection: mathematics) waits for Fable. The orchestrator itself runs on Opus from now on and
+makes no new derivations.
+
+**1. Teacher of the PySR residual target (iii): `k64_ens5`** for the three-seed Stage-1 and Stage-2 searches, pending
+the independent review of the preparation. The pilot may run on `k64_pair` so that it is not blocked. Guardrails set
+by the user:
+- The five existing fine-tuned networks `s2_seed11` … `s2_seed15` are continued at K = 64 with **the exact B2b
+  continuation recipe**, so that all five sit on the same optimisation trajectory as B2b. (Orchestrator's reading,
+  for the engineering brief: the registered recipe of B2b in `configs/m2b/list_recipes.json` with only the start
+  changed to the member's own fitted checkpoint, verified by hash; the same convergence rule as for B2b, a
+  doubled-step rerun being the member of record where it applies.)
+- All five runs are tagged strictly **`teacher_only`**: they decide no registered Track B rule, never enter Track B
+  promotion or finalist selection or the multiple-testing / winner's-curse accounting, and never appear in
+  `LOCK.json` as Track B competitors. (Orchestrator's implementation choice: a stage of their own, `m3_teacher`, run
+  names `T64_seed11` … `T64_seed15`, so that no Track B table, rule or pool can read them by construction; the Track B
+  report must re-issue byte-identical after they exist.)
+
+**2. θ track and geometry arm (`results/m2c_theta/PREREG.md`): all as recommended** — Q1 a (the frozen network stays
+frozen; only the entrance gate is trained), Q2 a (the geometry arm is scored in the single test run, as its last and
+isolated step), Q3 yes (the five files of PREREG §7.1 go to the H200), Q4 as recommended (the governing G-region class
+of this track is `flagged*`, deep and border cells; `flagged` printed beside it), Q5 yes to all three (bulk-restricted
+headline; all-faces row; both straight-line variants, labelled), Q6 no (no closed-form θ arms).
+Implementation notes of the user:
+- **Q2:** `final_test.py` flushes and saves all θ-blind and θ-track test results **before** the isolated
+  geometry-arm step computes the test origins, so that a failure in that last step can neither affect nor require
+  re-running the main test tables.
+- **Q3:** the SHA-256 of the five transferred files is verified on the H200, and the zero-test-rows check on the
+  train/validation origin file stays part of Gate 2c.
+- Approved as well: the four interpretations of the designer listed for information (128 equal-count θ nodes with the
+  64- and 256-bin sensitivity rows; chain-wise replication; the added controls and the exploit probe; exploit monitors
+  printed, not applied, for the zero-training Θ0).
+
+**Order of work (orchestrator).** (i) The teacher runs: driver recipe (Opus) → re-check → one short H200 job → the
+export of the Stage-1 targets on `k64_ens5`. (ii) The θ-track build list of PREREG §10 (including the transfer-manifest
+entries for the five files, so that the copy is checked by `make_transfer_package.py verify` as PREREG §7.1 requires)
+starts once the K = 64 controls are in, so that at most a few agents run at once; the copy of the five files to the
+H200 is made then, with the hashes verified there.
