@@ -2835,3 +2835,21 @@ arrays, reports); conditioned rows refused by every θ-blind reader. Open before
    S1 extended to the twins and both benchmarks (builder's choice).
 3. The review of the build (Fable, after the PySR review), then the copy of the five files through the manifest,
    `verify` on the H200, and the two jobs of STATUS §6.
+
+## 38. User approval of the θ-track batch on the H200 (3 Dec 2026, late evening)
+
+**H1: yes.** Once the independent review of the θ build and of the transfer fix (`results/m2c_theta/REVIEW.md`,
+Fable, running) says GO for a step, that step may run on the H200 without a further question; a NO-GO on any step
+goes back to the user.
+1. **Copy:** only the five new files of PREREG §7.1 (the origin pair to its live path under the clone's git-ignored
+   `cache/`, the three laptop records into the quarantine folder); all five destination paths were checked absent on
+   3 Dec, so nothing is overwritten — the 70 files of the first transfer, unpacked there by the user, are not re-sent.
+   Then `make_transfer_package.py verify` there: the five checksums verified, the eight deferred files still absent.
+2. **Job A:** `run_m2c.py verify tables checks zero_theta zero_geom` (estimated 6–10 min).
+3. **Job B:** `run_m2c.py fit_theta2 fit_theta3 converge guards report` (estimated 15–35 min, up to about 60 with all
+   convergence reruns).
+The usual conditions hold: one job at a time through the launcher, 10 GB GPU-memory cap, 4 CPU threads, file-access
+guard, hard stop on any failed check, validation only, results copied back and committed on the laptop as "not gated".
+
+**Fable allowance.** Back since 22:00; the orchestrator runs on Fable again. Two Fable reviews are running in
+parallel: the PySR preparation and target export (`results/m3_sr/REVIEW.md`), and the θ build with the transfer fix.
