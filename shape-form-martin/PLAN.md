@@ -2853,3 +2853,101 @@ guard, hard stop on any failed check, validation only, results copied back and c
 
 **Fable allowance.** Back since 22:00; the orchestrator runs on Fable again. Two Fable reviews are running in
 parallel: the PySR preparation and target export (`results/m3_sr/REVIEW.md`), and the θ build with the transfer fix.
+
+## 39. Checkpoint — 3 Dec 2026, 22:40 CET (written at the user's request; the campaign continues later)
+
+**To resume:** read §31–§38 and this section. Then check, in this order: `git status` against the list of
+uncommitted files below; `results/test_access.log` (two lines, SHA-256 begins `effa9734`); the six test-derived files
+on the laptop still mode 000 (§30); whether the H200 is reachable (the VPN is the user's to connect) and that no
+campaign job runs there (helper `status`); whether the two review files named below exist. Operating rules for the
+H200: §16.10; laptop limits: §30, §34. Nothing is open with the user (`OPEN_DECISIONS.md`).
+
+**Where the campaign stands**
+
+| Item | State | Evidence |
+|---|---|---|
+| Milestone 2 (Gate 1 on Tracks A and B) | reached, pushed | §33; `results/gates/gate1*.md` |
+| Track A finalist / PySR anchor `A11k_s0` | frozen; confirmed by the user after the K = 64 controls | §36, §37; `runs/m2a_dist/RESULTS_k64_controls.md` |
+| Network finalist candidate `B2b_s0_x2` (replicate `B2b_s1`) | designated by the user; not promoted by the rule | §27, §30 |
+| PySR teacher `k64_ens5` (`m3_teacher/T64_ens5`, teacher-only) | runs done on the H200, copied back, committed | §37; `runs/m3_teacher/TEACHER_K64.md` |
+| PySR preparation (design note, export, pilot commands) | written; **uncommitted; Fable review running** | `src/sfm/sr/STATUS.md` §17; review to appear as `results/m3_sr/REVIEW.md` |
+| θ track and geometry arm: pre-registration | committed; user decisions Q1–Q6 | `results/m2c_theta/PREREG.md`; §35 |
+| θ build (B1–B9) and transfer-manifest fix | written, smoke-tested; **uncommitted; Fable review running** | `results/m2c_theta/STATUS.md` §1–§10; review to appear as `results/m2c_theta/REVIEW.md` |
+| Track A housekeeping (REVIEW §15: Stage-1 report reproducibility B15-1, test-safety fixture B15-2, three permitted test fixes) | not started | `results/m2a_dist/REVIEW.md` §15 |
+| `final_test.py` and `LOCK.json` (E8; build item B10 of the θ pre-registration) | not started | requirements listed below |
+
+**Standing permissions of the user:** the PySR target export on the H200 (given 3 Dec, under the standing rules); the
+θ-track batch on the H200, step by step, once its review says GO for the step (§38). **Not given:** any PySR search
+on the laptop — ask first, with thread count and duration (§34).
+
+**Uncommitted files in the laptop working tree — not to be committed before their review says GO**
+- *PySR preparation:* `src/sfm/sr/STATUS.md`, `src/sfm/sr/refit.py`, `src/sfm/sr/targets.py` (includes the
+  orchestrator's one-line change of the preset `k64_ens5` to `m3_teacher/T64_ens5`), `src/sfm/sr/anchor.py`,
+  `scripts/sr_targets.py`, `scripts/sr_pilot.py`, `scripts/sr_smoke_inputs.py`, `tests/test_sr_refit.py`,
+  `tests/test_sr_targets.py`, `tests/test_sr_pilot.py`.
+- *θ build:* `configs/m2c/`, `src/sfm/conditioned.py`, `src/sfm/train.py`, `src/sfm/registry.py`,
+  `src/sfm/provenance.py`, `scripts/run_m2c.py`, `scripts/run_m2c_report.py`, `tests/test_conditioned.py`,
+  `tests/test_run_m2c.py`, `results/m2c_theta/STATUS.md`.
+- *Transfer fix:* `scripts/make_transfer_package.py`, `tests/test_transfer_package.py`, `transfer/MANIFEST.json`,
+  `transfer/SHA256SUMS`, `transfer/files_b_inputs.txt`, `transfer/files_b_laptop_records.txt`.
+- *Working files for the user, untracked:* `OPEN_DECISIONS.md` (only unsettled questions), `DECISIONS_LOG.md`
+  (settled ones with the answers).
+
+**The H200 at the checkpoint:** clone clean at `af41220`; no campaign job running; registry 207 rows, all copied back
+and committed. Test-copy output roots of workers and reviewers remain in the test area (never copied into the
+repository). None of the five θ input files is there yet.
+
+**The two reviews in flight (Fable, independent, fresh context). If they cannot be resumed, start them again with
+this scope; reviewers write only their review file and scratch.**
+1. *PySR preparation and target export* → `results/m3_sr/REVIEW.md`. Scope: safety of the export on the machine of
+   record (reads only what `STATUS.md` §17.6 lists, hashes checked before unpickling, training split only, writes only
+   below the output root, no registry row); the K = 64 plumbing asked for by Gate 1 (every anchor-paired refit at
+   K = 64, `log_Rf` fixed); the teacher (re-derive the decomposition that rejects the K = 16 ensemble; judge
+   `k64_pair`, the constructed map and `k64_ens5` now that the real teacher runs exist, members of mixed length,
+   member hashes verified against their `m3_teacher` rows); the trajectory row rule (Fisher matrices at K = 64; the
+   rule was changed once after a 256-event preview, before any search — a selection problem or not); the tail record
+   and decision S4; the eleven checklist items of §17.5 that cannot be met as specified (which need the user, e.g. the
+   momentum slicing: eleven of twelve slices above 1.7 GeV); the pilot commands (not to be run); verdict GO / NO-GO
+   for the export.
+2. *θ build and transfer fix* → `results/m2c_theta/REVIEW.md`. Scope: fidelity to PREREG §10 item by item; the
+   mathematics that can be checked independently; separation of conditioned and θ-blind worlds (and of the
+   teacher-only rows); bit-identity of the θ-blind path; the builder's choices where PREREG was silent; rulings on
+   three ambiguous points of PREREG (the exploit rule X2 stated two ways; a θ-blind delta in an M2C table in §6.4
+   against R6; S1 extended to twins and benchmarks) and whether they need the user; the tests and any failing-test
+   ruling; the transfer fix (the carry-over mode never reads the eight deferred files; regenerated lists; citation
+   audit; the exact commit sequence for the manifest; the copy of only five files); four verdicts: commit, copy and
+   `verify`, job A, job B.
+
+**Next actions, in order**
+1. *PySR review.* NO-GO: findings to the author (a Fable mathematics worker), re-check, and to the user where the
+   review says so. GO: commit the PySR files by explicit path; pull on the H200 (the clone must then differ from
+   `af41220` only by reviewed files); run the export through the launcher as one job per teacher — the pilot targets
+   on `k64_pair` and the Stage-1 targets on `k64_ens5` (commands in `STATUS.md` §17.6; 3–5 minutes each) — copy the
+   target folders back (JSON committed; arrays are git-ignored and stay on both machines); record the trajectory row
+   table of record that the export computes from all events.
+2. *Ask the user for permission to run the pilot* (one seed on the laptop: 20 threads, about 22 minutes including a
+   deliberate kill-and-resume, every process under the 4 GB cap; commands in `STATUS.md` §17.7). Then Gate 2-pilot
+   (operational gate), the user's permission for the three-seed trajectory and Stage-1 searches (2–3 h at 20
+   threads), Gate 2a, the Stage-2 ablation, Gate 2 (Fable).
+3. *θ review.* NO-GO on a step: to the user. GO: the commit sequence the review prescribes for the manifest; copy
+   **only the five files** of PREREG §7.1 (destinations checked absent on 3 Dec); `make_transfer_package.py verify`
+   on the H200; job A, job B (§38); copy back; commit as "not gated"; plan entry with the table.
+4. *Track A housekeeping* as one change with its own re-check (not while a reviewer works in the tree): REVIEW §15
+   B15-1, B15-2, the three permitted test changes of §15.5.
+5. *E8:* `final_test.py` and `LOCK.json` (Opus builds, Fable audits at Gate 2c). Requirements collected so far: the
+   stop rule of §13 (A6 revised, point 8); `B2b_s1` as a `non_finalist_replicate` row and the 53-candidate
+   winner's-curse set (§32, D7); every Track B list from explicit names in stage `m2b_mlp`, a hard stop on any row of
+   stage `m3_teacher` or class `teacher_only` (§37); for the Track A finalist the short-event row, the row without the
+   event below the training momentum range and the G-region line against the formula (§31; §32, D2); block `m2c` of
+   PREREG §8; all θ-blind and θ results flushed and saved before the isolated geometry-arm step, which reads the raw
+   table for test events only inside the logged final run (§35, Q2).
+6. Later: refits and scores of PySR equations on the H200 (the registration of refits is still a stub), θ finalist,
+   lock file, Gate 2c, the transfer of the eight deferred files (only then: `chmod 644` on the six laptop files; the
+   user's explicit OK), the single final test run, Gate 3, `REPORT.md`.
+
+**Requirements already fixed for `REPORT.md`:** the K decomposition wherever "cleaner" is quoted, and like-for-like
+gaps to the networks (§31); the 2 × 2 control table with the `A0k_s1` convergence flag and the shared seed-1 drift, and
+the statement that A2sk is continued from the fitted A2s for 4,000 steps at K = 64 (§37); the structural gain lying in
+the waived low-acceptance cells (§36); the short-event trade-off (§31, §32 D2); B6 void and the reconciliation with
+Milestone 1 (§30); the teacher-only status of `T64_ens5` (§37); geometry and θ numbers as detector geometry, in tables
+of their own (PREREG §6).
