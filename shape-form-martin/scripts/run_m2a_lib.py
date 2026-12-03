@@ -457,6 +457,21 @@ def is_stage2_run(name: str) -> bool:
     return bool(_STAGE2_RUN_RE.match(str(name)))
 
 
+# The K = 64 controls (Gate 1, user decision D1 of 28 Nov 2026; PLAN.md section 32): A0k and A2sk, each the recipe of
+# a registered run (A0, A2c) with only the training K changed to 64. They have a report of their own; the Stage-1 and
+# Stage-2 reports stay as issued, so their runs and their decision keys are left out of both.
+K64_CONTROL_CLS = "unregistered exploratory control"
+K64_CONTROL_LABEL = ("unregistered exploratory control (Gate 1, user decision D1 of 28 Nov 2026); decides no "
+                     "registered rule")
+K64_DECISION_PREFIX = "k64_controls"           # every decisions.json key written by the k64-controls phase
+_K64_RUN_RE = re.compile(r"^(?:A0k|A2sk)_s\d+$")
+
+
+def is_k64_control(name: str) -> bool:
+    """A run of the K = 64 controls (A0k_s<seed>, A2sk_s<seed>; PLAN 32)."""
+    return bool(_K64_RUN_RE.match(str(name)))
+
+
 # ----------------------------------------------------------------------------------------------------------------------
 # divergence (user decision of 25 Nov 2026, PLAN.md section 17.11)
 # ----------------------------------------------------------------------------------------------------------------------

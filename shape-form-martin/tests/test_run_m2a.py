@@ -1380,3 +1380,191 @@ def test_stage2_waiver_line_only_where_the_waived_guard_failed(monkeypatch):
     assert R.stage2_waiver_lines({"G-region": None}, wv, "A11p_s0", "A11_s0") == []
     got = R.stage2_waiver_lines({"G-region": {"passed": False}}, wv, "A11_s0", "A2s_s0")
     assert len(got) == 1 and got[0]["check"]["covered"] is True
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The K = 64 controls A0k and A2sk (Gate 1, user decision D1 of 28 Nov 2026; PLAN.md section 32)
+# ---------------------------------------------------------------------------------------------------------------------
+K64_MAY_DIFFER = {"name", "rung", "cls", "k_train", "notes"}           # name fields, class, notes and the training K
+
+
+def test_k64_control_specs_equal_their_twins_but_for_k_train_names_class_and_notes(monkeypatch):
+    from dataclasses import asdict
+    specs = M.k64_control_specs()
+    assert [s.name for s in specs] == ["A0k_s0", "A0k_s1", "A2sk_s0", "A2sk_s1"]
+    twins = {s.name: s for s in M.stage0_specs() + M.a2c_specs()}
+    for sp in specs:
+        tw = twins[{"A0k": "A0", "A2sk": "A2c"}[sp.rung] + f"_s{sp.seed}"]
+        a, b = asdict(sp), asdict(tw)
+        assert {k for k in a if a[k] != b[k]} == K64_MAY_DIFFER, sp.name
+        assert sp.k_train == 64 and tw.k_train == 16 and sp.cls == L.K64_CONTROL_CLS and tw.cls == "control"
+        assert L.K64_CONTROL_LABEL in sp.notes and f"recipe of {tw.name}" in sp.notes
+        assert sp.kwargs == tw.kwargs and sp.kwargs is not tw.kwargs and sp.lr is None and sp.steps == 4000
+        assert L.is_k64_control(sp.name) and not L.is_stage2_run(sp.name) and L.rung_of(sp.name) == sp.rung
+        # the fit configuration (done.json "fit_config") differs in k_train and the name only, as A11k from A11
+        monkeypatch.setattr(L, "frozen_lr", lambda prov: 0.003)
+        fa, fb = L.fit_config(sp).result_dict(), L.fit_config(tw).result_dict()
+        assert {k for k in fa if fa[k] != fb[k]} == {"k_train", "name"}
+    assert specs[0].kwargs == {"variant": "legacy_centre"} and specs[0].comparator == "formula"
+    assert specs[2].kwargs == {"variant": "survival_exact", "start": "m2a_dist/A2s_s0"}
+    assert specs[3].comparator == "A2s_s1"
+    # the reference relation: A11k differs from A11 in exactly the same kind of fields (no class change there)
+    s2 = {s.name: asdict(s) for s in M.stage2_specs(["A9"])}
+    assert {k for k in s2["A11k_s0"] if s2["A11k_s0"][k] != s2["A11_s0"][k]} == K64_MAY_DIFFER - {"cls"}
+    assert L.K64_CONTROL_LABEL == ("unregistered exploratory control (Gate 1, user decision D1 of 28 Nov 2026); "
+                                   "decides no registered rule")
+
+
+def test_k64_escalation_rule_on_constructed_inputs():
+    P = lambda m, s: {"mean": m * 1e-4, "se": s * 1e-4}                              # noqa: E731
+    both = R.k64_escalation({0: P(-0.5, 1.0), 1: P(-0.9, 1.0)})
+    assert both["outcome"] == "escalate"
+    assert both["line"] == "ESCALATE: the choice of the Track A finalist goes back to the user"
+    assert [x["within_1se"] for x in both["seeds"]] == [True, True]
+    one = R.k64_escalation({0: P(-0.5, 1.0), 1: P(-2.0, 1.0)})
+    assert one["outcome"] == "mixed" and one["line"].startswith("MIXED: put before the user; the finalist stays")
+    one_b = R.k64_escalation({0: P(-3.0, 1.0), 1: P(0.2, 1.0)})                      # seed 1 only (A0k better)
+    assert one_b["outcome"] == "mixed" and [x["within_1se"] for x in one_b["seeds"]] == [False, True]
+    neither = R.k64_escalation({0: P(-6.95, 1.41), 1: P(-7.06, 1.45)})
+    assert neither["outcome"] == "frozen" and neither["line"] == "A11k_s0 stays frozen"
+    # the boundary Delta + SE = 0 counts as within (exactly representable)
+    edge = R.k64_escalation({0: {"mean": -0.5, "se": 0.5}, 1: {"mean": -0.25, "se": 0.25}})
+    assert [x["delta_plus_se"] for x in edge["seeds"]] == [0.0, 0.0] and edge["outcome"] == "escalate"
+    just = R.k64_escalation({0: {"mean": -0.5, "se": 0.4999999}, 1: {"mean": -0.25, "se": 0.25}})
+    assert just["outcome"] == "mixed"
+    miss = R.k64_escalation({0: P(-0.5, 1.0), 1: None})
+    assert miss["outcome"] == "not_evaluable" and miss["line"].startswith("NOT EVALUABLE")
+    assert "Δ_s + SE_s >= 0" in R.K64_ESCALATION_RULE and "decides nothing" in R.K64_ESCALATION_RULE
+
+
+def test_k64_phase_refuses_when_a_prerequisite_is_missing(monkeypatch):
+    present = {f"{r}_s{s}" for r in M.K64_PREREQUISITES for s in (0, 1)}
+    assert M.K64_PREREQUISITES == ("A0", "A2s", "A2c", "A11", "A11k")
+    monkeypatch.setattr(L, "run_spec", lambda sp: pytest.fail("no fit may start"))
+    monkeypatch.setattr(M, "memory_probe_k64", lambda *a, **k: pytest.fail("no probe may start"))
+    for gone in sorted(present):
+        monkeypatch.setattr(L, "registered_row", lambda n, ckpt=None, need_guards=False, g=gone:
+                            ({} if n in present and n != g else None))
+        with pytest.raises(SystemExit, match=rf"k64-controls refused: .*\['{gone}'\]"):
+            M.phase_k64_controls()
+    monkeypatch.setattr(L, "registered_row", lambda n, ckpt=None, need_guards=False: None)
+    with pytest.raises(SystemExit, match="k64-controls refused") as e:
+        M.phase_k64_controls()
+    assert all(n in str(e.value) for n in present)
+
+
+def test_k64_phase_is_in_no_default_list_and_runs_alone(capsys, monkeypatch):
+    # if a check let a phase list through, nothing may start (no start-up, no phase)
+    monkeypatch.setattr(L, "start", lambda what: pytest.fail(f"a phase list was accepted: {what}"))
+    monkeypatch.setattr(M, "PHASES", {k: (lambda k=k: pytest.fail(f"phase {k} started")) for k in M.PHASES})
+    assert "k64-controls" in M.PHASES and M.K64_PHASES == ("k64-controls",)
+    for lst in (M.DEFAULT_PHASES, M.ADDED_PHASES, M.ADDED_PHASES_26NOV, M.STAGE2_PHASES):
+        assert "k64-controls" not in lst
+    with pytest.raises(SystemExit, match="k64-controls runs only on its own"):
+        M.main(["report", "k64-controls"])
+    with pytest.raises(SystemExit, match="k64-controls runs only on its own"):
+        M.main(["all", "k64-controls"])                                          # "all" does not swallow it
+    with pytest.raises(SystemExit, match="stage2 runs only on its own"):            # unchanged
+        M.main(["k64-controls", "stage2"])
+    # --list: the existing listing is unchanged; the controls follow in a block of their own at the end
+    M.print_listing()
+    out = capsys.readouterr().out
+    head, sep, tail = out.partition("\n# Additions of 28 Nov 2026")
+    assert sep and "\n# Additions of 26 Nov 2026" in head and "A0k_s0" in tail and "A0k" not in head
+    assert [x["name"] for x in M.listing_additions_28nov()][:4] == ["A0k_s0", "A0k_s1", "A2sk_s0", "A2sk_s1"]
+
+
+def test_k64_phase_order_probe_fits_hard_stop_guards_report(monkeypatch):
+    calls = []
+    monkeypatch.setattr(L, "registered_row", lambda n, ckpt=None, need_guards=False: {})
+    monkeypatch.setattr(M, "memory_probe_k64", lambda ref, key: calls.append(("probe", ref, key)) or {"fits": True})
+    done = set()
+    monkeypatch.setattr(L.Spec, "done", lambda self: self.name in done)
+
+    def run(sp):
+        calls.append(("fit", sp.name, sp.k_train))
+        done.add(sp.name)
+        return {"name": sp.name}
+    monkeypatch.setattr(L, "run_spec", run)
+    monkeypatch.setattr(L, "data_cpu", lambda: (None, None))
+    monkeypatch.setattr(M, "guard_run", lambda n, s, e, notes=None: calls.append(("guard", n, notes)))
+    monkeypatch.setattr(M, "note_decision", lambda k, v: calls.append(("decision", k, v["pairs"])))
+    monkeypatch.setattr(R, "report_k64_controls", lambda: calls.append(("report",)))
+    M.phase_k64_controls()
+    assert calls[0] == ("probe", "A0_s0", "k64_controls_memory_probe_A0_s0")
+    assert [c[1] for c in calls if c[0] == "fit"] == ["A0k_s0", "A0k_s1", "A2sk_s0", "A2sk_s1"]
+    assert all(c[2] == 64 for c in calls if c[0] == "fit")
+    assert [c[1] for c in calls if c[0] == "probe"] == ["A0_s0", "A0_s0", "A2c_s0", "A2c_s0"]   # cached by key
+    dec = next(c for c in calls if c[0] == "decision")
+    assert dec[1] == "k64_controls_guard_targets" and dec[2] == [("A11k_s0", "A2sk_s0"), ("A11k_s0", "A0k_s0"),
+                                                                 ("A11k_s1", "A2sk_s1"), ("A11k_s1", "A0k_s1")]
+    g = [c for c in calls if c[0] == "guard"]
+    assert [c[1] for c in g] == ["A11k_s0", "A2sk_s0", "A0k_s0", "A11k_s1", "A2sk_s1", "A0k_s1"]
+    assert g[0][2] is None and L.K64_CONTROL_LABEL in g[1][2]
+    assert calls[-1] == ("report",)
+    # a second issue on the finished state: no probe, the same code path for the (skipped) runs
+    calls.clear()
+    M.phase_k64_controls()
+    assert not [c for c in calls if c[0] == "probe"]
+    # the hard stop of PLAN 23 item 13 on a diverged or blocked control
+    monkeypatch.setattr(L, "run_spec", lambda sp: {"status": "diverged", "criteria": ["non-finite final validation mean"]})
+    with pytest.raises(SystemExit, match=r"STOP \(PLAN 23 item 13\): A0k_s0 diverged"):
+        M.run_k64_spec(M.k64_control_specs()[0])
+    monkeypatch.setattr(L, "run_spec", lambda sp: {"status": "blocked", "blocked_by": "A2c_s0"})
+    with pytest.raises(SystemExit, match="blocked"):
+        M.run_k64_spec(M.k64_control_specs()[2])
+
+
+def test_k64_records_stay_out_of_the_stage1_and_stage2_reports(tmp_path, monkeypatch):
+    import json as _json
+    raw = {"k64_controls_guard_targets": {"pairs": []}, "k64_controls_memory_probe_A0_s0": {"peak_gb": 1.0},
+           "diverged": {"A7_s0": {"a": 1}, "A0k_s1": {"a": 2}}, "warnings": {"A2sk_s0": {}},
+           "a2c": {"runs": {}}, "blocked": {"A2sk_s1": {}, "A11_s0": {}}}
+    assert R.stage1_decisions(raw) == {"diverged": {"A7_s0": {"a": 1}}, "warnings": {}, "a2c": {"runs": {}},
+                                       "blocked": {}}
+    monkeypatch.setattr(L, "out_dir", lambda: tmp_path)
+    for name, cls, hist in (("A2c_s0", "control", [{"step": 30, "val": 1.0}, {"step": 40, "val": 1.0}]),
+                            ("A0k_s0", L.K64_CONTROL_CLS, [{"step": 30, "val": float("nan")}, {"step": 40, "val": 1.0}]),
+                            ("A11k_s0", "stage2", [{"step": 30, "val": 1.0}, {"step": 40, "val": 1.0}])):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "done.json").write_text(_json.dumps(
+            {"machine_id": L.MACHINE_ID, "spec": {"cls": cls, "rung": name[:-3], "provider": "poly"}, "history": hist,
+             "kl_map": 0.0}))
+    assert [x["run"] for x in R.initialisation_table()] == ["A2c_s0"]
+    assert [x["run"] for x in R.initialisation_table(stage2=True)] == ["A11k_s0"]
+    assert R.gate1_warnings(stage2=False) == {} and R.gate1_warnings(stage2=True) == {}
+    (tmp_path / "decisions.json").write_text(_json.dumps({"diverged": {"A0k_s0": {}, "A7_s0": {}}}))
+    rc = R.reclassification()
+    assert rc["finished_runs"] == 2 and rc["runs_with_a_non_finite_validation_mean"] == {}
+    assert rc["diverged_records"] == ["A7_s0"]
+    assert [L.is_k64_control(n) for n in ("A0k_s0", "A2sk_s1", "A0_s0", "A2s_s0", "A2c_s0", "A11k_s0", "A0k_s0_x2")] \
+        == [True, True, False, False, False, False, False]
+
+
+def test_k64_pair_and_short_events_through_the_delta_function(monkeypatch):
+    rng = np.random.default_rng(32)
+    n = 400
+    base = 18.12 + 1e-3 * rng.standard_normal(n)
+    arrays = {"A11k_s0": base - 2e-4 + 1e-5 * rng.standard_normal(n), "A0k_s0": base.copy(), "formula": base + 1e-4}
+    _fake_tagged(monkeypatch, arrays)
+    monkeypatch.setattr(L, "formula_array", lambda: L.tagged("formula"))
+    monkeypatch.setattr(R, "have", lambda nme: nme in arrays)
+    monkeypatch.setattr(R, "run_status", lambda nme: "missing")
+    p = R.k64_pair("A11k", "A0k", 0)
+    assert p["label"] == "A11k - A0k (training K 64 - 64)" and p["paired"]["mean"] == pytest.approx(-2e-4, abs=3e-6)
+    q = R.k64_pair("A0k", "formula", 0)
+    assert q["vs"] == "formula" and q["paired"]["mean"] == pytest.approx(-1e-4, abs=1e-12)
+    assert R.k64_pair("A0k", "A0", 0)["label"] == "A0k - A0 (training K 64 - 16)"
+    assert R.k64_pair("A0k", "A0", 0)["status"] == "comparator A0_s0: missing"
+    mask = np.zeros(n, dtype=bool)
+    mask[:50] = True
+    arrays["A11k_s0"][:10] += 5e-4                                                  # ten short events worse
+    s = R.k64_pair("A11k", "A0k", 0, mask=mask)
+    d = arrays["A11k_s0"][:50] - arrays["A0k_s0"][:50]
+    assert s["n"] == 50 and s["n_worse"] == int((d > 1e-4).sum()) == 10
+    assert s["median"] == pytest.approx(float(np.median(d))) and s["paired"]["n"] == 50
+    assert R.guard_verdict(True, True) == "passed" and R.guard_verdict(False, True) == "failed"
+    assert R.guard_verdict(True, False) == "undecided" and R.guard_verdict(None, None) == "not evaluated"
+    assert R.guards_together(["passed", "passed", "passed"]) == "passed"
+    assert R.guards_together(["passed", "undecided", "passed"]) == "undecided"
+    assert R.guards_together(["failed", "undecided", "passed"]) == "failed"

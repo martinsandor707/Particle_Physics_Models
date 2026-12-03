@@ -40,6 +40,12 @@ RESULTS_stage2.md / results_stage2.json - the comparisons of REVIEW 10.4, the fi
 against the formula array, the A11p screen and acceptance (REVIEW 11), the A11n initialisation, the Stage-2 guards
 with the flagged* waiver line, the conditional controls (PLAN 20 item 1) and the warnings for Gate 1 (item 2).
 results.json and RESULTS.md of Stage 1 are not touched and do not change while Stage 2 runs.
+
+The K = 64 controls (Gate 1, user decision D1 of 28 Nov 2026; PLAN.md section 32): report_k64_controls(), called by
+`run_m2a.py k64-controls`, writes results_k64_controls.json and, from it, RESULTS_k64_controls.md - structure x
+training K, the effect of the training K, the structure at K = 64 beside K = 16, the controls against the formula
+array and A11k, their guards (own table), the short events, convergence and the escalation rule of PLAN 32. Their runs
+and decision keys are left out of the Stage-1 and Stage-2 reports, which stay byte-identical.
 """
 from __future__ import annotations
 
@@ -289,6 +295,8 @@ def initialisation_table(stage2: bool = False) -> list:
     chk = (L.decisions().get("warmstart_check") or {}).get("runs") or {}
     sup = L.superseded()
     for f in sorted(L.out_dir().glob("*/done.json")):
+        if L.is_k64_control(f.parent.name):                    # PLAN 32: the K = 64 controls have their own report
+            continue
         d = L.done_marker(f)
         init = L.read_json(f.parent / "init.json", {}) or {}
         info = init.get("init_info") or {}
@@ -440,12 +448,17 @@ def stage1_decisions(raw: dict) -> dict:
     26 Nov 2026 and Stage 2 run (REVIEW 10.5 R5, R8, R9)."""
     out = {}
     for k, v in raw.items():
-        if k.startswith("stage2") or k in STAGE1_EXCLUDED_KEYS:
+        if k.startswith("stage2") or k in STAGE1_EXCLUDED_KEYS or k.startswith(L.K64_DECISION_PREFIX):   # PLAN 32
             continue
-        if isinstance(v, dict) and any(L.is_stage2_run(n) for n in v):
-            v = {n: x for n, x in v.items() if not L.is_stage2_run(n)}
+        if isinstance(v, dict) and any(_not_stage1_run(n) for n in v):
+            v = {n: x for n, x in v.items() if not _not_stage1_run(n)}
         out[k] = v
     return out
+
+
+def _not_stage1_run(name: str) -> bool:
+    """A run of Stage 2 or of the K = 64 controls (PLAN 32): its records are not part of the Stage-1 table."""
+    return L.is_stage2_run(name) or L.is_k64_control(name)
 
 
 def collect(with_guards: bool = True) -> dict:
@@ -587,7 +600,7 @@ def collect(with_guards: bool = True) -> dict:
     # convergence of every finished run
     conv = {}
     for f in sorted(L.out_dir().glob("*/done.json")):
-        if ((L.done_marker(f) or {}).get("spec") or {}).get("cls") == "stage2":
+        if L.is_k64_control(f.parent.name) or ((L.done_marker(f) or {}).get("spec") or {}).get("cls") == "stage2":
             continue
         conv[f.parent.name] = convergence(f.parent.name)
     res["convergence_all"] = conv
@@ -945,6 +958,8 @@ def gate1_warnings(stage2: bool = False) -> dict:
     for Gate 1, not a divergence), from the fit histories of the done.json files (Stage-1 or Stage-2 runs)."""
     out = {}
     for f in sorted(L.out_dir().glob("*/done.json")):
+        if L.is_k64_control(f.parent.name):                    # PLAN 32: listed in their own report
+            continue
         d = L.done_marker(f) or {}
         if ((d.get("spec") or {}).get("cls") == "stage2") != stage2:
             continue
@@ -960,6 +975,8 @@ def reclassification() -> dict:
     criteria are the same in both. Runs whose class would differ are listed."""
     n, nonfinite, differ = 0, {}, []
     for f in sorted(L.out_dir().glob("*/done.json")):
+        if L.is_k64_control(f.parent.name):                    # PLAN 32: the Stage-2 report stays as issued
+            continue
         d = L.done_marker(f) or {}
         hist = d.get("history") or []
         bad = [h["step"] for h in hist if h.get("val") is None or not math.isfinite(float(h["val"]))]
@@ -971,7 +988,7 @@ def reclassification() -> dict:
             if old != new:
                 differ.append(f.parent.name)
     return {"finished_runs": n, "runs_with_a_non_finite_validation_mean": nonfinite, "classified_differently": differ,
-            "diverged_records": sorted((L.decisions().get("diverged") or {}).keys())}
+            "diverged_records": sorted(k for k in (L.decisions().get("diverged") or {}) if not L.is_k64_control(k))}
 
 
 def _gr_star_tagged(name: str) -> provenance.TaggedArray:
@@ -1544,6 +1561,395 @@ def report_stage2() -> dict:
     tmp.replace(f)
     log(f"stage2 report: {paths.portable(f)} written ({len(res['comparisons'])} comparisons, {len(res['guards'])} "
         f"guard blocks, finalist {res['finalist'].get('finalist')})")
+    return res
+
+
+# ------------------------------------------------- the K = 64 controls (Gate 1, user decision D1 of 28 Nov 2026; PLAN 32) --
+K64_HEADER = (
+    "These are unregistered exploratory controls (Gate 1, user decision D1 of 28 Nov 2026): each is the recipe of a "
+    "registered run with only the training K changed from 16 to 64, as A11k relates to A11 - A0k the recipe of A0 (the "
+    "legacy structure `legacy_centre`, started at the legacy coefficients), A2sk the recipe of A2c (the A2s structure "
+    "continued from the fitted A2s of the seed for 4,000 steps). They decide no registered rule. The registered "
+    "'cleaner' verdict (A11k against the legacy formula as it stands, PLAN 31, clause (c1)) is not re-opened by them. "
+    "The one rule applied here is the escalation rule of the user's note on D1 (PLAN 32).")
+K64_ESCALATION_RULE = (
+    "PLAN 32 (the user's note on D1), mechanical: with Δ_s = NLL(A11k_s) - NLL(A0k_s), paired, and its SE_s, A0k is "
+    "'within 1 SE of A11k' on seed s iff Δ_s + SE_s >= 0. Both seeds: the choice of the Track A finalist goes back to "
+    "the user (A0k has three constants fewer and is not a registered candidate). Exactly one seed: 'mixed', put before "
+    "the user; the finalist stays unless the user says otherwise. Neither: A11k_s0 stays frozen and the PySR stage "
+    "builds on it. The same quantity for A2sk is reported and decides nothing (A2sk has no halo and is not a "
+    "candidate: the rule of PLAN 22 lists the candidates).")
+K64_OUTCOME = {"escalate": "ESCALATE: the choice of the Track A finalist goes back to the user",
+               "mixed": "MIXED: put before the user; the finalist stays unless the user says otherwise",
+               "frozen": "A11k_s0 stays frozen",
+               "not_evaluable": "NOT EVALUABLE: a seed has no paired value (a run is missing); put before the user"}
+K64_GRID = (("A0", 16, "legacy structure (legacy_centre), from the legacy coefficients, 4,000 steps"),
+            ("A0k", 64, "the recipe of A0 with k_train 64"),
+            ("A2c", 16, "A2s structure continued from the fitted A2s of the seed, 4,000 steps"),
+            ("A2sk", 64, "the recipe of A2c with k_train 64"),
+            ("A11", 16, "A2s structure + the Stage-2 content {content}, from the fitted A2s of the seed, 4,000 steps"),
+            ("A11k", 64, "the recipe of A11 with k_train 64 (finalist; frozen object A11k_s0)"))
+K64_TRAIN_K = {**{r: k for r, k, _ in K64_GRID}, "formula": 16}
+K64_EFFECT_OF_K = (("A0k", "A0", "legacy structure"), ("A2sk", "A2c", "A2s structure"),
+                   ("A11k", "A11", "A2s structure + detector-frame halo"))
+K64_STRUCTURE = ((("A2sk", "A0k"), ("A2c", "A0"), "exact cell integration (A2s structure against the legacy structure)"),
+                 (("A11k", "A2sk"), ("A11", "A2c"), "the detector-frame halo"),
+                 (("A11k", "A0k"), ("A11", "A0"), "both"))
+K64_AGAINST = (("A0k", "formula"), ("A2sk", "formula"), ("A0k", "A11k"), ("A2sk", "A11k"))
+K64_GUARD_PAIRS = (("A11k", "A2sk"), ("A11k", "A0k"))
+K64_WORSE_NAT = 1e-4            # a short event is "worse" by more than 1e-4 nat (the convention of gate1_track_a.md H)
+K64_CONTROLS = ("A0k", "A2sk")
+
+
+def _k64_name(rung: str, s: int) -> str:
+    return "formula" if rung == "formula" else f"{rung}_s{s}"
+
+
+def _k64_label(a: str, b: str) -> str:
+    return f"{a} - {b} (training K {K64_TRAIN_K[a]} - {K64_TRAIN_K[b]})"
+
+
+def k64_pair(a: str, b: str, s: int, mask=None) -> dict:
+    """a - b on seed s, same seed, through provenance.paired_delta on this machine's registered arrays (b may be the
+    formula reference array); with ``mask`` restricted to those events, adding the median and the number of events
+    worse by more than K64_WORSE_NAT. A missing or diverged run gives its status instead of numbers."""
+    run, comp = _k64_name(a, s), _k64_name(b, s)
+    row = {"label": _k64_label(a, b), "seed": s, "run": run, "vs": comp}
+    if not have(run) or not (comp == "formula" or have(comp)):
+        return {**row, "paired": None,
+                "status": run_status(run) if not have(run) else f"comparator {comp}: {run_status(comp)}"}
+    ta, tb = L.tagged(run), (L.formula_array() if comp == "formula" else L.tagged(comp))
+    row["paired"] = L.pd(provenance.paired_delta(ta, tb, mask=mask))
+    if mask is not None:
+        d = provenance.paired_difference(ta, tb, mask=mask)
+        row.update({"median": float(np.median(d)), "n_worse": int((d > K64_WORSE_NAT).sum()), "n": int(d.size)})
+    return row
+
+
+def k64_escalation(paired: dict) -> dict:
+    """THE escalation rule of PLAN 32 (the user's note on D1). ``paired`` maps seed (0, 1) to the paired difference
+    {"mean", "se"} (nat) of Δ_s = NLL(A11k_s) - NLL(A0k_s), or None when that seed has no pair. A0k is within 1 SE of
+    A11k on seed s iff Δ_s + SE_s >= 0 (the boundary counts as within). Both seeds: "escalate"; exactly one: "mixed";
+    neither: "frozen"; a seed without a pair: "not_evaluable". The outcome is printed as one line (K64_OUTCOME)."""
+    seeds = []
+    for s in (0, 1):
+        p = paired.get(s)
+        seeds.append({"seed": s, "paired": p, "delta_plus_se": None if p is None else p["mean"] + p["se"],
+                      "within_1se": None if p is None else bool(p["mean"] + p["se"] >= 0.0)})
+    within = [x["within_1se"] for x in seeds]
+    outcome = "not_evaluable" if None in within else {2: "escalate", 1: "mixed", 0: "frozen"}[sum(within)]
+    return {"seeds": seeds, "outcome": outcome, "line": K64_OUTCOME[outcome]}
+
+
+def guard_verdict(passed, resolved) -> str:
+    """Three values, as in the Track B table (J-a): passed and resolved = passed, failed and resolved = failed,
+    unresolved = undecided."""
+    if passed is None:
+        return "not evaluated"
+    return "undecided" if not resolved else ("passed" if passed else "failed")
+
+
+def guards_together(verdicts: list) -> str:
+    """Failed if a guard failed, passed if all passed, undecided otherwise."""
+    if "failed" in verdicts:
+        return "failed"
+    return "passed" if verdicts and all(v == "passed" for v in verdicts) else "undecided"
+
+
+def k64_guard(a: str, b: str, s: int) -> dict:
+    """The guard tables of a - b on seed s (guard_block: G-K at K = 1024, G-bulk on the stratum, G-region by hit-centre
+    class, mass monitors) with the three-valued verdicts; the flagged* line where G-region failed."""
+    run, comp = _k64_name(a, s), _k64_name(b, s)
+    out = {"label": _k64_label(a, b), "seed": s, "run": run, "vs": comp}
+    blk = guard_block(run, comp) if (have(run) and have(comp)) else None
+    if blk is None:
+        return {**out, "missing": True}
+    gk, gb, gr = blk["G-K"], blk["G-bulk"], blk.get("G-region")
+    nk, nb = gk["persistence"]["numbers"], gb["persistence"]["numbers"]
+    out["G-K"] = {"delta_k1024": gk["delta_k1024"], "margin": nk["margin"], "se_margin": nk["se_margin"],
+                  "passed": gk["persistence"]["passed"], "resolved": gk["persistence"]["flags"]["resolved"]}
+    out["G-bulk"] = {"delta_bulk": gb["delta_bulk"], "n_stratum": gb["n_stratum"],
+                     "n_excluded_nonfinite": gb["n_excluded_nonfinite"], "margin": nb["margin"],
+                     "se_margin": nb["se_margin"], "passed": gb["persistence"]["passed"],
+                     "resolved": gb["persistence"]["flags"]["resolved"]}
+    out["G-region"] = None if gr is None else {
+        "flagged": gr["hit_term_by_class"]["flagged"], "low_abar": gr["hit_term_by_class"]["low_abar"],
+        "inner": gr["hit_term_by_class"]["inner"], "normalisation": gr["normalisation_term"],
+        "flagged_share_of_gain": gr["flagged_share_of_gain"], "margin": gr["margin_flagged_minus_half_main"],
+        "passed": gr["passed"], "resolved": gr["resolved"]}
+    for g in ("G-K", "G-bulk", "G-region"):
+        if out[g] is not None:
+            out[g]["verdict"] = guard_verdict(out[g]["passed"], out[g]["resolved"])
+    out["together"] = guards_together([(out[g] or {}).get("verdict", "not evaluated")
+                                       for g in ("G-K", "G-bulk", "G-region")])
+    out["flagged_star"] = g_region_star_check(run, comp) if (gr and gr["passed"] is False) else None
+    out["G-mass"] = blk["G-mass"]
+    return out
+
+
+def k64_convergence(name: str) -> dict | None:
+    """The registered convergence definition (|val(last) - val(last - window)| < 0.5e-4) and the range of its window."""
+    d = L.done_marker(L.out_dir() / name / "done.json")
+    if d is None:
+        return None
+    ok, mv = _m().converged(name)
+    last = int(d["history"][-1]["step"])
+    return {"converged": ok, "moved": mv, "window": [last - L.convergence_window(), last]}
+
+
+def _k64_record_diff(control: dict, twin: dict) -> list:
+    return sorted(k for k in set(control) | set(twin) if control.get(k, _ABSENT) != twin.get(k, _ABSENT))
+
+
+def k64_recipe(sp, twin) -> dict:
+    """The recipe of a control and the fields in which its records (done.json spec, build_kwargs, fit_config; init.json
+    build_kwargs and the names of the verified source runs) differ from its twin's."""
+    out = {"run": sp.name, "twin": twin.name, "cls": sp.cls, "notes": sp.notes, "factory": sp.factory,
+           "kwargs": sp.kwargs, "seed": sp.seed, "steps": sp.steps, "k_train": sp.k_train, "comparator": sp.comparator}
+    dc, dt = (L.done_marker(L.out_dir() / n / "done.json") for n in (sp.name, twin.name))
+    if dc is None or dt is None:
+        return {**out, "records": None}
+    ic, it = (L.read_json(L.out_dir() / n / "init.json", {}) or {} for n in (sp.name, twin.name))
+    srcs = [{k: v.get("run") for k, v in (x.get("sources_verified") or {}).items()} for x in (ic, it)]
+    fc = dc["fit_config"]
+    out["fit"] = {k: fc.get(k) for k in ("steps", "lr", "lr_end", "batch", "k_train", "seed", "fold", "selection")}
+    out["records"] = {"done.json spec": _k64_record_diff(dc["spec"], dt["spec"]),
+                      "done.json build_kwargs": _k64_record_diff(dc["build_kwargs"], dt["build_kwargs"]),
+                      "done.json fit_config": _k64_record_diff(fc, dt["fit_config"]),
+                      "init.json build_kwargs": _k64_record_diff(ic.get("build_kwargs") or {},
+                                                                 it.get("build_kwargs") or {}),
+                      "init.json source runs": _k64_record_diff(srcs[0], srcs[1])}
+    return out
+
+
+def collect_k64_controls() -> dict:
+    M = _m()
+    sets, _ = L.data_val()
+    short = sets["val"].ev["zb"].numpy().astype(np.float64) < registry.ZB_STRATUM_MM
+    from sfm import machine as _machine
+    gs = _machine.git_state()
+    S = (0, 1)
+    dec = L.decisions()
+    content = (dec.get("stage2_content") or {}).get("a11_content")
+    grid = []
+    for rung, k_train, what in K64_GRID:
+        row = {"rung": rung, "k_train": k_train, "what": what.format(content=content), "seeds": []}
+        for s in S:
+            n = _k64_name(rung, s)
+            row["seeds"].append({"seed": s, "run": n, "validation_mean": float(np.mean(L.tagged(n).values,
+                                                                                       dtype=np.float64)),
+                                 "k": _k_of(n)} if have(n) else {"seed": s, "run": n, "status": run_status(n)})
+        grid.append(row)
+    fa = L.formula_array()
+    short_pairs = list(dict.fromkeys([(a, b) for a, b, _ in K64_EFFECT_OF_K]
+                                     + [p for p64, p16, _ in K64_STRUCTURE for p in (p64, p16)] + list(K64_AGAINST)))
+    twins = {sp.name: tw for sp, tw in zip(M.k64_control_specs(), [t for v in M.k64_twins().values() for t in v])}
+    pre = f"{L.K64_DECISION_PREFIX}_memory_probe_"
+    return {
+        "stage": L.stage(), "smoke": L.CTX.smoke, "machine_id": L.MACHINE_ID, "stream_id": L.live_stream_id(),
+        "git": {"commit": gs.get("commit"), "clean": gs.get("clean")},
+        "units": "1e-4 nat per event (deltas); paired SE; n events; validation only", "label": L.K64_CONTROL_LABEL,
+        "header": K64_HEADER, "escalation_rule": K64_ESCALATION_RULE,
+        "escalation": k64_escalation({s: k64_pair("A11k", "A0k", s)["paired"] for s in S}),
+        "same_quantity_for_A2sk_decides_nothing": k64_escalation({s: k64_pair("A11k", "A2sk", s)["paired"] for s in S}),
+        "recipes": [k64_recipe(sp, tw) for sp, tw in ((sp, twins[sp.name]) for sp in M.k64_control_specs())],
+        "memory_probe": {k[len(pre):]: v for k, v in sorted(dec.items()) if k.startswith(pre)},
+        "formula": {"constants": FORMULA_CONSTANTS, "training_k": K64_TRAIN_K["formula"],
+                    "validation_mean": float(np.mean(fa.values, dtype=np.float64)),
+                    "reference_array": paths.portable(L.refset().dir)},
+        "grid": grid,
+        "effect_of_training_k": [{"structure": what, **k64_pair(a, b, s)} for a, b, what in K64_EFFECT_OF_K for s in S],
+        "structure": [{"change": what, "k64": k64_pair(*p64, s), "k16": k64_pair(*p16, s)}
+                      for p64, p16, what in K64_STRUCTURE for s in S],
+        "against": [k64_pair(a, b, s) for a, b in K64_AGAINST for s in S],
+        "guards": [k64_guard(a, b, s) for a, b in K64_GUARD_PAIRS for s in S],
+        "short_events": {"definition": f"z_b < {registry.ZB_STRATUM_MM:g} mm", "n": int(short.sum()),
+                         "worse_nat": K64_WORSE_NAT,
+                         "rows": [k64_pair(a, b, s, mask=short) for a, b in short_pairs for s in S]},
+        "convergence": {sp.name: k64_convergence(sp.name) for sp in M.k64_control_specs()},
+        "convergence_definition": f"|val(last) - val(last - {L.convergence_window()} steps)| < "
+                                  f"{M.CONVERGED_MOVE * E4:g}e-4 (AUDIT 4.0), from the fit history of this machine",
+        "diverged_or_blocked": {k: {n: v for n, v in (dec.get(k) or {}).items() if L.is_k64_control(n)}
+                                for k in ("diverged", "blocked", "warnings")}}
+
+
+def _k64_cell(r: dict) -> str:
+    return fmt(r.get("paired")) if r.get("paired") else f"**{r.get('status')}**"
+
+
+def _k64_by_seed(rows: list) -> dict:
+    """{label: {seed: row}} in the order of first appearance."""
+    out = {}
+    for r in rows:
+        out.setdefault(r["label"], {})[str(r["seed"])] = r
+    return out
+
+
+def markdown_k64(res: dict) -> str:
+    """RESULTS_k64_controls.md, produced from results_k64_controls.json as written (keys and values as JSON gives
+    them)."""
+    out = []
+    w = out.append
+    lab = res["label"]
+    cap = f"*A0k and A2sk: {lab}.*\n"
+    w("# Track A (M2A) - the K = 64 controls A0k and A2sk - " + (
+        "SMOKE RUN (shortened fits; not numbers of record)" if res["smoke"] else "results on the machine of record")
+      + "\n")
+    w(f"Stage `{res['stage']}`, machine `{res['machine_id']}`, stream `{res['stream_id']}`, report code at commit "
+      f"`{(res.get('git') or {}).get('commit')}` (clean clone: {(res.get('git') or {}).get('clean')}). Validation only. "
+      "Every delta: run - comparator of the same seed, mean ± paired SE (n events), unit 1e-4 nat per event, through "
+      "`sfm.provenance.paired_delta` on this machine's registered arrays; the training K of both sides is named in "
+      "every row. Report-metric tables (K = 64) and guard tables are separate.\n")
+    w(f"**{res['header']}**\n")
+    w("## Escalation rule (PLAN 32)\n")
+    w(res["escalation_rule"] + "\n")
+    esc = res["escalation"]
+
+    def _seed_txt(x):
+        if x["within_1se"] is None:
+            return f"seed {x['seed']}: no pair"
+        return (f"seed {x['seed']}: {yn(x['within_1se'])} (Δ {fmt(x['paired'])}; Δ + SE "
+                f"{x['delta_plus_se'] * E4:+.2f})")
+    w("A0k within 1 SE of A11k (Δ_s = A11k_s - A0k_s, Δ_s + SE_s >= 0): " + "; ".join(_seed_txt(x) for x in esc["seeds"])
+      + f" -> **{esc['line']}**\n")
+    e2 = res["same_quantity_for_A2sk_decides_nothing"]
+    w("The same quantity for A2sk (Δ_s = A11k_s - A2sk_s; **decides nothing**): " + "; ".join(
+        _seed_txt(x) for x in e2["seeds"]) + "\n")
+    w("## The four runs\n")
+    w(cap)
+    w("| run | class | twin (K = 16) | factory, kwargs | seed | steps | lr -> lr_end | batch | k_train | comparator | "
+      "record fields that differ from the twin's |\n|---|---|---|---|---|---|---|---|---|---|---|")
+    for r in res["recipes"]:
+        f_ = r.get("fit") or {}
+        rec = r.get("records")
+        diff = "run not finished" if rec is None else "; ".join(f"{k}: {', '.join(v) or 'none'}" for k, v in rec.items())
+        stp = f"{r['steps']}" + (f" (fit {f_['steps']})" if f_.get("steps") not in (None, r["steps"]) else "")
+        w(f"| {r['run']} | {r['cls']} | {r['twin']} | {r['factory']} {json.dumps(r['kwargs'], sort_keys=True)} | "
+          f"{r['seed']} | {stp} | {f_.get('lr')} -> {f_.get('lr_end')} | {f_.get('batch')} | {r['k_train']} | "
+          f"{r['comparator']} | {diff} |")
+    w("\nNotes of each run (registry notes): " + " / ".join(f"{r['run']}: {r['notes']}" for r in res["recipes"]) + "\n")
+    for ref, mp in (res.get("memory_probe") or {}).items():
+        w(f"- Memory probe before the first k_train = 64 fit of the structure of {ref} (REVIEW 10.5 R2): peak "
+          f"{mp['peak_gb']:.2f} GB for {mp['hits_in_batch']} hits, limit {mp['limit_gb']} GB (cap {mp['cap_gb']}) -> "
+          f"{'fits' if mp['fits'] else 'DOES NOT FIT'}")
+    w("\n## Structure x training K (validation mean; constants = fitted coefficients)\n")
+    w(cap)
+    w("| model | structure / recipe | training K | constants | validation s0 | validation s1 |\n|---|---|---|---|---|---|")
+    for g in res["grid"]:
+        ks = [x.get("k") for x in g["seeds"] if x.get("k") is not None]
+        vals = [f"{x['validation_mean']:.6f}" if "validation_mean" in x else f"**{x.get('status')}**"
+                for x in g["seeds"]]
+        w(f"| {g['rung']} | {g['what']} | {g['k_train']} | {ks[0] if ks else '-'} | {vals[0]} | {vals[1]} |")
+    fo = res["formula"]
+    w(f"| legacy formula (benchmark array) | as trained in the original notebooks | {fo['training_k']} | "
+      f"{fo['constants']} | {fo['validation_mean']:.6f} | (same array) |")
+    w("\n## Effect of the training K per structure (report metric)\n")
+    w(cap)
+    w("| structure | pair | seed 0 | seed 1 |\n|---|---|---|---|")
+    for lbl, by in _k64_by_seed(res["effect_of_training_k"]).items():
+        w(f"| {by['0']['structure']} | {lbl} | {_k64_cell(by['0'])} | {_k64_cell(by['1'])} |")
+    w("\n## Structure at K = 64 training, beside its K = 16 counterpart (report metric)\n")
+    w(cap)
+    w("| model change | K = 64 training | seed 0 | seed 1 | K = 16 training | seed 0 | seed 1 |\n"
+      "|---|---|---|---|---|---|---|")
+    st = {}
+    for r in res["structure"]:
+        st.setdefault(r["change"], {})[str(r["k64"]["seed"])] = r
+    for ch, by in st.items():
+        w(f"| {ch} | {by['0']['k64']['label']} | {_k64_cell(by['0']['k64'])} | {_k64_cell(by['1']['k64'])} | "
+          f"{by['0']['k16']['label']} | {_k64_cell(by['0']['k16'])} | {_k64_cell(by['1']['k16'])} |")
+    w("\n## Each control against the formula benchmark array and against A11k (report metric)\n")
+    w(cap)
+    w("| pair | seed 0 | seed 1 |\n|---|---|---|")
+    for lbl, by in _k64_by_seed(res["against"]).items():
+        w(f"| {lbl} | {_k64_cell(by['0'])} | {_k64_cell(by['1'])} |")
+    w("\n## Guards of A11k - A2sk and A11k - A0k (own tables; guard metrics only)\n")
+    w(cap)
+    w("Never in a column or a delta with the report metric. G-K: K = 1024; G-bulk: the stratum z_b >= 1221 mm; "
+      "persistence margin = guard - 0.5 main (paired, with its SE; main = the report metric on the same events); "
+      "G-region: hit term by hit-centre class, margin = flagged - 0.5 main (at most half of the gain from deep, border "
+      "or Abar <= 0.3 cells), normalisation term in its own column. Verdicts in three values as in the Track B table: "
+      "passed (passed and resolved at 2 SE), failed (failed and resolved), undecided (not resolved); together: failed "
+      "if one failed, passed if all passed, undecided otherwise. A verdict on a pair whose report-metric difference is "
+      "not a gain (Δ >= 0) carries no meaning (as for A11p against A11, PLAN 28). User decision D4: the waiver of "
+      "G-region for the class low_abar (PLAN 20) is recorded as covering the halo inside A11k as well; a G-region "
+      "verdict here is a statement about a comparison with an unregistered control.\n")
+    w("| pair | seed | G-K Δ | G-K margin | G-K | G-bulk Δ | G-bulk margin | G-bulk | G-region flagged (hit term) | "
+      "flagged share | G-region margin | normalisation | G-region | together |\n"
+      "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    for g in res["guards"]:
+        if g.get("missing"):
+            w(f"| {g['label']} | {g['seed']} | **guard data MISSING** |" + " |" * 11)
+            continue
+        k_, b_, r_ = g["G-K"], g["G-bulk"], g["G-region"]
+        rg = ("- | - | - | - | not evaluated" if r_ is None else
+              f"{fmt(r_['flagged'])} | {_r3(r_['flagged_share_of_gain'])} | {fmt(r_['margin'])} | "
+              f"{fmt(r_['normalisation'])} | {r_['verdict']}")
+        w(f"| {g['label']} | {g['seed']} | {fmt(k_['delta_k1024'])} | {k_['margin'] * E4:+.2f} ± "
+          f"{k_['se_margin'] * E4:.2f} | {k_['verdict']} | {fmt(b_['delta_bulk'])}, excluded "
+          f"{b_['n_excluded_nonfinite']} | {b_['margin'] * E4:+.2f} ± {b_['se_margin'] * E4:.2f} | "
+          f"{b_['verdict']} | {rg} | **{g['together']}** |")
+    for g in res["guards"]:
+        fs = g.get("flagged_star")
+        if fs:
+            w(f"\n{g['label']}, seed {g['seed']}: G-region failed; the flagged* line (deep, last ring, first / last "
+              "z-bin: the cells flagged for a reason other than low acceptance; PLAN 20, D4): " + (
+                  f"share {_r3(fs['flagged_star_share_of_gain'])}, margin "
+                  f"{fmt(fs['margin_flagged_star_minus_half_main'])} (resolved {yn(fs['resolved'])}) -> the failure "
+                  f"lies within the waived class: **{yn(fs['covered'])}**" if fs.get("available") else
+                  f"NOT AVAILABLE ({fs.get('reason')})") + " (information; decides nothing)")
+    w("\nMass monitors (mean model mass per event; paired Δ in 1e-4):\n")
+    w("| pair | seed | monitor | run mean | comparator mean | Δ |\n|---|---|---|---|---|---|")
+    for g in res["guards"]:
+        for k, v in (g.get("G-mass") or {}).items():
+            w(f"| {g['label']} | {g['seed']} | {k} | {v['run_mean']:.4e} | {v['comp_mean']:.4e} | {fmt(v['delta'])} |")
+    se = res["short_events"]
+    w(f"\n## Short events ({se['n']} validation events with {se['definition']}; report metric on the stratum, no "
+      "guard covers it)\n")
+    w(cap)
+    w(f"| pair | seed | mean ± SE (n) | median | events worse (by > {se['worse_nat'] * E4:g}e-4 nat) |\n"
+      "|---|---|---|---|---|")
+    for r in se["rows"]:
+        if not r.get("paired"):
+            w(f"| {r['label']} | {r['seed']} | **{r.get('status')}** | | |")
+            continue
+        w(f"| {r['label']} | {r['seed']} | {fmt(r['paired'])} | {r['median'] * E4:+.2f} | {r['n_worse']} of {r['n']} |")
+    w(f"\n## Convergence of the four fits ({res['convergence_definition']})\n")
+    w(cap)
+    w("| run | converged | moved over the window | window (steps) |\n|---|---|---|---|")
+    for n, v in res["convergence"].items():
+        if not v:
+            w(f"| {n} | run not finished | | |")
+            continue
+        mv = "-" if v["moved"] is None else f"{v['moved'] * E4:.2f}e-4"
+        w(f"| {n} | {yn(v['converged'])} | {mv} | {v['window'][0]} - {v['window'][1]} |")
+    w("\n## Diverged, blocked and warnings (the four runs)\n")
+    dbw = res["diverged_or_blocked"]
+    for n, v in (dbw.get("diverged") or {}).items():
+        w(f"- **{n}** diverged: {'; '.join(v.get('criteria') or [])}")
+    for n, v in (dbw.get("blocked") or {}).items():
+        w(f"- **{n}** blocked by {v.get('blocked_by')}")
+    for n, v in (dbw.get("warnings") or {}).items():
+        x = v.get("recovered_nonfinite_validation") or {}
+        w(f"- **{n}**: {x.get('count')} recovered non-finite validation mean(s) at steps {x.get('steps')} (warning)")
+    if not any(dbw.values()):
+        w("None.")
+    return "\n".join(out) + "\n"
+
+
+def report_k64_controls() -> dict:
+    """results_k64_controls.json, then RESULTS_k64_controls.md produced from that file (PLAN 32). The Stage-1 and
+    Stage-2 reports are not touched; nothing here depends on the time of issue, so a re-issue writes the same files."""
+    res = collect_k64_controls()
+    od = L.out_dir()
+    jf = od / "results_k64_controls.json"
+    L.write_json(res, jf)
+    md = paths.scrub_str(markdown_k64(json.loads(jf.read_text())))
+    f = paths.check_output_path(od / "RESULTS_k64_controls.md")
+    tmp = f.with_name(f".{f.name}.tmp")
+    tmp.write_text(md)
+    tmp.replace(f)
+    log(f"k64-controls report: {paths.portable(f)} and {jf.name} written; escalation rule: {res['escalation']['line']}")
     return res
 
 

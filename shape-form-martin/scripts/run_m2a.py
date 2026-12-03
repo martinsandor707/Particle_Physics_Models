@@ -46,11 +46,17 @@ its own, after the user has seen the Stage-1 table and the approval file exists 
                    -> their guards -> A11p screen (REVIEW 11; hashed) -> A11p fits -> their guards -> Stage-2 report
     a11p           the A11p part alone (re-issue), behind the same gate
     stage2-report  RESULTS_stage2.md / results_stage2.json (results.json of Stage 1 is never touched)
+and, on its own as well (Gate 1, user decision D1 of 28 Nov 2026; PLAN.md section 32):
+    k64-controls   refused unless A0, A2s, A2c, A11, A11k (seeds 0, 1) are registered -> memory probe -> the
+                   unregistered exploratory controls A0k (recipe of A0) and A2sk (recipe of A2c) with k_train = 64,
+                   seeds 0 and 1 -> their guards -> RESULTS_k64_controls.md / results_k64_controls.json (the Stage-1
+                   and Stage-2 reports are not touched and do not change)
 """
 from __future__ import annotations
 
 import argparse
 import contextlib
+import copy
 import json
 import math
 import sys
@@ -705,12 +711,13 @@ def _time_registry_parts(rec: dict, name: str):
         registry._guard_arrays, registry._mass = orig_g, orig_m
 
 
-def guard_run(name: str, sets, extras) -> Optional[dict]:
+def guard_run(name: str, sets, extras, notes: Optional[str] = None) -> Optional[dict]:
     """Guard columns (registry.evaluate(guards=True)) and G-region arrays of one run, if missing, with a timing record
     per part (STATUS R5): wall and CPU seconds, page faults, load, available memory, swap, pressure-stall figures.
     The record goes to the log and to guard_timing_<UTC>.json next to the run's arrays (not to decisions.json, so
     results.json does not depend on it); a part longer than 60 s is logged as a WARNING. Timing fields only: no array
-    and no registry number changes."""
+    and no registry number changes. ``notes``: the notes of the guard row (default: the text of every Track A guard
+    row; the K = 64 controls of PLAN 32 carry their label)."""
     need_row = L.registered_row(name, need_guards=True) is None
     need_gr = not (L.scores_dir(name) / "g_region.json").exists()
     need_star = not (L.scores_dir(name) / "g_region_star.json").exists()        # REVIEW 10.5 R6 (new arrays only)
@@ -731,7 +738,7 @@ def guard_run(name: str, sets, extras) -> Optional[dict]:
                                   meta={"k": row0["k"], "seed": row0.get("seed"), "checkpoint": str(mp),
                                         "config_hash": row0.get("config_hash"), "smoke": L.CTX.smoke,
                                         "trained_on": {"machine_id": L.MACHINE_ID, "source": "trained on this machine"},
-                                        "notes": "guard columns (G-K, G-bulk, G-mass) of a Track A run"},
+                                        "notes": notes or "guard columns (G-K, G-bulk, G-mass) of a Track A run"},
                                   guards=True)
             inner = sum(rec[k]["wall_s"] for k in ("guard K=1024 + bulk", "guard mass monitors") if k in rec)
             rec["K=64 metric of record and row (total minus guard parts)"] = {
@@ -1399,12 +1406,13 @@ def _lr_net_or_none():
 MEMORY_HEADROOM = 0.9           # a k_train = 64 step must stay below 90 % of the job's cap (REVIEW 10.5 R2)
 
 
-def memory_probe_k64(name: str) -> dict:
+def memory_probe_k64(name: str, key: str = "stage2_memory_probe") -> dict:
     """REVIEW 10.5 R2: before the first k_train = 64 fit, the peak GPU memory of one training step of the fitted
     structure ``name`` at k_train = 64 on the 256 training events with the most hits (forward and backward, train
     and validation sets resident as in sfm.train.fit), against the job's memory cap (sfm.machine.caps; the device
-    memory where no cap applies). Trains nothing; the model is discarded."""
-    rec = decisions().get("stage2_memory_probe")
+    memory where no cap applies). Trains nothing; the model is discarded. Recorded once under the decisions key
+    ``key`` (Stage 2: "stage2_memory_probe"; the K = 64 controls of PLAN 32 use keys of their own)."""
+    rec = decisions().get(key)
     if rec is not None:
         return rec
     sets, _ = L.data_cpu()
@@ -1432,7 +1440,7 @@ def memory_probe_k64(name: str) -> dict:
     out.update({"structure": name, "k_train": 64, "batch": 256, "cap_gb": caps.get("gpu_mem_cap_gb"),
                 "limit_gb": limit, "headroom": MEMORY_HEADROOM,
                 "fits": bool(limit is not None and out["peak_gb"] <= MEMORY_HEADROOM * limit)})
-    note_decision("stage2_memory_probe", out)
+    note_decision(key, out)
     log(f"memory probe (k_train 64, batch 256, {out['hits_in_batch']} hits): peak {out['peak_gb']:.2f} GB, limit "
         f"{limit} GB -> {'fits' if out['fits'] else 'DOES NOT FIT'}")
     return out
@@ -1833,15 +1841,95 @@ def phase_stage2_report():
     R.report_stage2()
 
 
+# --------------------------------------------- the K = 64 controls (Gate 1, user decision D1 of 28 Nov 2026; PLAN 32) --
+K64_PREREQUISITES = ("A0", "A2s", "A2c", "A11", "A11k")      # seeds 0 and 1 registered on this machine
+K64_PROBE_REF = {"A0k": "A0_s0", "A2sk": "A2c_s0"}            # the twin's fitted structure, probed once per structure
+K64_GUARD_PAIRS = (("A11k", "A2sk"), ("A11k", "A0k"))         # run - comparator, same seed (PLAN 32)
+
+
+def k64_twins() -> dict:
+    """{control rung: [its K = 16 twin's spec of seed 0, of seed 1]}: A0k <- A0 (Stage 0), A2sk <- A2c."""
+    return {"A0k": [sp for sp in stage0_specs() if sp.rung == "A0"], "A2sk": a2c_specs()}
+
+
+def k64_control_specs() -> list:
+    """PLAN 32, design fixed before the runs: each control is its twin's spec with only the training K changed to 64,
+    as A11k relates to A11 (factory, kwargs - structure and start -, seed, provider, steps, learning rate, comparator
+    and step-0 flag unchanged); only the name fields (name, rung), the class and the notes differ besides k_train."""
+    out = []
+    for rung, twins in k64_twins().items():
+        for tw in twins:
+            out.append(replace(tw, name=run_name(rung, tw.seed), rung=rung, kwargs=copy.deepcopy(tw.kwargs),
+                               cls=L.K64_CONTROL_CLS, k_train=64,
+                               notes=f"{rung}: {L.K64_CONTROL_LABEL}. The recipe of {tw.name} with k_train = 64, "
+                                     "nothing else changed (as A11k relates to A11)"))
+    return out
+
+
+def k64_prerequisites_missing() -> list:
+    return [run_name(r, s) for r in K64_PREREQUISITES for s in (0, 1) if L.registered_row(run_name(r, s)) is None]
+
+
+def run_k64_spec(sp: Spec) -> dict:
+    """run_spec (the code path of every fit) with the hard stop of PLAN 23 item 13, as for Stage 2: a control that
+    diverged (criterion (ii) is a failed scoring check) or is blocked stops the phase with a non-zero exit."""
+    res = L.run_spec(sp)
+    st = L.status_of(res)
+    if st != "done":
+        why = "; ".join(res.get("criteria") or []) or res.get("blocked_by")
+        raise SystemExit(f"STOP (PLAN 23 item 13): {sp.name} {st} ({why}); the k64-controls phase halts here and "
+                         "waits for the user (decisions.json, the run's diverged.json)")
+    return res
+
+
+def k64_guard_pairs() -> list:
+    return [(run_name(a, s), run_name(b, s)) for s in (0, 1) for a, b in K64_GUARD_PAIRS
+            if L.registered_row(run_name(a, s)) is not None and L.registered_row(run_name(b, s)) is not None]
+
+
+def phase_k64_controls():
+    """PLAN 32: refused unless A0, A2s, A2c, A11 and A11k (seeds 0, 1) are registered -> memory probe at k_train = 64
+    before the first fit of each structure -> A0k_s0, A0k_s1, A2sk_s0, A2sk_s1 -> guards (K = 1024, bulk stratum,
+    mass monitors, G-region and flagged* arrays) of A11k, A2sk and A0k -> RESULTS_k64_controls.md and
+    results_k64_controls.json. A re-issue on a finished state fits nothing, evaluates nothing and writes the same
+    report. Never part of a default phase list."""
+    miss = k64_prerequisites_missing()
+    if miss:
+        raise SystemExit(f"k64-controls refused: prerequisite runs not registered on this machine: {miss} (A0, A2s, "
+                         "A2c, A11 and A11k of seeds 0 and 1; PLAN 32)")
+    for sp in k64_control_specs():
+        if sp.k_train == 64 and not sp.done():
+            ref = K64_PROBE_REF[sp.rung]
+            probe = memory_probe_k64(ref, key=f"{L.K64_DECISION_PREFIX}_memory_probe_{ref}")
+            if not probe["fits"]:
+                raise SystemExit(f"k64-controls stopped before {sp.name}: one k_train = 64 step of the structure of "
+                                 f"{ref} needs {probe['peak_gb']:.2f} GB, more than {MEMORY_HEADROOM:.0%} of the limit "
+                                 f"{probe['limit_gb']} GB (REVIEW 10.5 R2: the batch is part of T_A and is not "
+                                 "changed; report to the user)")
+        run_k64_spec(sp)
+    pairs = k64_guard_pairs()
+    targets = list(dict.fromkeys(n for pr in pairs for n in pr))
+    note_decision(f"{L.K64_DECISION_PREFIX}_guard_targets", {"runs": targets, "pairs": pairs,
+                                                             "note": L.K64_CONTROL_LABEL})
+    log(f"k64-controls guards: {len(targets)} runs ({targets})")
+    sets, extras = L.data_cpu()
+    for name in targets:
+        guard_run(name, sets, extras, notes=(f"guard columns (G-K, G-bulk, G-mass) of {name}: {L.K64_CONTROL_LABEL}"
+                                             if L.is_k64_control(name) else None))
+    import run_m2a_report as R
+    R.report_k64_controls()
+
+
 PHASES = {"templates": phase_templates, "parity": phase_parity, "plr": phase_plr, "stage0": phase_stage0,
           "stage1p": phase_stage1p, "stage1x": phase_stage1x,
           "warmstart-check": phase_warmstart_check, "warmstart-rerun": phase_warmstart_rerun, "a2c": phase_a2c,
           "conditional-controls": phase_conditional_controls,
           "guards": phase_guards, "report": phase_report, "stage2": phase_stage2, "stage2-report": phase_stage2_report,
-          "a11p": phase_a11p}
+          "a11p": phase_a11p, "k64-controls": phase_k64_controls}
 ADDED_PHASES = ("warmstart-check", "warmstart-rerun", "a2c")   # PLAN 17.11; never in DEFAULT_PHASES
 ADDED_PHASES_26NOV = ("conditional-controls",)                  # PLAN 20; never in DEFAULT_PHASES
 STAGE2_PHASES = ("stage2", "stage2-report", "a11p")             # each only on its own
+K64_PHASES = ("k64-controls",)                                  # PLAN 32; only on its own, never in DEFAULT_PHASES
 
 
 # ---------------------------------------------------------------------------------------------------- listing ---------
@@ -1898,6 +1986,7 @@ def print_listing() -> None:
           f"most {lst['training_steps_conditional_max']:,}\nnothing dropped (no budget rule); "
           f"{lst['not_in_default']}")
     print_listing_additions()
+    print_listing_additions_28nov()
 
 
 def listing_additions() -> list:
@@ -1971,6 +2060,27 @@ def print_listing_additions_26nov() -> None:
               f"{x['steps']:6d} {str(x['comparator']):16} {x['condition'] or ''}")
 
 
+def listing_additions_28nov() -> list:
+    """The K = 64 controls (Gate 1, user decision D1 of 28 Nov 2026; PLAN 32); not in the default phase list."""
+    twin = {sp.name: tw.name for sp, tw in zip(k64_control_specs(), [t for v in k64_twins().values() for t in v])}
+    rows = [{"phase": "k64-controls", "name": sp.name, "rung": sp.rung, "seed": sp.seed, "provider": sp.provider,
+             "class": sp.cls, "steps": sp.steps, "k_train": sp.k_train, "comparator": sp.comparator,
+             "condition": f"the recipe of {twin[sp.name]} with k_train {sp.k_train}"} for sp in k64_control_specs()]
+    rows.append({"phase": "k64-controls", "name": "(guards)", "rung": "-", "seed": -1, "provider": "-",
+                 "class": "guards", "steps": 0, "k_train": None, "comparator": None,
+                 "condition": "A11k_s<seed>, A2sk_s<seed>, A0k_s<seed> (pairs A11k - A2sk, A11k - A0k)"})
+    return rows
+
+
+def print_listing_additions_28nov() -> None:
+    print("\n# Additions of 28 Nov 2026 (Gate 1, user decision D1; PLAN.md section 32) - NOT in the default phase list; "
+          f"k64-controls runs only on its own, after {', '.join(K64_PREREQUISITES)} (seeds 0, 1) are registered. "
+          f"Class: {L.K64_CONTROL_LABEL}. Report: RESULTS_k64_controls.md")
+    for x in listing_additions_28nov():
+        print(f"  + {x['phase']:14} {x['name']:10} {x['rung']:6} {x['seed']:4d} {x['provider']:4} {x['steps']:6d} "
+              f"k_train {str(x['k_train']):4} {str(x['comparator']):10} {x['condition'] or ''}")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("phases", nargs="*", choices=list(PHASES) + ["all"], help="default: " + " ".join(DEFAULT_PHASES))
@@ -1994,6 +2104,10 @@ def main(argv=None) -> int:
         if ph2 in phases and phases != [ph2]:
             raise SystemExit(f"{ph2} runs only on its own (`run_m2a.py {ph2}`), after the user has seen the Stage-1 "
                              "table")
+    for ph3 in K64_PHASES:                       # checked on the phases as given ("all" does not swallow it)
+        if ph3 in (args.phases or []) and list(dict.fromkeys(args.phases)) != [ph3]:
+            raise SystemExit(f"{ph3} runs only on its own (`run_m2a.py {ph3}`), after A0, A2s, A2c, A11 and A11k "
+                             "are registered (PLAN 32)")
     order = list(PHASES)
     phases = sorted(dict.fromkeys(phases), key=order.index)
     L.configure(smoke=args.smoke)

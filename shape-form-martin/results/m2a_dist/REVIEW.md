@@ -1834,3 +1834,313 @@ the bit-for-bit reproduction of the stored flagged class for all 27 runs; traini
 the outcome of the autodiff walk on the real ranking; the commit part of the gate, which cannot run in the test
 copy. `registry.jsonl`, `test_access.log` and `common.py` are byte-identical; no git operation; the test split was
 not opened; the reviewer's screen file in the test root was restored to its recorded hash.
+
+## 15. Re-check of the driver change for the K = 64 controls A0k and A2sk (PLAN 32)
+
+**Written by an Opus reviewer because the Fable allowance was exhausted.** The user's rule allows Opus for routine
+code re-checks in that case. Date: 3 Dec 2026. Subject: the uncommitted changes against `5b10233` in
+`scripts/run_m2a.py` (+122/-8), `scripts/run_m2a_lib.py` (+15), `scripts/run_m2a_report.py` (+411/-5),
+`tests/test_run_m2a.py` (+188, appended only) and section R7 of `results/m2a_dist/STATUS.md` (+116). The other uncommitted
+files in the working tree (the PySR files under `src/sfm/sr/`, `scripts/sr_*.py`, `tests/test_sr_*`,
+`OPEN_DECISIONS.md`) are not part of this re-check. None of the three driver files or the Track A tests imports them.
+A previous re-check of the same change was started and stopped before it wrote anything. Its scratch folder was looked
+at as data only (how it built a harness); every result below comes from my own runs.
+
+Where things ran. Laptop: CPU only (`CUDA_VISIBLE_DEVICES=""`), every process under a 4 GB hard cap with 4 threads,
+one at a time. The driver's `main` was never called with a phase list there; `--list` was the only call of `main`.
+GPU and smoke work ran in the H200 test copy, slot `rb`, in a new output root `k64o`, through the helper: one sync of
+the laptop working tree, then six jobs one after another. Nothing from that root went into the repository; my
+snapshots went to `<scratch>` only. No git command that writes was used, nothing ran in the real clone, and nothing
+was trained at real length. The test split was not opened. Units: 1e-4 nat per event, mean ± paired SE.
+
+### 15.1 Verdict
+
+**GO for `run_m2a.py k64-controls` as one job in the real clone.** The job must run at a commit that holds the five
+files as reviewed here, and nothing else under `scripts/`, `src/`, `configs/` or in `common.py`. The PySR files of the
+working tree must therefore be left out. The commit may also hold the test-only changes allowed in 15.4 and 15.5.
+There is **no finding of class (A).** Three findings of class (B) concern later steps or text (15.6). None of them
+changes what this job computes or writes.
+
+### 15.2 What was checked, and the result
+
+| Item | How | Result |
+|---|---|---|
+| 1. Recipes against the **recorded** twins | Laptop CPU. The present code built the four control specs and their `fit_config`, with `lr_poly` taken from `plr.json` of the machine of record (0.003). They were compared with the tracked `done.json` / `init.json` of `A0_s0/1` (trained at `5ddfd9f`) and `A2c_s0/1` (trained at `732039b`). | For each control: spec differs from the recorded twin spec in `cls, k_train, name, notes, rung` only. `fit_config` differs in `k_train, name` only. `build_kwargs` are identical. The twin's spec and `fit_config` rebuilt by the present code equal the recorded ones field for field, so the recipe has not drifted since 25/26 Nov. Reference relation as recorded: `A11k_s<s>` differs from `A11_s<s>` in `k_train, name, notes, rung` (spec) and `k_train, name` (fit_config), the same kind of difference. Between `5ddfd9f` and HEAD, `train.py`, `metric.py`, `families/`, `data.py` and `common.py` are unchanged. `dist_factory.py` changed only on the network path (scale floor) and through `prune=None`, which takes no new branch. |
+| 1. A0k starts at the legacy coefficients | Laptop CPU: `legacy_centre` built by the present code at step 0; weights SHA-256 compared with the registry row `A0_init` of the machine of record | Equal (`5f278c94...`); 101 constants on both sides |
+| 1. Labels | Reading; smoke registry and report | Class `unregistered exploratory control`. Notes start with the label in the spec, in the registry rows of the fits and in the guard rows of the controls (`guard columns (G-K, G-bulk, G-mass) of A0k_s0: unregistered exploratory control ...`). The label stands above every table of the report. |
+| 2. Phase `k64-controls` | Reading; unit tests; smoke | It is in no default or added list and runs only alone: `all k64-controls`, `report k64-controls` and `k64-controls stage2` are refused before start-up. The phase refuses for each of the 10 prerequisite runs when that run is missing. Memory probe before the first fit of each structure (smoke: 1.33 GB for `A0_s0`, 1.79 GB for `A2c_s0`, 205,842 hits, limit 10 GB), recorded under keys of its own. Fits go through `L.run_spec`, and `run_k64_spec` stops on `diverged` / `blocked`, exactly as `run_stage2_spec`. Guards go through `guard_run`, and A11k (already guarded) is skipped without evaluation. The second issue on the finished smoke state ran no probe, no fit and no guard evaluation. `registry.jsonl`, `decisions.json`, `gpu_time.jsonl`, `results_k64_controls.json` and `RESULTS_k64_controls.md` stayed byte-identical. |
+| 2. What the first issue writes (smoke) | Snapshots before and after, fetched to `<scratch>` | Registry 87 -> 95 rows: 4 fits and 4 guard rows of the controls; the 87 rows before are a byte prefix. `decisions.json`: exactly the three keys `k64_controls_guard_targets`, `k64_controls_memory_probe_A0_s0` and `k64_controls_memory_probe_A2c_s0` were added; no existing key changed, and the key order was kept. `gpu_time.jsonl`: 10 lines appended. |
+| 3. Nothing existing changes | `--list` with the HEAD files and with the new files (laptop); smoke snapshots | Listing: the first 128 lines are identical to HEAD (`1f1808a3...`; the first 102 lines `8762ba00...`), and a 7-line block is appended. `DEFAULT_PHASES`, the Stage-2 approval code (`stage2_approval`, `stage2_preconditions`, `_stage2_gate`) and the default texts of `guard_run` and `memory_probe_k64` are unchanged. In the smoke root, `RESULTS.md` `7dd95e0b...`, `results.json` `2b0b766d...`, `RESULTS_stage2.md` `1920ed75...` and `results_stage2.json` `0191b6a3...` were the same before the controls existed, after the first issue and after the second issue. **But see 15.3**: on the real state the Stage-1 table is already not reproduced, for a reason that comes before this change. |
+| 4. Report numbers | Test copy: my own numpy code reads the stored per-event arrays of the smoke root (no driver, report or provenance function) and is compared with `results_k64_controls.json` | 26 report-metric rows (mean and SE), 26 short-event rows (mean, SE, median, count worse than 1e-4 nat, n = 166), the grid means, and the G-K / G-bulk / G-region numbers of the 4 guard pairs (Δ, margin `guard - 0.5 main` and its SE, flagged share): largest difference **0.0**. Every delta is a same-seed pair through `provenance.paired_delta`, and the training K of both sides is named in every row. Guards have their own table, and no report-metric column or delta appears in it. |
+| 4. Report content against PLAN 32 | Reading; the smoke report | Present: header; escalation line; the same quantity for A2sk ("decides nothing"); the four recipes with the record fields that differ from the twin's; grid structure x training K with constants and the formula; effect of K per structure (A0k - A0, A2sk - A2c, A11k - A11); structure at K = 64 beside K = 16 (A2sk - A0k \| A2c - A0, A11k - A2sk \| A11 - A2c, A11k - A0k \| A11 - A0); each control against the formula and against A11k; guards of A11k - A2sk and A11k - A0k (G-K, G-bulk, G-region with the normalisation term in its own column, mass monitors, flagged* line where G-region failed, the D4 sentence, the sentence on pairs without a gain); short events; convergence with the window range; diverged / blocked / warnings. |
+| 4. Escalation rule | `k64_escalation` on 13 constructed cases (laptop); smoke; a harness that hides `A0k_s1` (test copy, nothing written) | Both seeds within (A11k better by less than 1 SE, or A0k better) -> ESCALATE. Seed 0 only / seed 1 only -> MIXED. Neither -> "A11k_s0 stays frozen". Boundary `Δ + SE = 0` exactly, on both seeds or on one -> counted as within. SE one ulp short of the boundary -> outside. A seed missing, both missing, or the key absent -> NOT EVALUABLE. The outcome is one line, and the dict survives a JSON round trip. Smoke: my own Δ + SE (+3.38, +2.68) gives ESCALATE, the same as the report (smoke numbers, not results). With `A0k_s1` hidden, the report renders and prints "NOT EVALUABLE ...". |
+| Tests | Laptop CPU, working tree and a scratch copy of the HEAD files; test copy GPU | Laptop, `test_run_m2a.py`: 67 passed, 2 failed. The HEAD copy: 60 passed, the same 2 failed with identical messages (15.5). Test copy, `test_run_m2a.py` + `test_dist_factory.py` + `test_review_fixes.py`: 142 passed, 2 failed (`test_r9...`, `test_C4...`), 0 skipped. The templates exist in my root, so the three template tests ran instead of being skipped. The seven new tests and the GPU curvature test pass. |
+
+### 15.3 The exclusion mechanism: what it hides, and the residue it leaves (finding B15-1)
+
+The Stage-1 and Stage-2 reports leave out two kinds of records. The first is run directories whose name matches
+`^(?:A0k|A2sk)_s\d+$`; they are skipped in `initialisation_table`, `convergence_all`, `gate1_warnings` and
+`reclassification`. The second is decisions keys that start with `k64_controls`, together with the entries of those
+runs in per-run maps; this filtering happens in `stage1_decisions` and in `diverged_records`. By reading, every
+skip is needed: without it, the controls (class not `stage2`) would enter the Stage-1 initialisation table and
+`convergence_all`, the Stage-2 counts `finished_runs`, and the Stage-1 warnings printed in the Stage-2 report.
+
+- **Can it hide anything else now?** No. The pattern is anchored at both ends, and no existing run, rung or decisions
+  key matches it. The Stage-2 report reads only named keys and maps filtered by `is_stage2_run`, and neither report
+  reads the registry as a whole or `gpu_time.jsonl`.
+- **Later:** any future run named `A0k_s<n>` / `A2sk_s<n>` and any future key with the prefix would also be
+  invisible in both reports. A variant such as `A0k_s0_x2` would *not* be hidden, and would then change both reports.
+  No code creates either today (C15-1).
+- **The residue (B15-1).** `stage1_decisions` keeps a per-run map whose entries are all filtered out, as an empty
+  dict. This behaviour predates the change and is inherited from the Stage-2 filter. On the **real** state it already
+  shows. On the machine of record, `decisions.json` has a key `step0_parity` that holds only `A11n_s0` / `A11n_s1`:
+  the Stage-1 network runs were trained before step-0 parity was recorded. The Stage-1 `results.json` of record was
+  written before Stage 2 and has no such key. Run on the real `decisions.json`, `stage1_decisions` of HEAD and of the
+  new code both give the record's decisions block plus `step0_parity: {}`. `--compare` would therefore report a
+  difference, and precondition (vi) of `stage2` / `a11p` would refuse any re-issue on the machine of record already
+  today. The new code adds one more way to get such a residue. If a control records a recovered non-finite
+  validation mean (a warning under PLAN 20 item 2, which does not stop the job), a new key `warnings` appears in the
+  real `decisions.json`. The Stage-1 table would then gain `warnings: {}` as well. I computed this on the real file
+  with an injected entry. A clean run (the three keys only) adds nothing.
+  The smoke state cannot show any of this. There the Stage-1 network runs do record step-0 parity, so the key exists
+  with Stage-1 entries, and the smoke `results.json` stayed byte-identical. The author's byte-identity evidence and
+  mine hold relative to a re-issue, not relative to the file of record. `RESULTS.md` does not print these keys, so
+  only `results.json` is affected. **Consequences:** this job is not affected, because it writes neither Stage-1 nor
+  Stage-2 report. The parenthesis in STATUS R7.3, "a later re-issue at a new commit changes only their commit line",
+  is wrong. Before any later re-issue of `report`, `stage2` or `a11p` on the machine of record, `stage1_decisions`
+  should drop a key whose map becomes empty only because every entry belonged to a Stage-2 or K = 64 run. That change
+  needs a re-check, and `--compare` against the table of record must then show only `/git`.
+
+### 15.4 The incident of STATUS R7.2
+
+**The account agrees with the code, with one omission.** `main` builds the phase list
+`phases = DEFAULT_PHASES if "all" in args.phases`. A check made on that expanded list could not see `k64-controls`
+next to `all`. The process then went `L.configure` -> `L.start` (`machine.startup`) -> `phase_templates` ->
+`L.on_gpu("templates")`, which wrote the templates and `gpu_time.jsonl` under the machine directory. Next came
+`phase_parity` -> `L.registered_row("A0_init")` -> the live stream, which has no reference set for that machine
+directory: `NoReferenceSet`, before anything was registered. All of this matches the record: 17.6 s, a new folder,
+no registry row.
+**The omission:** the test process saw the laptop GPU. The folder name `rtx-4060-laptop-gpu-g144-76c0f59a` is the
+machine id derived from the visible GPU. With the GPU hidden, `machine.startup` calls `require_cuda` without the CPU
+opt-in and raises `NoCUDA`. That happens before the first phase and before any write. So the failing test also
+broke the laptop rule for test runs (GPU hidden, testing on the H200), and the account should say so. Nothing
+test-derived was involved: `templates` reads training events and the stored acceptance maps.
+
+**The fix closes the path, and `all` alone is unchanged.** The new check runs on `args.phases`, the phases as given
+and deduplicated. `all k64-controls`, `k64-controls all` and `report k64-controls` are refused before start-up, and
+`k64-controls k64-controls` is accepted. `all` alone and no phases at all still expand to `DEFAULT_PHASES`, and the
+check does not fire because `k64-controls` is not among the phases given. The Stage-2 check is unchanged.
+
+**Can a test in `tests/test_run_m2a.py` still start a real phase, a GPU job or a write under `results/`?** By
+reading every test: not today.
+- The seven `M.main` calls (lines 116, 285, 287, 1013, 1464, 1466, 1468) all end in a refusal before `L.start`. The
+  one new test also replaces `L.start` and every phase.
+- Direct phase calls (`phase_warmstart_rerun`, `phase_conditional_controls`, `phase_k64_controls`) replace
+  `run_spec`, the probe, the guards, `note_decision` or `out_dir`, as each needs.
+- All writes go to `tmp_path`. One test reads the laptop's (absent) `decisions.json`.
+- The only GPU use is by design: `test_a11p_curvature_against_autodiff_on_real_events` runs on `common.DEVICE`, which
+  is the laptop GPU if it is visible.
+
+The protection is therefore only as good as each refusal under test. A future regression in a check would start
+real phases wherever the GPU is visible: on the laptop, or in the H200 test copy, where a real-length run would occupy
+the shared GPU. **The guard that rules it out for good** is an autouse fixture in `tests/test_run_m2a.py` (B15-2;
+test-only; allowed to go into this commit):
+
+    @pytest.fixture(autouse=True)
+    def _no_phase_no_gpu_job_no_output(monkeypatch):
+        """No unit test may start a phase (L.start), a GPU job of the driver (L.on_gpu) or a write under this machine's
+        output directory (STATUS R7.2): each fails the test at once. A test that needs one of them replaces it itself."""
+        monkeypatch.setattr(L, "start", lambda what: pytest.fail(f"a unit test reached L.start({what!r})"))
+        monkeypatch.setattr(L, "on_gpu", lambda label, fn, *a, **k: pytest.fail(f"a unit test reached L.on_gpu({label!r})"))
+        check = paths.check_output_path
+
+        def no_output(p, *a, **k):
+            if Path(p).resolve().is_relative_to(L.MACHINE_DIR.resolve()):
+                pytest.fail(f"a unit test tried to write under the machine directory: {p}")
+            return check(p, *a, **k)
+        monkeypatch.setattr(paths, "check_output_path", no_output)
+
+Every write of the driver, registry, training and provenance code goes through the attribute
+`paths.check_output_path`. `pytest.fail` raises a `BaseException` that no `except Exception` of the driver swallows.
+Tests that need `on_gpu` or `start` already replace them, and their own `setattr` comes later and wins. In a scratch
+copy of the working-tree test file with this fixture, the result on the laptop CPU was unchanged: 67 passed, the same
+curvature failure, and the copy of the approved table skipped because it is absent from the scratch copy.
+Independently, laptop test runs keep the GPU hidden. That convention alone would have stopped the incident at
+start-up.
+
+### 15.5 Rulings on the three failing unit tests (PLAN 23 item 13)
+
+Incident log: three unit tests fail. Nobody fixed or re-ran any of them before this ruling. To check that the
+permitted changes work, I ran modified **copies** in `<scratch>`; the repository files are untouched. All three
+failures exist at HEAD, none involves production code, and none needs a tolerance change.
+
+**(a) `test_r9_compare_on_the_real_approved_table`: pre-existing; strictly a fixture matter.** The test checks that
+the repository copy of the approved table has SHA-256 `a76f96b4...`. That is the version committed in `b0c0f1c`.
+In `091979e` (Stage 2, 28 Nov, 17:14) the file was replaced by the re-issued table (`b4d3e3d7...`), 38 minutes
+after the test was added in `5a61c1f`. So the test has failed everywhere since `091979e`. It fails at its first
+assertion, before `compare_results` is called, with the identical message for the HEAD files and the new files. The
+function under test is unchanged. **Permitted change** (test-only; no assertion, expected value or allow-list
+changes):
+
+    APPROVED_REL = "shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2a_dist/results.json"
+    APPROVED_COMMIT = "b0c0f1c"   # the approved table (SHA-256 a76f96b4...); the file itself was re-issued in 091979e
+
+
+    def _approved_table(tmp_path) -> Path:
+        """The approved table as committed in APPROVED_COMMIT, written to tmp_path; skipped without git (test copy)."""
+        import subprocess
+        p = subprocess.run(["git", "-C", str(paths.REPO_ROOT), "show", f"{APPROVED_COMMIT}:{APPROVED_REL}"],
+                           capture_output=True)
+        if p.returncode != 0:
+            pytest.skip(f"the approved table is not reachable through git here ({APPROVED_COMMIT}:{APPROVED_REL})")
+        f = tmp_path / "approved.json"
+        f.write_bytes(p.stdout)
+        return f
+
+Place these lines after the existing `APPROVED_H200 = ...` line. In the test, remove the `skipif` decorator. Replace
+`approved = _json.loads(APPROVED_H200.read_text())` and the SHA line with
+`approved_f = _approved_table(tmp_path)`, `approved = _json.loads(approved_f.read_text())` and
+`assert provenance.sha256_file(approved_f) == "a76f96b4..."` (the full SHA, unchanged). In `check`, replace
+`APPROVED_H200` with `approved_f`. The helper must stay at module level, because the test has a local variable
+`paths`. With this change, a scratch copy passed on the laptop: the git object of `b0c0f1c` was read, with 9
+allow-listed paths and 7 refusals, as at `5a61c1f`. In the test copy, which is not a git repository, the test will
+skip. Alternatively, "none: leave as is" is acceptable, but then the laptop run keeps one known failure. (Earlier
+sections 13.3 and 14.4 name `732039b` as the commit of `a76f96b4...`; that commit holds `7f86bbc5...`, C15-5.)
+
+**(b) `test_C4_git_state_and_env_record` (`tests/test_review_fixes.py`): pre-existing; strictly an environment
+matter.** The test copy is a tar copy with no git work tree. `machine.git_state()` then returns
+`{commit: None, clean: None, error}` without `upstream` / `head_equals_upstream`. The test passes on the laptop.
+Neither the test nor `machine.py` has changed since HEAD. The failure was already recorded in 13.2 and 14.2.
+**Ruling: none; leave as is.** If a clean test-copy run is wanted, this one decorator is permitted and nothing else:
+`@pytest.mark.skipif(not (paths.REPO_ROOT / ".git").exists(), reason="needs a git work tree; the H200 test copy is a
+tar copy (REVIEW 13.2, 15.5)")`.
+
+**(c) `test_a11p_curvature_against_autodiff_on_real_events`: pre-existing (since `70677c6`); an environment matter;
+no production or tolerance defect.** On the laptop CPU, `log_ell[1]` gives autodiff 6.994e-4 against a second
+difference of 7.453e-4: +6.57 %, identical with the HEAD files. The other two coefficients agree within 0.2 % and
+0.5 %. On the test copy's GPU the test passes: `log_ell[1]` +1.22 %, the others 0.38 % and 0.59 %. The cause, from my
+own scan at h = (0.25, 0.5, 1, 2, 4) x h0:
+- on the CPU: -10.5, +12.7, +6.6, +4.7, +16.2 %;
+- on the GPU: +29.5, -0.1, +1.2, +4.8, +15.4 %;
+- seven tiny shifts of c on the GPU: +1.2 to +3.2 %.
+
+The large-h end grows like h² (truncation, about +1 % at h0). Below that, float32 rounding of the per-event values
+dominates. `log_ell[1]` is the least resolved of the three (|H| h² about 1.7e-5 nat on 256 events, against 1.1e-4
+and 4.6e-4), so the 2 % agreement there depends on the arithmetic and the fold-point stream. Autodiff itself is
+consistent with the moderate-h differences on both devices. The production check is not affected: `curvature_check`
+ranks candidates by resolution, runs on the GPU only (through `on_gpu`), and passed on the machine of record. The
+docstring of the test defines it as a test that runs on the GPU when one is present. **Permitted change** (test-only;
+no tolerance, coefficient, event count or step change):
+
+    @pytest.mark.skipif(not torch.cuda.is_available(),
+                        reason="GPU test (see its docstring): on a CPU-only run the float32 second difference of "
+                               "log_ell[1] is not resolved to 2 % (REVIEW.md section 15)")
+    def test_a11p_curvature_against_autodiff_on_real_events():
+
+With (a) and (c) applied, plus the fixture of 15.4, a scratch copy gave on the laptop CPU: 68 passed, 1 skipped (this
+test). If any of these changes goes into the commit, `test_run_m2a.py` is to be run once more in the test copy
+before the job. Expected there: the r9 test skipped (no git), the curvature test passed, all else passed.
+
+### 15.6 Findings
+
+**(A) blocking:** none.
+
+**(B) to fix before a later step**
+- **B15-1** (15.3). The empty-dict residue in `stage1_decisions`. On the machine of record, any re-issue of the
+  Stage-1 table already differs from the table of record (`decisions.step0_parity: {}`; this predates the change), so
+  `stage2` / `a11p` would be refused. A control with a recorded warning would add `decisions.warnings: {}`. Fix
+  before any re-issue of `report`, `stage2` or `a11p` on the machine of record. Not needed for this job.
+- **B15-2** (15.4). The test-safety fixture. Add it before the next change of the driver or its tests, or with this
+  commit (test-only).
+- **B15-3** (text, STATUS R7, with this commit or the copy-back commit). R7.3: delete or correct the parenthesis "a
+  later re-issue at a new commit changes only their commit line" (15.3). R7.2: add that the laptop GPU was visible to
+  the test process that started the phases (15.4).
+
+**(C) remarks**
+- C15-1. The exclusion is by exact name and prefix. A future variant name (`A0k_s0_x2`) would not be excluded, and a
+  future key with the prefix would vanish from the Stage-1 table. Keep this in mind when the controls are extended.
+- C15-2. `k64_escalation` treats a non-finite Δ or SE as "outside", which would lead to "frozen". This cannot occur,
+  because the registry refuses non-finite per-event values. Treating such a value as "not evaluable" would fail
+  closed.
+- C15-3. Cosmetics. The short-event table also lists the mirror pairs A0k - A11k and A2sk - A11k. The listing's
+  guards row prints seed `-1` and `k_train None None`. The G-region margin cell carries `(n ...)` where the G-K and
+  G-bulk margins do not.
+- C15-4. Reading the outcome. A0k is started at the legacy coefficients and gets 4,000 steps at K = 64, as its twin
+  did at K = 16. If the outcome is "A11k_s0 stays frozen" while an A0k seed is "not converged" in the report's
+  convergence table, the comparison may understate A0k. In that case, put the numbers before the user instead of
+  treating "frozen" as final. The twin definition itself is right for the purpose:
+  - A0k is A0 with K = 64, so A0k - A0 is the K effect of the legacy structure.
+  - A2sk shares A11k's start and schedule, so A11k - A2sk isolates the halo at K = 64.
+  - Each structure difference at K = 64 stands beside its K = 16 counterpart, which has the same asymmetry of start.
+- C15-5. In sections 13.3 / 14.4, `a76f96b4...` is attributed to `732039b`; it is the version of `b0c0f1c`.
+- C15-6. A diverged control (its class is not exploratory) is recorded as "diverged - awaiting diagnosis", so a later
+  re-issue of `stage2` would be refused until a diagnosis is on file. This is consistent with the hard stop, and the
+  author flags it as reading (3).
+- C15-7. My test-copy count (142 passed, 0 skipped) differs from the author's (139 passed, 3 skipped) only because my
+  root holds templates.
+
+### 15.7 The job: what to read, what to copy back, when to stop
+
+Preconditions: clean clone at the reviewed commit; `A0`, `A2s`, `A2c`, `A11`, `A11k` of seeds 0 and 1 registered
+(all are in the repository copy of the registry); no other campaign job running. The command is STATUS R7.3's
+(`launch.sh m2a_k64 .venv/bin/python -B shape-form-martin/scripts/run_m2a.py k64-controls`). It should take about 5
+minutes, or up to about 10 minutes if the host-side stall of the G-region step recurs.
+
+**Read in the log, in order:**
+1. The start line: machine `h200-g1056-97b197a7`, `git` with the reviewed commit and `clean: True`, stage
+   `m2a_dist`, `file-access guard ACTIVE`; then `=== phase k64-controls (stage m2a_dist ...`.
+2. `memory probe (k_train 64, batch 256, 205842 hits): peak ... -> fits`, once before `[A0k_s0] built` (smoke 1.33 GB)
+   and once before `[A2sk_s0] built` (smoke 1.79 GB).
+3. For each of `A0k_s0`, `A0k_s1`, `A2sk_s0`, `A2sk_s1`:
+   - `built component {'variant': 'legacy_centre'}: 101 constants` (A0k), or
+     `{'variant': 'survival_exact', 'start': 'm2a_dist/A2s_s<s>'}: 101 constants, kl_map 0.0` (A2sk);
+   - `start: 4000 steps, batch 256, K_train 64 (iid), K_val 64, lr 0.003 -> 0.0002, ... seed <s>`;
+   - `done: 4000 steps ...` and `registered: val ...`;
+   - no `DIVERGED`, `BLOCKED` or `WARNING: ... non-finite` line.
+4. `k64-controls guards: 6 runs (['A11k_s0', 'A2sk_s0', 'A0k_s0', 'A11k_s1', 'A2sk_s1', 'A0k_s1'])`, then exactly four
+   `guard timing` lines, for `A2sk_s0`, `A0k_s0`, `A2sk_s1`, `A0k_s1`. A `WARNING: guard part ... took` line is timing
+   only.
+5. `k64-controls report: ... written; escalation rule: <line>`, then `=== finished ['k64-controls'] ===` and `.exit`
+   0.
+
+Then, in `RESULTS_k64_controls.md`:
+- In the four-runs table, the column "record fields that differ from the twin's" must read
+  `done.json spec: cls, k_train, name, notes, rung; done.json build_kwargs: none; done.json fit_config: k_train, name;
+  init.json build_kwargs: none; init.json source runs: none` for every control.
+- Then the escalation line, the convergence table (C15-4) and the guard table.
+
+**Stop** (nothing after it; the user is told) on any of the following:
+- a non-zero exit status, or any `refused`, `stopped before`, `STOP (PLAN 23 item 13 ...)` line or traceback;
+- a `DOES NOT FIT` probe;
+- a `DIVERGED` / `BLOCKED` / non-finite warning line;
+- a `guard timing` line for `A11k_s0` or `A11k_s1` (their guard data is complete in the record; such a line would
+  mean new files in a Stage-2 run folder);
+- a recipe difference beyond the fields listed above.
+
+**Copy back:**
+- `registry.jsonl`. Expect 191 -> 199 rows; the first 191 must be byte-identical.
+- `runs/m2a_dist/decisions.json`. Exactly the three new keys; no existing key changed.
+- `gpu_time.jsonl`, appended lines only.
+- `RESULTS_k64_controls.md` and `results_k64_controls.json`.
+- For each control run: `done.json`, `init.json`, `fit_done.json`, `scores/<points id>/*.tag.json`,
+  `g_region.json`, `g_region_star.json` and `guard_timing_*.json`. By hand, as for the earlier runs (git-ignored):
+  `model.pt`, the `*.npy` arrays, `val_mass_monitors.npz` and `fit.log`.
+- The job log, kept for reading.
+
+Check before committing:
+- `RESULTS.md`, `results.json`, `RESULTS_stage2.md`, `results_stage2.json`, `stage2_approval.json`, `plr.json` and
+  every file of the existing run folders (`A11k_s0/1` in particular) are byte-identical to the repository copies.
+- The host-detail check passes.
+
+### 15.8 Not verified
+
+- Training at full length.
+- The real outcome of the escalation rule.
+- The memory and time of the real fits beyond the probe batch, which is the same as in the smoke run.
+- The behaviour of the commit part of start-up, which cannot run in the test copy. In the real clone,
+  `require_clean_clone` refuses a dirty clone.
+- A re-issue of the Stage-1 report from the real records with the new code. By reading and by the pure check of
+  15.3 it differs from the table of record by the residue only.
+
+`registry.jsonl`, `results/test_access.log` (`effa9734...`) and `common.py` of the repository are unchanged. Of this
+file only this section was added.

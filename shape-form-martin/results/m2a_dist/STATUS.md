@@ -1076,3 +1076,126 @@ Modified: `shape-form-martin/src/sfm/models/paramnet.py`, `shape-form-martin/src
 `shape-form-martin/results/m2a_dist/STATUS.md`.
 New: `shape-form-martin/scripts/run_m2a_report.py`, `shape-form-martin/tests/test_run_m2a.py`.
 Nothing else was written in the repository. The dry-run outputs are in the scratch directory only.
+
+## R7. The K = 64 controls A0k and A2sk (Gate 1, user decision D1 of 28 Nov 2026; PLAN 32) - written, waiting for the re-check
+
+Nothing was run in the real clone. Everything below ran in smoke mode in the H200 test copy (slot `ta`, fresh output
+roots) or on the laptop CPU. Base modules (`src/sfm/`) untouched: the factory needed no change (the training K is a
+`FitConfig` field, and `legacy_centre` is used exactly as for A0, without `start`).
+
+### R7.1 What changed
+
+| Item | Where | What it does |
+|---|---|---|
+| specs | `run_m2a.k64_control_specs`, `k64_twins` | `A0k_s0/s1` = `replace(A0_s<seed>)`, `A2sk_s0/s1` = `replace(A2c_s<seed>)` with `k_train=64`, new name and rung, class `unregistered exploratory control`, notes beginning with the label "unregistered exploratory control (Gate 1, user decision D1 of 28 Nov 2026); decides no registered rule" (`L.K64_CONTROL_LABEL`). Factory, kwargs (structure, start), seed, provider, steps (4000), learning rate (the frozen `lr_poly`), comparator (`formula` / `A2s_s<seed>`) and step-0 flag are the twin's |
+| phase | `run_m2a.phase_k64_controls`, phase `k64-controls` (`K64_PHASES`) | refused unless `A0`, `A2s`, `A2c`, `A11`, `A11k` (seeds 0, 1) are registered -> the existing memory probe (`memory_probe_k64`, now with a `key` argument; Stage 2 keeps `stage2_memory_probe`) before the first fit of each structure (`A0_s0`, `A2c_s0`) -> the four fits through `L.run_spec` with the hard stop of PLAN 23 item 13 (`run_k64_spec`, as `run_stage2_spec`) -> `guard_run` for A11k, A2sk, A0k of both seeds (pairs A11k - A2sk, A11k - A0k; the guard rows of the controls carry the label in their notes through a new optional `notes` argument, default text unchanged) -> the report. In no default list; runs only on its own (`all k64-controls` is refused too, the check is made on the phases as given) |
+| report | `run_m2a_report.report_k64_controls`, `collect_k64_controls`, `markdown_k64` | `results_k64_controls.json`, then `RESULTS_k64_controls.md` produced from that file as read back. Header (unregistered, decides no registered rule, the registered "cleaner" verdict not re-opened); the escalation rule (`k64_escalation`, one function) with its outcome on one line, and the same quantity for A2sk "decides nothing"; the four recipes with the record fields that differ from the twin's; grid structure x training K (validation means, constants, the formula benchmark); effect of the training K; structure at K = 64 beside K = 16; each control against the formula array and A11k; guards of A11k - A2sk and A11k - A0k in their own table (G-K and G-bulk with the persistence margin guard - 0.5 main and its SE, G-region share, margin and normalisation, three-valued verdicts as in the Track B table, the flagged* line where G-region failed, the D4 sentence), mass monitors; the 166 short events for every pair of the report-metric tables (mean ± SE, median, events worse by > 1e-4 nat); convergence by the registered definition with the window range. Training K of both sides named in every row; the label above every table |
+| Stage-1 / Stage-2 reports unchanged | `stage1_decisions`, `initialisation_table`, `collect` (convergence), `gate1_warnings`, `reclassification` | the runs `A0k_s*`, `A2sk_s*` (`L.is_k64_control`) and every decisions key starting with `k64_controls` are left out of both reports, as the Stage-2 records are left out of Stage 1 |
+| listing | `print_listing_additions_28nov` | a block appended after the block of 26 Nov; the existing 128 lines are byte-identical |
+| tests | `tests/test_run_m2a.py` (7 new) | twins' specs and fit configurations; escalation rule on constructed inputs (both, one, neither, the boundary Δ + SE = 0 as within, a missing seed); refusal for each missing prerequisite; no default list, alone, `--list`; phase order, probe caching, hard stop; exclusion from the Stage-1 / Stage-2 reports; the pair / short-event function on fake arrays |
+
+**Readings (flagged for the reviewer).** (1) Phase name `k64-controls` (hyphen, like the driver's other phases);
+decisions keys `k64_controls_memory_probe_A0_s0`, `k64_controls_memory_probe_A2c_s0`, `k64_controls_guard_targets`.
+(2) The rung is a name field, as for A11k / A11. (3) The class is not an exploratory class of `run_m2a_lib`: a diverged
+control is "diverged - awaiting diagnosis" and stops the phase (PLAN 23 item 13); under the unchanged Stage-2 gate a
+re-issued `stage2` would then be refused until the diagnosis is on file. (4) One probe per structure, before its first
+fit. (5) The escalation function has a fourth outcome, "NOT EVALUABLE", for a seed without a pair (after a successful
+phase it cannot occur, since a missing control is a hard stop). (6) Short events: all 13 distinct pairs of the
+report-metric tables, "worse" by more than 1e-4 nat as in `gate1_track_a.md` H.
+
+### R7.2 Evidence
+
+- **Tests.** Laptop, CPU only (GPU hidden), 4 GB / 4 threads: `test_run_m2a.py`, `test_dist_factory.py`,
+  `test_review_fixes.py` 136 passed, 6 skipped, 2 failed; both fail identically with the HEAD code (checked on a copy of
+  the HEAD files): `test_a11p_curvature_against_autodiff_on_real_events` (the GPU test, 6.6 % on the CPU) and
+  `test_r9_compare_on_the_real_approved_table` (the repository copy of the approved table was re-committed with the
+  Stage-2 results in `091979e`; its SHA-256 is no longer the one the test fixes - a test-fixture matter, reported, not
+  fixed). H200 test copy: 139 passed, 3 skipped, 2 failed (the same approved-table test; `test_C4_git_state_and_env_record`,
+  which needs a git repository); the GPU curvature test and the seven new tests pass there.
+- **`--list`:** the first 128 lines equal the HEAD listing (SHA-256 `1f1808a3...`, first 102 lines `8762ba00...`); the
+  28 Nov block follows.
+- **Smoke, H200 test copy, root built for this check** (HEAD code: the default list with the additions, then Stage 2
+  with the content A9 through a scratch harness that replaced only `stage2_approval` and skipped A11p; 87 registry rows).
+  - Stage-1 and Stage-2 reports issued with the HEAD code, then with the new code before the controls existed, after
+    the first issue of `k64-controls` and with the final code: `RESULTS.md`, `results.json`, `RESULTS_stage2.md`,
+    `results_stage2.json` byte-identical each time (SHA-256 `7dd95e0b...`, `39d14ea7...`, `18f3b0fa...`, `5e4e6fac...`).
+  - First issue: exit 0; probes 1.33 GB (`A0_s0`) and 1.79 GB (`A2c_s0`) of the 10 GB cap; `A0k_s0`, `A0k_s1`,
+    `A2sk_s0`, `A2sk_s1` registered (`K_train 64`, lr 0.003 -> 0.0002); guards of the four controls (A11k already
+    guarded: no evaluation); report written. Registry 87 -> 95 rows (4 fits, 4 guard rows; the 87 a byte-identical
+    prefix); decisions.json: only the three new keys, every existing key unchanged.
+  - Records against the twins (path-level diff of the smoke `init.json` / `done.json`): `init.json` differs in
+    `spec.{name, rung, cls, k_train, notes}` and `build_seconds` only; `done.json` in the same spec fields,
+    `fit_config.{k_train, name}` and the result / timing fields (history, fit summary, val_mean, hashes, config hash,
+    paths, seconds, finished_utc). A11k against A11 differs in the same way (without the class). `build_kwargs` and the
+    verified source runs are identical.
+  - Every later issue (six in all; the code changed in between only in the report text): no fit, no probe, no
+    evaluation; `registry.jsonl`, `decisions.json`, `gpu_time.jsonl` and `results_k64_controls.json` byte-identical,
+    and `RESULTS_k64_controls.md` byte-identical between two issues of the same code (the last pair: the final code);
+    only the modification times of the rewritten files and the job log are new.
+  - Smoke numbers (40-step fits; not results): escalation line "ESCALATE", which shows the code path only.
+- **Incident (laptop).** A first version of the new test called `M.main(["all", "k64-controls"])`; the driver replaced
+  "all" by the default list before the check, so the test started the default phases on the laptop: `templates`
+  (17.6 s of laptop GPU) and `parity` (stopped by `NoReferenceSet`, nothing registered). It created the untracked
+  directory `results/machines/rtx-4060-laptop-gpu-g144-76c0f59a/` (templates from the training events, `gpu_time.jsonl`),
+  which did not exist before; it was moved out of the repository into the worker's scratch directory. No test-derived
+  file was opened; `results/test_access.log` and `results/registry.jsonl` are unchanged. Fixed: the check is made on the
+  phases as given, and the test stubs start-up and every phase. **Addition after the re-check (REVIEW section 15.4):**
+  the laptop GPU was visible to that test process — the folder name is the machine id read from the visible GPU — so
+  the run also broke the rule that laptop tests run with the GPU hidden; with the GPU hidden, start-up would have
+  refused before any phase or write.
+
+### R7.3 On the H200 (real clone, one job, after the re-check)
+
+Preconditions (all met on the machine of record): `A0_s0/s1`, `A2s_s0/s1`, `A2c_s0/s1`, `A11_s0/s1`, `A11k_s0/s1`
+registered; clean clone at the reviewed commit; one campaign job at a time.
+
+```
+cd <repo>
+export SFM_OUT_ROOT=<area>/sfm_out SFM_USER_CACHE=<area>/sfm_cache
+L=shape-form-martin/scripts/launch.sh; P=.venv/bin/python
+$P -B shape-form-martin/scripts/run_m2a.py --list | tail -7      # optional: the 28 Nov block (no GPU, writes nothing)
+$L m2a_k64 $P -B shape-form-martin/scripts/run_m2a.py k64-controls
+```
+
+**Expected time: about 5 minutes** (start-up and data about 0.5 min; two probes a few seconds; four 4,000-step fits
+of 41-60 s each - A0 took 41 s, A2c 54 s, A11k 59 s on this machine, and K = 64 training cost no more than K = 16 for
+A11k; four guarded runs about 5 s each; report about 0.5 min). Up to about 10 minutes if the host-side stall of the
+G-region step recurs (43-104 s per run so far; a timing WARNING only).
+
+**Read in the log:**
+1. The start line: machine `h200-g1056-97b197a7`, `file-access guard ACTIVE`, outputs under `<out>/...`, the commit,
+   clean True; then `=== phase k64-controls`.
+2. Two probe lines `memory probe (k_train 64, batch 256, 205842 hits): peak <x> GB, limit 10.0 GB -> fits`, one before
+   `A0k_s0`, one before `A2sk_s0` (smoke at full data: 1.33 and 1.79 GB; the A11 probe of record 1.91 GB).
+3. For each of `A0k_s0`, `A0k_s1`, `A2sk_s0`, `A2sk_s1`: `start: 4000 steps, batch 256, K_train 64 (iid), K_val 64,
+   lr 0.003 -> 0.0002, ... seed <s>`, the `built component {'variant': 'legacy_centre'}` (A0k) or `{'variant':
+   'survival_exact', 'start': 'm2a_dist/A2s_s<s>'}` with `kl_map 0.0` (A2sk), and `registered: val ...`. No `DIVERGED`,
+   `BLOCKED` or `WARNING: ... non-finite` line.
+4. `k64-controls guards: 6 runs (['A11k_s0', 'A2sk_s0', 'A0k_s0', 'A11k_s1', 'A2sk_s1', 'A0k_s1'])` and four
+   `guard timing` lines (A2sk and A0k; the A11k runs are guarded already and print nothing). A `WARNING: guard part
+   ... took N s` is timing only.
+5. `k64-controls report: ... RESULTS_k64_controls.md and results_k64_controls.json written; escalation rule: <line>` -
+   the outcome of PLAN 32 (`A11k_s0 stays frozen`, `MIXED: ...` or `ESCALATE: ...`); then `=== finished
+   ['k64-controls'] ===` and `.exit` = 0.
+
+**A stop is any non-zero exit** (nothing after it, the user is told): `k64-controls refused: prerequisite runs not
+registered ...`; `k64-controls stopped before <run>: one k_train = 64 step ... needs ...` (probe above 90 % of the cap);
+`STOP (PLAN 23 item 13): <run> diverged (...)` / `blocked` (the run's `diverged.json`); `STOP (PLAN 23 item 13, guard
+check): ...` (G-region pass not reproducing the registered array, or the flagged class not reproduced); a traceback
+(start-up, missing file, hash or tag mismatch, GPU memory not free).
+
+**Copy back** (as for Stage 2): `registry.jsonl`; `runs/m2a_dist/decisions.json`, `gpu_time.jsonl`,
+`RESULTS_k64_controls.md`, `results_k64_controls.json`; per control run `done.json`, `init.json`, `fit_done.json`,
+`scores/<points id>/*.tag.json`, `g_region.json`, `g_region_star.json`, `guard_timing_*.json`; by hand `model.pt`, the
+`*.npy` arrays and `val_mass_monitors.npz`. `RESULTS.md`, `results.json`, `RESULTS_stage2.md` and `results_stage2.json`
+are not written by this job. **Correction after the re-check (REVIEW section 15, finding B15-1):** a later re-issue of
+the Stage-1 report on the machine of record would not change only its commit line: with the HEAD code as with this
+change it adds an empty `decisions.step0_parity: {}` (and `warnings: {}` if a control records a recovered non-finite
+warning), so the Stage-1 table of record is not reproducible as it stands; to be fixed before any later `report`,
+`stage2` or `a11p` re-issue there.
+
+### R7.4 Files for explicit staging
+
+`shape-form-martin/scripts/run_m2a.py`, `shape-form-martin/scripts/run_m2a_lib.py`,
+`shape-form-martin/scripts/run_m2a_report.py`, `shape-form-martin/tests/test_run_m2a.py`,
+`shape-form-martin/results/m2a_dist/STATUS.md`.
