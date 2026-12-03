@@ -3159,5 +3159,56 @@
     "A11_s1"
    ]
   ]
+ },
+ "k64_controls_memory_probe_A0_s0": {
+  "peak_gb": 1.3252005577087402,
+  "hits_in_batch": 205842,
+  "structure": "A0_s0",
+  "k_train": 64,
+  "batch": 256,
+  "cap_gb": 10.0,
+  "limit_gb": 10.0,
+  "headroom": 0.9,
+  "fits": true
+ },
+ "k64_controls_memory_probe_A2c_s0": {
+  "peak_gb": 1.7933263778686523,
+  "hits_in_batch": 205842,
+  "structure": "A2c_s0",
+  "k_train": 64,
+  "batch": 256,
+  "cap_gb": 10.0,
+  "limit_gb": 10.0,
+  "headroom": 0.9,
+  "fits": true
+ },
+ "k64_controls_guard_targets": {
+  "runs": [
+   "A11k_s0",
+   "A2sk_s0",
+   "A0k_s0",
+   "A11k_s1",
+   "A2sk_s1",
+   "A0k_s1"
+  ],
+  "pairs": [
+   [
+    "A11k_s0",
+    "A2sk_s0"
+   ],
+   [
+    "A11k_s0",
+    "A0k_s0"
+   ],
+   [
+    "A11k_s1",
+    "A2sk_s1"
+   ],
+   [
+    "A11k_s1",
+    "A0k_s1"
+   ]
+  ],
+  "note": "unregistered exploratory control (Gate 1, user decision D1 of 28 Nov 2026); decides no registered rule"
  }
 }

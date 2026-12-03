@@ -1,0 +1,11 @@
+{
+ "name": "A2sk_s0",
+ "class": "flagged_star",
+ "definition": "flagged* = deep (z' >= 1221 mm) or last ring or first / last z-bin, by the hit centre: the hits flagged for a reason other than low acceptance alone (REVIEW 10.3 item 3, R6); the waiver line of G-region for the class low_abar applies the rule of G-region with flagged* in place of flagged",
+ "array": {
+  "path": "<out>/shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m2a_dist/A2sk_s0/scores/g1056-s12345-b128-iid-val731a1997/g_region_flagged_star.npy",
+  "sha256": "f51e18fb323c2c61424789d824fc6b6beb5004a7b3ac171edb9abf725c607fbb"
+ },
+ "flagged_recomputed_bit_identical_to_stored": true,
+ "max_abs_flagged_minus_star_minus_low_only": 0.0
+}
