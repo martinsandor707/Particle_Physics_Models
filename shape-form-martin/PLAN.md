@@ -2785,3 +2785,53 @@ schedule) to give "mixed", and the converged seed 0 as well to give an escalatio
 
 **Next:** the θ-track build (PREREG §10, items B1–B9; B10 with E8 later) starts now; the teacher runs are being
 prepared; the PySR review resumes when the Fable allowance returns.
+
+## 37. User decisions R1 and R2 (3 Dec 2026, evening); the teacher runs; the θ-track build
+
+**User decisions** ("Perform all Open Decisions as recommended: R2 a, R1(a) keep, R1(b) not needed"), with the
+user's notes:
+- **R2 (a):** the outcome of the K = 64 controls is accepted: **`A11k_s0` stays frozen as the Track A finalist and
+  the PySR anchor.** The convergence flag of `A0k_s1` (moved 0.59 against the limit of 0.5) is reported beside the
+  2 × 2 control table, with the note that `A11k_s1` and `A2sk_s1` show the same seed-1 tail drift (0.59 to 0.61).
+- **R1 (a), keep:** the review of the PySR preparation and target export waits for Fable (allowance back at 22:00),
+  because it re-derives new mathematics (teacher construction, Fisher matrices at K = 64, trajectory row rule); Opus
+  continues the engineering in parallel.
+- **R1 (b), not needed:** no separate Fable review of the definition of A2sk, which governs no registered rule and no
+  escalation and matches A11k's continuation start and step budget. **The report states clearly that A2sk is
+  continued from the fitted A2s for 4,000 steps at K = 64 (the K = 64 twin of A2c).**
+Both reporting notes are requirements for `REPORT.md`.
+
+**Teacher runs (`k64_ens5`, §35): done on the machine of record — teacher-only.** Driver re-checked by an
+independent Opus reviewer (Fable exhausted; user notified; `results/m3_teacher/REVIEW.md`: GO, no blocking finding).
+Job `teacher_k64` at `af41220`, 20:03–20:11 UTC, exit 0: all five starts equal their pins and the live rows; recipe
+of B2b (6,000 steps at K = 64); B2b's convergence rule: `T64_seed13` and `T64_seed14` moved 0.79 and 1.04 and were
+rerun with 12,000 steps (members of record), the other three converged (0.24, 0.17, 0.01). Members of record:
+`T64_seed11`, `T64_seed12`, `T64_seed13_x2`, `T64_seed14_x2`, `T64_seed15`; ensemble `T64_ens5` (probability mean).
+Registry 199 → 207 rows, append-only, all new rows stage `m3_teacher` / `teacher_only`; the stages `m2b_mlp` and
+`m2a_dist` byte-identical. Results: commit `3e5232a`. The export's preset `k64_ens5` now names
+`m3_teacher/T64_ens5` (uncommitted, part of the pending PySR review).
+- *Information only — by the user's guardrail these numbers decide nothing and never make the teacher a Track B
+  competitor:* validation, 10⁻⁴ nat against `mlp_std`: single members −2.0 to −4.4; the ensemble `T64_ens5`
+  −7.24 ± 1.65 (against `B2b_s0_x2`: −3.74 ± 1.80). Using the ensemble as a Track B result would be a decision taken
+  after seeing its number; it is not proposed. For the report it is consistent with the two effects measured
+  separately (five-seed ensembling of K = 16 networks, §17.10; K = 64 training, §26).
+- From the review, for later: the future `LOCK.json` / `final_test.py` / Holm and winner's-curse code builds every
+  Track B list from explicit names in stage `m2b_mlp` and stops on any row of stage `m3_teacher` or class
+  `teacher_only`; any recount of the scored pool filters by stage; the PySR export on `k64_ens5` verifies each
+  member's checkpoint hash against its `m3_teacher` row before unpickling.
+
+**θ-track build (PREREG §10, B1–B9): built and smoke-tested, not reviewed, not committed.** Status:
+`results/m2c_theta/STATUS.md`. Smoke pass in the H200 test copy exit 0; the θ-blind path bit-identical (fits,
+arrays, reports); conditioned rows refused by every θ-blind reader. Open before the real run:
+1. **Transfer manifest.** `make_transfer_package.py list` / `verify --source-machine` hash all four lists, so they
+   would read the six test-derived files that are mode 000 by the user's decision of 28 Nov (§30) and the raw Parquet
+   table; and `list` already refuses at HEAD because 27 of its 41 `file:line` citations no longer match the code.
+   Orchestrator's decision (the safeguard stays): `list` gets a mode that carries the eight deferred entries over from
+   the committed manifest without reading those files (size and modification time checked by `stat` only), and the
+   citations are re-audited. Then `transfer/` is regenerated with the five files of PREREG §7.1.
+2. **Points of PREREG the builder could not settle** (implemented as noted, to be ruled on in the review): the rule X2
+   is stated two ways (table: "≤ −1 and ≤ −2 SE"; text: distance to the threshold — the text was implemented); §6.4
+   puts a θ-blind delta in an M2C table, against R6 / §4.4 (iv) (implemented, labelled, only for the interaction);
+   S1 extended to the twins and both benchmarks (builder's choice).
+3. The review of the build (Fable, after the PySR review), then the copy of the five files through the manifest,
+   `verify` on the H200, and the two jobs of STATUS §6.
