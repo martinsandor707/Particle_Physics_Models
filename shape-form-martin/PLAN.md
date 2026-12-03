@@ -2951,3 +2951,13 @@ the statement that A2sk is continued from the fitted A2s for 4,000 steps at K = 
 the waived low-acceptance cells (§36); the short-event trade-off (§31, §32 D2); B6 void and the reconciliation with
 Milestone 1 (§30); the teacher-only status of `T64_ens5` (§37); geometry and θ numbers as detector geometry, in tables
 of their own (PREREG §6).
+
+**Addendum to the checkpoint, 3 Dec 2026, 22:42 CET — the campaign is on hold at the user's request.** The user
+asked that both reviewers be stopped and that work continue only on the user's go-ahead. Both Fable reviews were
+stopped at 22:41; neither had written its review file. Each was in the middle of a computation of its own on the
+laptop CPU (4 threads and about 1.3 GB each, within the limits): the PySR reviewer was recomputing the Fisher
+matrices on a 3,000-event subsample (its question 4), the θ reviewer was recomputing acceptance tables from the
+origin file (its question 2). Those computations ended with the reviewers; any partial output in their scratch
+folders is to be treated as incomplete. Nothing was running on the H200. The working tree is as listed in §39.
+**Until the user says so, nothing is resumed or started** — no reviewer, no worker, no H200 job. On the go-ahead:
+resume the two reviews (or restart them with the scope of §39), then the next actions of §39 in order.
