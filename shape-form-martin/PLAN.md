@@ -2722,3 +2722,66 @@ export of the Stage-1 targets on `k64_ens5`. (ii) The θ-track build list of PRE
 entries for the five files, so that the copy is checked by `make_transfer_package.py verify` as PREREG §7.1 requires)
 starts once the K = 64 controls are in, so that at most a few agents run at once; the copy of the five files to the
 H200 is made then, with the hashes verified there.
+
+## 36. The K = 64 controls A0k and A2sk — results; the anchor stays (3 Dec 2026, evening)
+
+**Re-check and job.** Driver change re-checked by an independent **Opus** reviewer (Fable allowance exhausted; user
+notified; `results/m2a_dist/REVIEW.md` section 15): GO, no blocking finding. Job `m2a_k64` in the clean clone at
+`96d5675`, 18:44–18:48 UTC, exit 0. Registry 191 → 199 rows, append-only; `decisions.json` gained only the three new
+keys; the Stage-1 and Stage-2 reports, the approval file, `plr.json` and the frozen `A11k_s0` are byte-identical. Both
+memory probes fit (1.33 and 1.79 GB of the 10 GB cap). Results: commit `750fef6`,
+`results/machines/h200-g1056-97b197a7/runs/m2a_dist/RESULTS_k64_controls.md`. **Unregistered exploratory controls:
+they decide no registered rule, and the registered "cleaner" verdict (§31) is not re-opened.**
+
+**Escalation rule (§32): A11k_s0 stays frozen.** A11k − A0k = −2.95 ± 0.96 (seed 0) and −2.98 ± 0.97 (seed 1)
+(10⁻⁴ nat, validation, paired): A0k is not within 1 SE of A11k on either seed (Δ + SE = −1.99 and −2.01).
+Convergence: A0k_s0 converged (moved 0.14 over its last window); **A0k_s1 moved 0.59 (limit 0.5), still descending**
+(18.120058 → 18.120028 → 18.119999 at steps 3,000 / 3,500 / 4,000), like A2sk_s1 (0.61) and A11k_s1 (0.59): the
+seed-1 drift Gate 1 found across structures. The reviewer asked that in this case the numbers go to the user rather
+than be treated as final; they are put before the user (`OPEN_DECISIONS.md`). For the outcome to change, A0k_s1 would
+have to improve by a further 2.0 (about three times its movement over the last 1,000 steps, at the end of the cosine
+schedule) to give "mixed", and the converged seed 0 as well to give an escalation.
+
+**What the controls show** (report metric; unregistered; each line two seeds)
+
+| | training K = 16 | training K = 64 |
+|---|---|---|
+| effect of the training K, legacy structure (A0k − A0) | — | −4.64 ± 0.93, −4.73 ± 0.97 |
+| effect of the training K, A2s structure (A2sk − A2c) | — | −4.82 ± 0.94, −4.86 ± 0.98 |
+| effect of the training K, A2s + halo (A11k − A11) | — | −4.76 ± 0.94, −4.79 ± 0.98 |
+| exact cell integration (A2s structure − legacy structure) | +1.68 ± 0.40, +1.60 ± 0.39 | +1.50 ± 0.34, +1.48 ± 0.34 |
+| the detector-frame halo | −4.51 ± 0.88, −4.52 ± 0.89 | −4.45 ± 0.92, −4.46 ± 0.93 |
+| both (A11 − A0, A11k − A0k) | −2.82 ± 0.95, −2.92 ± 0.95 | −2.95 ± 0.96, −2.98 ± 0.97 |
+
+- **The training-K gain does not depend on the structure** (4.6 to 4.9 for all three), and **the structural
+  differences are the same at either training K** (within 0.2).
+- **Structure against recipe, like for like:** at equal training K and in the same harness, the A11 structure is
+  better than the legacy structure by about 3.0 ± 1.0 (about 3 SE) at K = 16 and at K = 64 — the halo −4.5, exact
+  integration +1.5. This is close to the registered margin of 3 but, the controls being unregistered, it is a
+  measured statement, not a verdict. (The gate's 2.2 ± 1.3 compared A11 with the legacy formula as trained in the
+  notebooks; the harness refit A0 is 0.64 worse than that array.)
+- **Where that structural gain sits:** guards of A11k − A0k (own table): G-K passed (−3.37 ± 0.96); G-bulk
+  undecided (−2.29 ± 0.94, margin −0.84 ± 0.48); G-region failed with a flagged share of 0.99 to 1.00 — the gain lies
+  in the low-acceptance cells in front of the shower origin, i.e. within the class waived for the halo (§20, D4 of
+  §32; the `flagged*` line: share 0.13 to 0.14, margin +1.06 to +1.10, resolved). So the like-for-like structural gain
+  is the halo's, and it lives where the metric is only approximately a proper score; the report must say so.
+- **Short events (166):** A0k − formula +55.4 ± 23.5 / +43.8 ± 24.0 (median +15.3 / +2.6), against A11k − formula
+  +47.7 ± 20.3 / +37.6 ± 20.7 (Gate 1): the legacy structure refitted in the harness at K = 64 is at least as far
+  from the notebook formula on this stratum as A11k is, so that deficit comes with refitting in the harness rather
+  than with the new structure. (Heavy-tailed means; medians and counts in the table.)
+
+**From the re-check, carried to later steps**
+- **B15-1 (pre-existing):** a re-issue of the Stage-1 report on the machine of record would add an empty
+  `decisions.step0_parity: {}` (and `warnings: {}` if a control records a recovered warning), so the Stage-1 table of
+  record is not reproducible as it stands, and a later `stage2` / `a11p` re-issue would refuse. To be fixed before
+  any later Track A report re-issue there.
+- **B15-2:** an autouse test fixture that makes start-up, GPU jobs and writes under the machine directory fail in
+  `tests/test_run_m2a.py` (test-only; exact text in REVIEW 15.4).
+- **Rulings on three pre-existing failing tests (§23, item 13; incidents logged in REVIEW 15.5):** all strictly
+  fixture or environment matters, no production or tolerance defect; permitted changes written out (the approved-table
+  test reads the table of record from git at `b0c0f1c`; the git-state test may be skipped without a repository; the
+  curvature test is skipped without a GPU). None applied yet; they go with B15-1 and B15-2 in one housekeeping change
+  with its own re-check.
+
+**Next:** the θ-track build (PREREG §10, items B1–B9; B10 with E8 later) starts now; the teacher runs are being
+prepared; the PySR review resumes when the Fable allowance returns.
