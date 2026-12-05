@@ -1,0 +1,72 @@
+{
+ "name": "T2c_s0",
+ "step": 6000,
+ "skipped_loss": 0,
+ "skipped_grad": 0,
+ "selection": "last",
+ "selected_step": 6000,
+ "selected_val": 18.05179874987905,
+ "final_val": 18.05179874987905,
+ "final_val_ema": 18.051812149290257,
+ "best_val": 18.05179691697443,
+ "best_step": 3750,
+ "resumed_from": null,
+ "seconds": 49.19795632362366,
+ "config_hash": "ca6e06296357bc4b",
+ "config": {
+  "steps": 6000,
+  "lr": 0.001,
+  "lr_end": 0.0001,
+  "batch": 256,
+  "k_train": 64,
+  "fold": "iid",
+  "k_val": 64,
+  "eval_every": 250,
+  "selection": "last",
+  "ema_decay": 0.999,
+  "smooth": 0.0,
+  "weight_decay": 0.0,
+  "seed": 0,
+  "name": "T2c_s0",
+  "clip": 5.0,
+  "val_seed": 12345,
+  "val_batch": 128,
+  "fold_rng": "dedicated",
+  "deterministic": true
+ },
+ "model": "model.pt",
+ "model_sha256": "1aa2a5cc4c351903593f5a1d0193f338da3378a1d907cc65da4b847824fe2b76",
+ "finished_utc": "2026-12-05T13:47:29.773678+00:00",
+ "machine_tag": {
+  "id": "h200-g1056-97b197a7",
+  "fields": {
+   "cublas_workspace_config": null,
+   "cuda": "13.0",
+   "cudnn": 92400,
+   "deterministic": true,
+   "draw": "native",
+   "gpu_name": "NVIDIA H200",
+   "launch_grid": 1056,
+   "max_threads_per_sm": 2048,
+   "python": "3.13.12",
+   "sm_count": 132,
+   "tf32_cudnn": false,
+   "tf32_matmul": false,
+   "torch": "2.14.0+cu130"
+  },
+  "settings_sha8": "f03f136f"
+ },
+ "host_id": "d9e68da0aed7",
+ "weights_sha256": "6609c4259b9f45e64ff5d0a34223e211201eeb622332646ae4110088e81825a5",
+ "aux": {
+  "train_sha256": "d374558dfc47cdab8f12ce8301e6af925c20677d8ea6a4a4853e834e2ea16f91",
+  "train_shape": [
+   69783
+  ],
+  "val_sha256": "f9528f2c8b4555832c8b7cffdf95dcbfd73f991562059996d166c2748e42a551",
+  "val_shape": [
+   14950
+  ],
+  "dtype": "torch.float64"
+ }
+}

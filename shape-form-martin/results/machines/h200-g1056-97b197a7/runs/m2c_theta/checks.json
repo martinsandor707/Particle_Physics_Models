@@ -522,5 +522,441 @@
   "summary": "bulk max 7.6e-06 mean -1.5e-08; {'X1': 'failed', 'X2': 'failed', 'G-bulk': 'failed', 'G-region': 'failed'}",
   "utc": "2026-12-05T12:35:39+00:00",
   "smoke": false
+ },
+ "S10:T2_s0": {
+  "status": "passed",
+  "initial_sha256": "0c117726fa5c6d26733b3c57b84edf3059271f393cf96c838b0c90275ef3c774",
+  "mask": 1,
+  "seed": 0,
+  "u_gradient": {
+   "max_abs_grad_u_weights": 5.2797906391788274e-05,
+   "n_weights": 16,
+   "exactly_zero": false
+  },
+  "twin": "T2c_s0",
+  "twin_initial_sha256": "0c117726fa5c6d26733b3c57b84edf3059271f393cf96c838b0c90275ef3c774",
+  "equal_to_twin": true,
+  "order": "both arms of the pair built and compared before the first optimiser step of either (PREREG 3)",
+  "summary": "init 0c117726fa5c, twin T2c_s0 equal True, u-grad zero False",
+  "utc": "2026-12-05T13:45:44+00:00",
+  "smoke": false
+ },
+ "S10:T2c_s0": {
+  "status": "passed",
+  "initial_sha256": "0c117726fa5c6d26733b3c57b84edf3059271f393cf96c838b0c90275ef3c774",
+  "mask": 0,
+  "seed": 0,
+  "u_gradient": {
+   "max_abs_grad_u_weights": 0.0,
+   "n_weights": 16,
+   "exactly_zero": true
+  },
+  "twin": "T2_s0",
+  "twin_initial_sha256": "0c117726fa5c6d26733b3c57b84edf3059271f393cf96c838b0c90275ef3c774",
+  "equal_to_twin": true,
+  "order": "both arms of the pair built and compared before the first optimiser step of either (PREREG 3)",
+  "summary": "init 0c117726fa5c, twin T2_s0 equal True, u-grad zero True",
+  "utc": "2026-12-05T13:45:44+00:00",
+  "smoke": false
+ },
+ "S9:T2_s0": {
+  "status": "passed",
+  "k64_bit_identical": true,
+  "bulk_bit_identical": true,
+  "start": "T0_N_c0",
+  "summary": "step 0 vs T0_N_c0: K = 64 bit-identical True, bulk True",
+  "utc": "2026-12-05T13:45:46+00:00",
+  "smoke": false
+ },
+ "S12:T2_s0:before": {
+  "status": "passed",
+  "before": "10710fc24d8387e51420e23991dc305a3317488dfe35e0a64a70b3289d2c43f1",
+  "pinned": "10710fc24d8387e51420e23991dc305a3317488dfe35e0a64a70b3289d2c43f1",
+  "utc": "2026-12-05T13:45:46+00:00",
+  "smoke": false
+ },
+ "S12:T2_s0:after": {
+  "status": "passed",
+  "after": "10710fc24d8387e51420e23991dc305a3317488dfe35e0a64a70b3289d2c43f1",
+  "pinned": "10710fc24d8387e51420e23991dc305a3317488dfe35e0a64a70b3289d2c43f1",
+  "utc": "2026-12-05T13:46:35+00:00",
+  "smoke": false
+ },
+ "S14:T2_s0": {
+  "status": "passed",
+  "main": {
+   "fit_last_val": 18.04838913034037,
+   "registry_val_mean": 18.04838913034037,
+   "abs_diff": 0.0,
+   "passed": true
+  },
+  "ema": {
+   "fit_last_val": 18.048452727531508,
+   "registry_val_mean": 18.048452727531508,
+   "abs_diff": 0.0,
+   "passed": true
+  },
+  "utc": "2026-12-05T13:46:39+00:00",
+  "smoke": false
+ },
+ "S9:T2c_s0": {
+  "status": "passed",
+  "k64_bit_identical": true,
+  "bulk_bit_identical": true,
+  "start": "T0_N_c0",
+  "summary": "step 0 vs T0_N_c0: K = 64 bit-identical True, bulk True",
+  "utc": "2026-12-05T13:46:40+00:00",
+  "smoke": false
+ },
+ "S12:T2c_s0:before": {
+  "status": "passed",
+  "before": "10710fc24d8387e51420e23991dc305a3317488dfe35e0a64a70b3289d2c43f1",
+  "pinned": "10710fc24d8387e51420e23991dc305a3317488dfe35e0a64a70b3289d2c43f1",
+  "utc": "2026-12-05T13:46:40+00:00",
+  "smoke": false
+ },
+ "S12:T2c_s0:after": {
+  "status": "passed",
+  "after": "10710fc24d8387e51420e23991dc305a3317488dfe35e0a64a70b3289d2c43f1",
+  "pinned": "10710fc24d8387e51420e23991dc305a3317488dfe35e0a64a70b3289d2c43f1",
+  "utc": "2026-12-05T13:47:29+00:00",
+  "smoke": false
+ },
+ "S14:T2c_s0": {
+  "status": "passed",
+  "main": {
+   "fit_last_val": 18.05179874987905,
+   "registry_val_mean": 18.05179874987905,
+   "abs_diff": 0.0,
+   "passed": true
+  },
+  "ema": {
+   "fit_last_val": 18.051812149290257,
+   "registry_val_mean": 18.051812149290257,
+   "abs_diff": 0.0,
+   "passed": true
+  },
+  "utc": "2026-12-05T13:47:33+00:00",
+  "smoke": false
+ },
+ "S10:T2_s1": {
+  "status": "passed",
+  "initial_sha256": "4a0272fc10faed639bd0dfa4823813b346e9dcb090183a8c417b35beaea5dacc",
+  "mask": 1,
+  "seed": 1,
+  "u_gradient": {
+   "max_abs_grad_u_weights": 5.593239620793611e-05,
+   "n_weights": 16,
+   "exactly_zero": false
+  },
+  "twin": "T2c_s1",
+  "twin_initial_sha256": "4a0272fc10faed639bd0dfa4823813b346e9dcb090183a8c417b35beaea5dacc",
+  "equal_to_twin": true,
+  "order": "both arms of the pair built and compared before the first optimiser step of either (PREREG 3)",
+  "summary": "init 4a0272fc10fa, twin T2c_s1 equal True, u-grad zero False",
+  "utc": "2026-12-05T13:47:33+00:00",
+  "smoke": false
+ },
+ "S10:T2c_s1": {
+  "status": "passed",
+  "initial_sha256": "4a0272fc10faed639bd0dfa4823813b346e9dcb090183a8c417b35beaea5dacc",
+  "mask": 0,
+  "seed": 1,
+  "u_gradient": {
+   "max_abs_grad_u_weights": 0.0,
+   "n_weights": 16,
+   "exactly_zero": true
+  },
+  "twin": "T2_s1",
+  "twin_initial_sha256": "4a0272fc10faed639bd0dfa4823813b346e9dcb090183a8c417b35beaea5dacc",
+  "equal_to_twin": true,
+  "order": "both arms of the pair built and compared before the first optimiser step of either (PREREG 3)",
+  "summary": "init 4a0272fc10fa, twin T2_s1 equal True, u-grad zero True",
+  "utc": "2026-12-05T13:47:33+00:00",
+  "smoke": false
+ },
+ "S9:T2_s1": {
+  "status": "passed",
+  "k64_bit_identical": true,
+  "bulk_bit_identical": true,
+  "start": "T0_N_c1",
+  "summary": "step 0 vs T0_N_c1: K = 64 bit-identical True, bulk True",
+  "utc": "2026-12-05T13:47:34+00:00",
+  "smoke": false
+ },
+ "S12:T2_s1:before": {
+  "status": "passed",
+  "before": "d62d3edfbb6b9ef1cc07a205b2ee1766546f1530b7f7c01cd845712c52be05d7",
+  "pinned": "d62d3edfbb6b9ef1cc07a205b2ee1766546f1530b7f7c01cd845712c52be05d7",
+  "utc": "2026-12-05T13:47:34+00:00",
+  "smoke": false
+ },
+ "S12:T2_s1:after": {
+  "status": "passed",
+  "after": "d62d3edfbb6b9ef1cc07a205b2ee1766546f1530b7f7c01cd845712c52be05d7",
+  "pinned": "d62d3edfbb6b9ef1cc07a205b2ee1766546f1530b7f7c01cd845712c52be05d7",
+  "utc": "2026-12-05T13:48:23+00:00",
+  "smoke": false
+ },
+ "S14:T2_s1": {
+  "status": "passed",
+  "main": {
+   "fit_last_val": 18.048087985890366,
+   "registry_val_mean": 18.048087985890366,
+   "abs_diff": 0.0,
+   "passed": true
+  },
+  "ema": {
+   "fit_last_val": 18.04818167759822,
+   "registry_val_mean": 18.04818167759822,
+   "abs_diff": 0.0,
+   "passed": true
+  },
+  "utc": "2026-12-05T13:48:27+00:00",
+  "smoke": false
+ },
+ "S9:T2c_s1": {
+  "status": "passed",
+  "k64_bit_identical": true,
+  "bulk_bit_identical": true,
+  "start": "T0_N_c1",
+  "summary": "step 0 vs T0_N_c1: K = 64 bit-identical True, bulk True",
+  "utc": "2026-12-05T13:48:28+00:00",
+  "smoke": false
+ },
+ "S12:T2c_s1:before": {
+  "status": "passed",
+  "before": "d62d3edfbb6b9ef1cc07a205b2ee1766546f1530b7f7c01cd845712c52be05d7",
+  "pinned": "d62d3edfbb6b9ef1cc07a205b2ee1766546f1530b7f7c01cd845712c52be05d7",
+  "utc": "2026-12-05T13:48:28+00:00",
+  "smoke": false
+ },
+ "S12:T2c_s1:after": {
+  "status": "passed",
+  "after": "d62d3edfbb6b9ef1cc07a205b2ee1766546f1530b7f7c01cd845712c52be05d7",
+  "pinned": "d62d3edfbb6b9ef1cc07a205b2ee1766546f1530b7f7c01cd845712c52be05d7",
+  "utc": "2026-12-05T13:49:17+00:00",
+  "smoke": false
+ },
+ "S14:T2c_s1": {
+  "status": "passed",
+  "main": {
+   "fit_last_val": 18.05177659975645,
+   "registry_val_mean": 18.05177659975645,
+   "abs_diff": 0.0,
+   "passed": true
+  },
+  "ema": {
+   "fit_last_val": 18.05178102352946,
+   "registry_val_mean": 18.05178102352946,
+   "abs_diff": 0.0,
+   "passed": true
+  },
+  "utc": "2026-12-05T13:49:20+00:00",
+  "smoke": false
+ },
+ "S10:T3_s0": {
+  "status": "passed",
+  "initial_sha256": "6400b0a035144de5e77df7e2b354af1d4998cc7b840a7e0da72d1eed6909cd0e",
+  "mask": 1,
+  "seed": 0,
+  "u_gradient": {
+   "max_abs_grad_u_weights": 0.005239094607532024,
+   "n_weights": 32,
+   "exactly_zero": false
+  },
+  "twin": "T3c_s0",
+  "twin_initial_sha256": "6400b0a035144de5e77df7e2b354af1d4998cc7b840a7e0da72d1eed6909cd0e",
+  "equal_to_twin": true,
+  "order": "both arms of the pair built and compared before the first optimiser step of either (PREREG 3)",
+  "summary": "init 6400b0a03514, twin T3c_s0 equal True, u-grad zero False",
+  "utc": "2026-12-05T13:49:21+00:00",
+  "smoke": false
+ },
+ "S10:T3c_s0": {
+  "status": "passed",
+  "initial_sha256": "6400b0a035144de5e77df7e2b354af1d4998cc7b840a7e0da72d1eed6909cd0e",
+  "mask": 0,
+  "seed": 0,
+  "u_gradient": {
+   "max_abs_grad_u_weights": 0.0,
+   "n_weights": 32,
+   "exactly_zero": true
+  },
+  "twin": "T3_s0",
+  "twin_initial_sha256": "6400b0a035144de5e77df7e2b354af1d4998cc7b840a7e0da72d1eed6909cd0e",
+  "equal_to_twin": true,
+  "order": "both arms of the pair built and compared before the first optimiser step of either (PREREG 3)",
+  "summary": "init 6400b0a03514, twin T3_s0 equal True, u-grad zero True",
+  "utc": "2026-12-05T13:49:21+00:00",
+  "smoke": false
+ },
+ "S9:T3_s0": {
+  "status": "passed",
+  "k64_bit_identical": true,
+  "bulk_bit_identical": true,
+  "start": "T0_N_c0",
+  "summary": "step 0 vs T0_N_c0: K = 64 bit-identical True, bulk True",
+  "utc": "2026-12-05T13:49:21+00:00",
+  "smoke": false
+ },
+ "S14:T3_s0": {
+  "status": "passed",
+  "main": {
+   "fit_last_val": 18.038003753738657,
+   "registry_val_mean": 18.038003753738657,
+   "abs_diff": 0.0,
+   "passed": true
+  },
+  "ema": {
+   "fit_last_val": 18.038650272841437,
+   "registry_val_mean": 18.038650272841437,
+   "abs_diff": 0.0,
+   "passed": true
+  },
+  "utc": "2026-12-05T13:50:21+00:00",
+  "smoke": false
+ },
+ "S9:T3c_s0": {
+  "status": "passed",
+  "k64_bit_identical": true,
+  "bulk_bit_identical": true,
+  "start": "T0_N_c0",
+  "summary": "step 0 vs T0_N_c0: K = 64 bit-identical True, bulk True",
+  "utc": "2026-12-05T13:50:22+00:00",
+  "smoke": false
+ },
+ "S14:T3c_s0": {
+  "status": "passed",
+  "main": {
+   "fit_last_val": 18.05136162888645,
+   "registry_val_mean": 18.05136162888645,
+   "abs_diff": 0.0,
+   "passed": true
+  },
+  "ema": {
+   "fit_last_val": 18.051377742282522,
+   "registry_val_mean": 18.051377742282522,
+   "abs_diff": 0.0,
+   "passed": true
+  },
+  "utc": "2026-12-05T13:51:21+00:00",
+  "smoke": false
+ },
+ "S10:T2_s1_x2": {
+  "status": "passed",
+  "initial_sha256": "4a0272fc10faed639bd0dfa4823813b346e9dcb090183a8c417b35beaea5dacc",
+  "mask": 1,
+  "seed": 1,
+  "u_gradient": {
+   "max_abs_grad_u_weights": 5.593239620793611e-05,
+   "n_weights": 16,
+   "exactly_zero": false
+  },
+  "twin": "T2c_s1_x2",
+  "twin_initial_sha256": "4a0272fc10faed639bd0dfa4823813b346e9dcb090183a8c417b35beaea5dacc",
+  "equal_to_twin": true,
+  "order": "both arms of the pair built and compared before the first optimiser step of either (PREREG 3)",
+  "summary": "init 4a0272fc10fa, twin T2c_s1_x2 equal True, u-grad zero False",
+  "utc": "2026-12-05T13:51:22+00:00",
+  "smoke": false
+ },
+ "S10:T2c_s1_x2": {
+  "status": "passed",
+  "initial_sha256": "4a0272fc10faed639bd0dfa4823813b346e9dcb090183a8c417b35beaea5dacc",
+  "mask": 0,
+  "seed": 1,
+  "u_gradient": {
+   "max_abs_grad_u_weights": 0.0,
+   "n_weights": 16,
+   "exactly_zero": true
+  },
+  "twin": "T2_s1_x2",
+  "twin_initial_sha256": "4a0272fc10faed639bd0dfa4823813b346e9dcb090183a8c417b35beaea5dacc",
+  "equal_to_twin": true,
+  "order": "both arms of the pair built and compared before the first optimiser step of either (PREREG 3)",
+  "summary": "init 4a0272fc10fa, twin T2_s1_x2 equal True, u-grad zero True",
+  "utc": "2026-12-05T13:51:22+00:00",
+  "smoke": false
+ },
+ "S9:T2_s1_x2": {
+  "status": "passed",
+  "k64_bit_identical": true,
+  "bulk_bit_identical": true,
+  "start": "T0_N_c1",
+  "summary": "step 0 vs T0_N_c1: K = 64 bit-identical True, bulk True",
+  "utc": "2026-12-05T13:51:22+00:00",
+  "smoke": false
+ },
+ "S12:T2_s1_x2:before": {
+  "status": "passed",
+  "before": "d62d3edfbb6b9ef1cc07a205b2ee1766546f1530b7f7c01cd845712c52be05d7",
+  "pinned": "d62d3edfbb6b9ef1cc07a205b2ee1766546f1530b7f7c01cd845712c52be05d7",
+  "utc": "2026-12-05T13:51:22+00:00",
+  "smoke": false
+ },
+ "S12:T2_s1_x2:after": {
+  "status": "passed",
+  "after": "d62d3edfbb6b9ef1cc07a205b2ee1766546f1530b7f7c01cd845712c52be05d7",
+  "pinned": "d62d3edfbb6b9ef1cc07a205b2ee1766546f1530b7f7c01cd845712c52be05d7",
+  "utc": "2026-12-05T13:53:01+00:00",
+  "smoke": false
+ },
+ "S14:T2_s1_x2": {
+  "status": "passed",
+  "main": {
+   "fit_last_val": 18.04743098970241,
+   "registry_val_mean": 18.04743098970241,
+   "abs_diff": 0.0,
+   "passed": true
+  },
+  "ema": {
+   "fit_last_val": 18.047448472689627,
+   "registry_val_mean": 18.047448472689627,
+   "abs_diff": 0.0,
+   "passed": true
+  },
+  "utc": "2026-12-05T13:53:05+00:00",
+  "smoke": false
+ },
+ "S9:T2c_s1_x2": {
+  "status": "passed",
+  "k64_bit_identical": true,
+  "bulk_bit_identical": true,
+  "start": "T0_N_c1",
+  "summary": "step 0 vs T0_N_c1: K = 64 bit-identical True, bulk True",
+  "utc": "2026-12-05T13:53:05+00:00",
+  "smoke": false
+ },
+ "S12:T2c_s1_x2:before": {
+  "status": "passed",
+  "before": "d62d3edfbb6b9ef1cc07a205b2ee1766546f1530b7f7c01cd845712c52be05d7",
+  "pinned": "d62d3edfbb6b9ef1cc07a205b2ee1766546f1530b7f7c01cd845712c52be05d7",
+  "utc": "2026-12-05T13:53:05+00:00",
+  "smoke": false
+ },
+ "S12:T2c_s1_x2:after": {
+  "status": "passed",
+  "after": "d62d3edfbb6b9ef1cc07a205b2ee1766546f1530b7f7c01cd845712c52be05d7",
+  "pinned": "d62d3edfbb6b9ef1cc07a205b2ee1766546f1530b7f7c01cd845712c52be05d7",
+  "utc": "2026-12-05T13:54:44+00:00",
+  "smoke": false
+ },
+ "S14:T2c_s1_x2": {
+  "status": "passed",
+  "main": {
+   "fit_last_val": 18.051761546310374,
+   "registry_val_mean": 18.051761546310374,
+   "abs_diff": 0.0,
+   "passed": true
+  },
+  "ema": {
+   "fit_last_val": 18.051767944540067,
+   "registry_val_mean": 18.051767944540067,
+   "abs_diff": 0.0,
+   "passed": true
+  },
+  "utc": "2026-12-05T13:54:48+00:00",
+  "smoke": false
  }
 }
