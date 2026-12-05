@@ -2967,3 +2967,82 @@ left on 3 Dec: working tree as listed in §39, test-access log and the six prote
 written. The scratch folder had been wiped. Both Fable reviews were resumed with the scope of §39 (their interrupted
 computations are redone). The H200 was unreachable at that moment (VPN down; the user was asked to connect it): the
 reviewers do their local parts first and give no conditional GO for anything that needs the test copy.
+
+## 40. Both reviews in; θ job A and the PySR pilot targets on the H200 (5 Dec 2026)
+
+**Network note.** After the laptop's reboot the H200 was unreachable although the VPN was up: an unused Docker
+network on the laptop claimed an address range that contains the H200's address. The user removed that network; the
+orchestrator only diagnosed (read-only).
+
+### θ track and geometry arm
+
+**Review** (`results/m2c_theta/REVIEW.md`, Fable): GO for the commit of the build and the transfer fix, for the copy of
+the five files with `verify`, and for job A; **NO-GO for job B** until findings A1 (a guard set with an undecided
+guard was reported "passed") and A2 (the run of record of a rerun pair could mix a rerun with a non-converged
+original) are fixed and re-checked, and the user has confirmed the reading of the exploit rule X2 (A3). Rulings on
+the three ambiguous points of PREREG, made blind: (i) X2 — the three-valued distance rule, as built (needs the user,
+before job B); (ii) the θ-blind delta in the additivity table of §6.4 — stands as the one pre-registered exception
+(needs the user, before the report is used for Gate 2c); (iii) S1 extended to twins and benchmarks — accepted (no
+decision needed). Further findings B1–B7 go into the same change as A1 / A2 (an Opus worker is on it), B7 to the
+lock-file work.
+
+**Done under the user's approval H1 (§38):**
+- Commit `577cf34` (θ build, transfer fix, regenerated `transfer/` with the five files; `verify --source-machine
+  --carry-deferred`: 85 checks, 0 failures; the six protected files stayed mode 000).
+- Copy of **only the five files** of PREREG §7.1 (unpacked with "keep existing files"; none existed): all five
+  SHA-256 equal on the H200; clone clean; `make_transfer_package.py verify` there: 86 checks, 0 failures, the eight
+  deferred files absent.
+- **Job A** (`m2c_a`, clone at `577cf34`, 12:34–12:37 UTC, exit 0): frozen objects and pins verified; tables written
+  (node counts 545…546); checks S1 (10 of 10 bases bit-identical), S2–S8, S11 passed; S13 passed (the exploit probe
+  trips X1, X2, G-bulk and G-region, as required); 44 rows registered (22 per stage). Registry 207 → 251,
+  append-only; the other stages byte-identical. Results: commit `92314bf` (four of the five per-event acceptance
+  arrays stay on the H200, hashed in `tables.json`).
+
+**Preview of the zero-training primaries** (orchestrator's numpy recomputation from the copied per-event arrays
+against the frozen objects' registered arrays; validation, 10⁻⁴ nat, paired SE; **not the table of record** — the
+pre-registered table with its rules comes with job B's report). These rows have inputs (p, θ) or (p, θ, φ, entry
+position): they measure detector geometry and stand in tables of their own.
+
+| Row | Bulk-restricted (headline, n = 14,784) | Report metric (n = 14,950) |
+|---|---|---|
+| P1 Θ0 on the network (chains 0 / 1) | −600.5 ± 16.5 / −599.8 ± 16.5 | −636.4 ± 16.7 / −635.7 ± 16.7 |
+| P2 Θ0 on the closed form | −598.3 ± 16.4 / −599.4 ± 16.5 | −635.2 ± 16.6 / −636.5 ± 16.7 |
+| P5 geometry arm on the network | −946.2 ± 21.5 / −945.2 ± 21.5 | −991.4 ± 21.8 / −990.4 ± 21.7 |
+| P6 geometry arm on the closed form | −943.2 ± 21.4 / −944.6 ± 21.4 | −989.7 ± 21.6 / −991.3 ± 21.7 |
+| Θ1-diag (front face only), network | −2.2 ± 1.3 / −2.3 ± 1.3 | −2.2 ± 1.3 / −2.2 ± 1.3 |
+
+They reproduce the audit's stand-in values (§17.3: −598 / −634 for a Θ0-type arm, −948 / −993 for the geometry arm,
+−2.1 for the front face alone) on the frozen finalists and the machine of record.
+
+### PySR
+
+**Review** (`results/m3_sr/REVIEW.md`, Fable): GO for the pilot export on `k64_pair`; **NO-GO for any export on
+`k64_ens5`** until the script verifies every member's checkpoint hash against its registry row before unpickling
+(A2; with B1: all inputs). The teacher decomposition of the preparation is confirmed by independent recomputation;
+with the real teacher runs the recommendation is `k64_ens5` for Stage 1 and 2, `k64_pair` for the pilot and as
+cross-check, the constructed map dropped. Findings B2–B11 before the pilot, Stage 1 or the first refit; decisions for
+the user: the slicing of target (iii), which nearly flat constants are fixed in refits, the trajectory points, the
+tail reference without the detector-frame halo (`OPEN_DECISIONS.md`: S1–S4).
+
+**Done:** the test-only fix ruled in the review (A1: one test expected the placeholder preset; replaced exactly as
+ruled; PySR test selection on the laptop CPU: 317 passed). Commit `166726f`. **Pilot target export** on the H200
+(`sr_targets`, clone at `166726f`, 12:44–12:48 UTC, exit 0, 206 s, 1.87 GB peak host memory), under the user's
+authorization of 3 Dec: all 18 input checkpoints checked by hand before the start (the script does not verify them
+yet), the three inputs it does not record checked again afterwards; training split only; registry unchanged (251
+rows; the review's "207" predates job A); guard active; only the target folder written. The log matches the review's
+expectations: target (iii) 7,668 rows, null loss 2.30·10⁻³, seed-null / null 0.0996; target (i) 13 searched rows of
+22 (`s_lam`, `s_2`, `log_sp_sr` flagged weakly identified), `log_Rf` the only dead constant, both ridges kept as
+polynomials — **this is the row table of record; the rule is not changed after it**; radial rule in force
+`monotone_and_no_flattening` (largest slope −0.910); the anchor rises beyond z_90 in 2,059 cells. Record files in
+commit `f4e7ec6` (**its subject line is garbled** by a shell-quoting mistake of the orchestrator — it shows a code
+snippet; the body and the content are correct; history was not rewritten).
+
+**Pilot:** ready; waits for the user's explicit permission (`OPEN_DECISIONS.md`, P1). Run folder
+`results/m3_sr/P_pilot/` is git-ignored (review B9). The registered pilot (15 minutes in four chunks) is kept as
+reviewed; all commands run under the 4 GB cap.
+
+**Open work:** θ fixes for job B (Opus, running) → Fable re-check → job B. PySR export fixes A2, B1–B3, B10 and the
+pilot-command amendments B8 (Opus, to start after the pilot so that the pilot runs on unchanged files) → re-check →
+Stage-1 export on `k64_ens5` (after the user's decisions S1 and S3). Refit path B4 with the refit driver. The
+transfer manifest's count of `src/sfm/sr/*.py` must become 9 at its next `list` (the file `sr/anchor.py` is tracked
+since `166726f`).

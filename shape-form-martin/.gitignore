@@ -20,3 +20,6 @@ results/gates/gate0_checks/protected/
 # PySR smoke-test run directories and regenerated data (bulky; run snapshots hold absolute paths)
 results/m3_sr/smoke/runs/
 results/m3_sr/smoke/data/
+# PySR search run folders (pilot and later steps): the runner and PySR store absolute paths in them
+# (results/m3_sr/REVIEW.md, finding B9); a scrubbed evidence copy is committed instead
+results/m3_sr/P_pilot/
