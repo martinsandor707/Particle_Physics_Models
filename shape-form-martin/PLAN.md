@@ -2961,3 +2961,9 @@ origin file (its question 2). Those computations ended with the reviewers; any p
 folders is to be treated as incomplete. Nothing was running on the H200. The working tree is as listed in §39.
 **Until the user says so, nothing is resumed or started** — no reviewer, no worker, no H200 job. On the go-ahead:
 resume the two reviews (or restart them with the scope of §39), then the next actions of §39 in order.
+
+**Hold lifted, 5 Dec 2026, 13:05 CET** (user: "Continue where you left off, you have my go-ahead"). State found as
+left on 3 Dec: working tree as listed in §39, test-access log and the six protected files unchanged, no review file
+written. The scratch folder had been wiped. Both Fable reviews were resumed with the scope of §39 (their interrupted
+computations are redone). The H200 was unreachable at that moment (VPN down; the user was asked to connect it): the
+reviewers do their local parts first and give no conditional GO for anything that needs the test copy.
