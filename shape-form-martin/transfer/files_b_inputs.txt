@@ -9,6 +9,8 @@ shape-form-proton/results/particles/pion/new3_std.json
 shape-form-martin/results/m0_parity/val_event_number.npy
 shape-form-martin/results/m0_parity/abar_front.pt
 shape-form-martin/results/m0_parity/abar_front_back.pt
+shape-form-martin/cache/pion_s1_geometry_trainval.pt
+shape-form-martin/cache/pion_s1_geometry_trainval.json
 shape-form-martin/results/m2b_mlp/s1_seed11/model.pt
 shape-form-martin/results/m2b_mlp/s1_seed12/model.pt
 shape-form-martin/results/m2b_mlp/s1_seed13/model.pt

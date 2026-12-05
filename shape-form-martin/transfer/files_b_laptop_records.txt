@@ -49,3 +49,6 @@ shape-form-martin/results/gates/gate0_checks/val_grid144_new3_std_n3.npy
 shape-form-martin/results/gates/gate0_checks/val_grid144_new3_std_n4.npy
 shape-form-martin/results/gates/gate0_checks/val_grid144_new3_std_n5.npy
 shape-form-martin/results/gates/gate0_checks/val_grid144_new3_std_n6.npy
+shape-form-martin/results/m2c_theta/geometry/explore/train_columns.npz
+shape-form-martin/results/m2c_theta/geometry/arrays/abar_train.npz
+shape-form-martin/results/m2c_theta/geometry/arrays/abar_train_by_theta.npz

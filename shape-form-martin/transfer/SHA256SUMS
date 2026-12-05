@@ -1,14 +1,15 @@
-# SHA-256 of the H200 transfer package (group b), generated at commit 83ab7bd8d37f0a3731dccec2a93433384fb2df1e (2026-11-25T11:46:58+00:00) by make_transfer_package.py list.
+# SHA-256 of the H200 transfer package (group b), generated at commit bedb7cb2be5b43a98b2344c0fe3381ff29ccd062 (2026-12-05T12:32:50+00:00) by make_transfer_package.py list --carry-deferred.
 # Paths are repo-relative. Four sections; each is checked relative to its own DESTINATION ROOT on the H200,
 # and each header gives its list, phase, contents and the one-liner to run from <repo>/ on the H200.
 # Phase 'now': copy and check now. Phase 'AFTER GATE 2c': the DEFERRED files (the seven test-derived files and
 # the raw Parquet table, which contains the test events), copied to the H200 only after Gate 2c has passed;
 # before that, their absence is required (make_transfer_package.py verify).
-# On the laptop (all four lists at their live source paths), from <repo>/: sha256sum -c shape-form-martin/transfer/SHA256SUMS
+# On the laptop, from <repo>/, before Gate 2c: check the two 'now' sections only (the deferred files are not read before Gate 2c): sed -n '/^# BEGIN inputs$/,/^# END inputs$/p' shape-form-martin/transfer/SHA256SUMS | sha256sum -c; sed -n '/^# BEGIN laptop_records$/,/^# END laptop_records$/p' shape-form-martin/transfer/SHA256SUMS | sha256sum -c
 # shape-form-martin/cache/pion_s1_test.pt is hashed as an opaque byte stream; it stays unopened until the final evaluation after Gate 2c.
+# --carry-deferred: the 8 deferred SHA-256 values (sections 3 and 4) were carried over from the committed manifest at bedb7cb2be5b; this run did not open, read or hash those files (os.stat only).
 # No *.csv is listed.
 #
-# ---- section 1/4: inputs  (19 files, 389052272 bytes, files_b_inputs.txt)
+# ---- section 1/4: inputs  (21 files, 392446616 bytes, files_b_inputs.txt)
 #   phase: now
 #   holds: group b1 inputs needed now (no test-event content)
 #   destination root: <repo>/
@@ -26,6 +27,8 @@ a079bfdbfae28e9fffa4963c4f88a0df3618acff66e733bfa77b017d5d383a76  shape-form-pro
 3fc56682836e9f62f5a8351ed2f604ae5f29a0727875824cc09813b09b8c7392  shape-form-martin/results/m0_parity/val_event_number.npy
 e6650b9ba8220e5033d44a7ab9fc3ea6eda5dc6c9da60d603682f5f1e986cc2e  shape-form-martin/results/m0_parity/abar_front.pt
 292166d95e08ee4fec677ff000600a0bcd0d383f906289541b2d64af20980c28  shape-form-martin/results/m0_parity/abar_front_back.pt
+a82a31186d5e3964245e8ccb8b7685175f743e1a62f87c5be167ee8fe0b4220a  shape-form-martin/cache/pion_s1_geometry_trainval.pt
+5e044e5bd74e24a5d1f4b9cc2c172f33d8d9612fed56bdf42b67e45f817c9070  shape-form-martin/cache/pion_s1_geometry_trainval.json
 d8f6e94d04b89e5bca1d9473b547ab61f57cef962e9e56884363a15fc84d907c  shape-form-martin/results/m2b_mlp/s1_seed11/model.pt
 be1a67e11dc8171c4a620d167e5b84ac4eba13e49fa414417b0e1142955714f6  shape-form-martin/results/m2b_mlp/s1_seed12/model.pt
 5e8e7ef9f434550cf60e65e5a7363b8c198a97be2d4893977e8bbcc58a2a22f6  shape-form-martin/results/m2b_mlp/s1_seed13/model.pt
@@ -36,7 +39,7 @@ c0d23ad25b8a555bc9b1bef3429fef0e2704d7865af737e1207a19e6fbe3c1f2  shape-form-mar
 75de31f2540769f68f652979163684213f43e92066f0a6a03f926595ecf6b700  shape-form-martin/results/m2b_mlp/b0_seed0/model.pt
 # END inputs
 #
-# ---- section 2/4: laptop_records  (51 files, 5749702 bytes, files_b_laptop_records.txt)
+# ---- section 2/4: laptop_records  (54 files, 7299681 bytes, files_b_laptop_records.txt)
 #   phase: now
 #   holds: group b2 laptop records on validation (comparison only)
 #   destination root: <repo>/shape-form-martin/cache/laptop_records/
@@ -94,6 +97,9 @@ e35f0f74662b4c7a7b629c108fcf5e2d2eb85b51a7f7c85651a5d972c8d067e1  shape-form-mar
 62807dd0ae4c7c0293f57af85e743a3b9d54158761461938d1a8f2608a765973  shape-form-martin/results/gates/gate0_checks/val_grid144_new3_std_n4.npy
 3c753b679e2805c0c44659c52c966e0b0c3f25be5631fcfee30ae40d0c89d9c6  shape-form-martin/results/gates/gate0_checks/val_grid144_new3_std_n5.npy
 0fa899fc22274370fde38c0bde36d9d1ea646619112c391997a8f42100290e7c  shape-form-martin/results/gates/gate0_checks/val_grid144_new3_std_n6.npy
+ba4b16915c12e76f712cb3191d286c543386a1c09a84403ac1061faaedd62d3c  shape-form-martin/results/m2c_theta/geometry/explore/train_columns.npz
+be3b740b1c3c667241d1bc9a6335d21702fd50ed0e5443929844ab407ce5ee7f  shape-form-martin/results/m2c_theta/geometry/arrays/abar_train.npz
+33b6d6e5bad10545834f7853a9a55c0ae6fe621c08dc37d196af7ea75b5f62c0  shape-form-martin/results/m2c_theta/geometry/arrays/abar_train_by_theta.npz
 # END laptop_records
 #
 # ---- section 3/4: test_derived_inputs  (4 files, 2674031127 bytes, files_b_test_derived_inputs.txt)
@@ -102,6 +108,7 @@ e35f0f74662b4c7a7b629c108fcf5e2d2eb85b51a7f7c85651a5d972c8d067e1  shape-form-mar
 #   destination root: <repo>/
 #   copy:  rsync -a --files-from=shape-form-martin/transfer/files_b_test_derived_inputs.txt <repo>/ <user>@<h200>:<repo>/
 #   check: sed -n '/^# BEGIN test_derived_inputs$/,/^# END test_derived_inputs$/p' shape-form-martin/transfer/SHA256SUMS | sha256sum -c
+#   sha256: carried over from the committed manifest at bedb7cb2be5b, not re-hashed (computed from the files' bytes at 83ab7bd8d37f, 2026-11-25T11:46:58+00:00)
 # BEGIN test_derived_inputs
 92c060f0b218ffe2fed28609f9dab270c1c3458b9a7ebb482aa9efdece743eb1  shape-form-original/data/pion_standalone_N100000_M0_20GeV_reg_balanced_s1_v3.parquet
 14955929e0a6cfad42e43aa6fa81787a072d9f26d37c3054ef627faac4c9ec88  shape-form-martin/cache/pion_s1_test.pt
@@ -115,6 +122,7 @@ ab5dcf3828d0fd1968d64eae28250a99c835851c9bd7ef60e0c0dc6f595263a4  shape-form-mar
 #   destination root: <repo>/shape-form-martin/cache/laptop_records/
 #   copy:  rsync -a --files-from=shape-form-martin/transfer/files_b_test_derived_records.txt <repo>/ <user>@<h200>:<repo>/shape-form-martin/cache/laptop_records/
 #   check: (cd shape-form-martin/cache/laptop_records && sed -n '/^# BEGIN test_derived_records$/,/^# END test_derived_records$/p' ../../transfer/SHA256SUMS | sha256sum -c)
+#   sha256: carried over from the committed manifest at bedb7cb2be5b, not re-hashed (computed from the files' bytes at 83ab7bd8d37f, 2026-11-25T11:46:58+00:00)
 # BEGIN test_derived_records
 082a20e522830a371d1537f88b641808e67dc3321c5626fc792f1b5e79bb808d  shape-form-martin/results/m0_parity/mlp_test_nll.npy
 ffb37454a3de4523c2b71324e1e2585b278c9662cb1d7d9e6e78f6cd36f811f7  shape-form-martin/results/m0_parity/formula_test_nll.npy

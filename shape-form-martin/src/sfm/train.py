@@ -44,6 +44,14 @@ Resumability
     written the same way. Calling ``fit`` again returns the finished result (weights loaded) when the done-marker
     exists, resumes from the checkpoint otherwise; a checkpoint written with a different config (``config_hash``,
     all fields except ``out_dir`` and ``ckpt_every``) is refused.
+Per-event inputs (``aux``; M2C, results/m2c_theta/PREREG.md item B5)
+    ``fit(..., aux={"train": a_tr, "val": a_va})`` trains a conditioned model ``model(lnp, aux)``: one row of ``a_tr``
+    (``a_va``) per event of the training (validation) split, in storage order. The training step computes
+    ``logP = model(b.lnp, a_tr[idx])`` and the NLL through ``metric.event_nll`` with that precomputed log P; the
+    validation loop does the same with ``a_va`` on the batches of ``val_nll`` (storage order). The SHA-256 of both
+    arrays is stored in the checkpoint, ``model.pt`` and the done-marker, and a resume or a finished run with other
+    per-event inputs is refused. With ``aux=None`` (the default) none of this code runs: the theta-blind path is the
+    one above, unchanged (same operations, same files).
 Machine tag (``sfm.machine``)
     ``fit`` starts with the E10 checks (hard failure without CUDA - unless ``SFM_ALLOW_CPU=1`` is set explicitly, for
     CPU unit tests - and TF32 off) and stores the live machine tag (with ``deterministic`` = ``cfg.deterministic``)
@@ -79,7 +87,7 @@ import time
 from dataclasses import asdict, dataclass, field, fields
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Callable, Optional
+from typing import Callable, Mapping, Optional
 
 import numpy as np
 import torch
@@ -317,19 +325,65 @@ def _clone_state(model: torch.nn.Module) -> dict:
 
 
 def val_nll(model: torch.nn.Module, data, K: int = C.N_FOLD_EVAL, seed: int = 12345, batch: int = 128,
-            deterministic_sum: bool = True) -> np.ndarray:
+            deterministic_sum: bool = True, aux: Optional[torch.Tensor] = None) -> np.ndarray:
     """Per-event NLL with a fixed seed: the loop of ``common.test_nll`` (generator on the data's device, batches in
     storage order), in ``eval()`` mode under ``inference_mode``. Equal to ``common.test_nll(model, data, K)`` for data
-    on ``common.DEVICE`` (bit for bit inside ``deterministic()``); also works for data on another device."""
+    on ``common.DEVICE`` (bit for bit inside ``deterministic()``); also works for data on another device.
+    ``aux``: per-event inputs of a conditioned model (one row per event of ``data``): the map of a batch is
+    ``model(b.lnp, aux[idx])`` on the same batches; ``None`` = the theta-blind loop above."""
     was = model.training
     model.eval()
     try:
         with torch.inference_mode(), (metric.deterministic() if deterministic_sum else contextlib.nullcontext()):
             gen = torch.Generator(device=data.xyz.device).manual_seed(int(seed))
-            out = [metric.event_nll(model, b, data.box, int(K), gen)[0] for b in data.batches(int(batch))]
+            if aux is None:
+                out = [metric.event_nll(model, b, data.box, int(K), gen)[0] for b in data.batches(int(batch))]
+            else:
+                out = [metric.event_nll(model(b.lnp, aux[idx]), b, data.box, int(K), gen)[0]
+                       for idx, b in _indexed_batches(data, int(batch))]
         return torch.cat(out).cpu().numpy()
     finally:
         model.train(was)
+
+
+def _indexed_batches(data, size: int):
+    """(idx, data.batch(idx)) in storage order: the batches of ``Showers.batches(size)`` with their event indices."""
+    n = len(data)
+    order = torch.arange(n).to(data.off.device)
+    for s in range(0, n, size):
+        idx = order[s:s + size]
+        yield idx, data.batch(idx)
+
+
+def _aux_record(aux, train, val, device) -> tuple:
+    """Check the per-event inputs of a conditioned fit and move them to the data's device. Returns (train aux,
+    validation aux, record {"train_sha256", "val_sha256", "shape", "dtype"})."""
+    if not isinstance(aux, Mapping) or set(aux) != {"train", "val"}:
+        raise TypeError("fit: aux must be a mapping {'train': tensor, 'val': tensor} (one row per event)")
+    out = []
+    rec = {}
+    for split, data in (("train", train), ("val", val)):
+        a = torch.as_tensor(aux[split])
+        if a.ndim < 1 or len(a) != len(data):
+            raise ValueError(f"fit: aux['{split}'] has {len(a) if a.ndim else 0} rows, the {split} split has "
+                             f"{len(data)} events")
+        if not bool(torch.isfinite(a).all()):
+            raise ValueError(f"fit: aux['{split}'] has non-finite values")
+        h = hashlib.sha256(f"{a.dtype}|{tuple(a.shape)}|".encode() + a.detach().cpu().contiguous().numpy().tobytes())
+        rec[f"{split}_sha256"] = h.hexdigest()
+        rec[f"{split}_shape"] = list(a.shape)
+        out.append(a.to(device))
+    rec["dtype"] = str(out[0].dtype)
+    return out[0], out[1], rec
+
+
+def _check_aux_stored(stored: Optional[dict], given: Optional[dict], what: str) -> None:
+    """A conditioned fit is resumed / returned only with the same per-event inputs; a theta-blind fit never with
+    any (and a theta-blind checkpoint or result never for a conditioned call)."""
+    if (stored or None) != (given or None):
+        raise ConfigMismatch(f"{what}: stored per-event inputs {stored and {k: str(v)[:12] for k, v in stored.items()}}"
+                             f" differ from this call's {given and {k: str(v)[:12] for k, v in given.items()}}; use "
+                             "another name/out_dir")
 
 
 val_nll.__test__ = False
@@ -414,13 +468,15 @@ def _result_from_model_file(obj: dict, out: Path, model_path: Path, seconds: flo
 # The fit
 # ----------------------------------------------------------------------------------------------------------------------
 def fit(model: torch.nn.Module, train, val, config, *, meta: Optional[dict] = None, log: Optional[Callable] = print,
-        callback: Optional[Callable] = None) -> FitResult:
+        callback: Optional[Callable] = None, aux: Optional[Mapping] = None) -> FitResult:
     """Train ``model`` on ``train`` (a ``common.Showers``), monitor on ``val``; see the module docstring.
 
     meta      JSON-serialisable information stored in ``model.pt`` (e.g. the model factory spec for ``load_run``)
     log       callable for progress lines (default ``print``); every line is also appended to ``out_dir/fit.log``
     callback  ``callback(step, model)`` after every step (testing hook; an exception there interrupts the run
               exactly like a crash, leaving the last checkpoint behind)
+    aux       None (theta-blind model ``model(lnp)``), or {"train": tensor, "val": tensor} with one row per event of
+              each split for a conditioned model ``model(lnp, aux)`` (module docstring, "Per-event inputs")
     Returns a ``FitResult``; ``model`` holds the selected weights and is in ``eval()`` mode.
     """
     cfg = config if isinstance(config, FitConfig) else FitConfig.from_dict(dict(config))
@@ -436,6 +492,9 @@ def fit(model: torch.nn.Module, train, val, config, *, meta: Optional[dict] = No
     chash = cfg.hash()
     device = train.xyz.device
     model.to(device)
+    aux_tr = aux_va = aux_rec = None
+    if aux is not None:
+        aux_tr, aux_va, aux_rec = _aux_record(aux, train, val, device)
 
     # ---- finished run: load and return -------------------------------------------------------------------------------
     if done_path.exists():
@@ -444,6 +503,7 @@ def fit(model: torch.nn.Module, train, val, config, *, meta: Optional[dict] = No
             raise ConfigMismatch(f"{out}: finished run has config {done.get('config_hash')}, this call {chash}; "
                                  "use another name/out_dir")
         _check_machine(done.get("machine_tag"), mtag, f"{done_path} (finished run)")
+        _check_aux_stored(done.get("aux"), aux_rec, f"{done_path} (finished run)")
         if sha256_file(model_path) != done.get("model_sha256"):
             raise RuntimeError(f"{model_path}: SHA-256 differs from the done-marker")
         obj = torch.load(model_path, map_location=device, weights_only=False)
@@ -474,6 +534,7 @@ def fit(model: torch.nn.Module, train, val, config, *, meta: Optional[dict] = No
             raise ConfigMismatch(f"{ck_path}: checkpoint has config {ck['config_hash']}, this call {chash}; "
                                  "use another name/out_dir or delete the checkpoint")
         _check_machine(ck.get("machine_tag"), mtag, f"{ck_path} (checkpoint)")
+        _check_aux_stored(ck.get("aux"), aux_rec, f"{ck_path} (checkpoint)")
         model.load_state_dict(ck["model"])
         opt.load_state_dict(ck["optimizer"])
         sched.load_state_dict(ck["scheduler"])
@@ -500,16 +561,19 @@ def fit(model: torch.nn.Module, train, val, config, *, meta: Optional[dict] = No
     t_start = time.time() - st["seconds"]
 
     def save_checkpoint():
-        atomic_save({"config": cfg.result_dict(), "config_hash": chash, "model": _clone_state(model),
-                     "optimizer": opt.state_dict(), "scheduler": sched.state_dict(),
-                     "shuffle_gen": shuffle_gen.get_state(),
-                     "fold_gen": fold_gen.get_state() if fold_gen is not None else None,
-                     "ema": ({k: v.detach().clone() for k, v in ema.shadow.items()} if ema is not None else None),
-                     "rng": _rng_states(), "step": st["step"], "order": st["order"], "pos": st["pos"],
-                     "history": st["history"], "skipped_loss": st["skipped_loss"], "skipped_grad": st["skipped_grad"],
-                     "best": st["best"], "win_sum": float(win_sum), "win_n": st["win_n"],
-                     "seconds": time.time() - t_start, "saved_utc": datetime.now(timezone.utc).isoformat(),
-                     "machine_tag": mtag.to_dict(), "host_id": sfm_machine.host_id()}, ck_path)
+        ck_obj = {"config": cfg.result_dict(), "config_hash": chash, "model": _clone_state(model),
+                  "optimizer": opt.state_dict(), "scheduler": sched.state_dict(),
+                  "shuffle_gen": shuffle_gen.get_state(),
+                  "fold_gen": fold_gen.get_state() if fold_gen is not None else None,
+                  "ema": ({k: v.detach().clone() for k, v in ema.shadow.items()} if ema is not None else None),
+                  "rng": _rng_states(), "step": st["step"], "order": st["order"], "pos": st["pos"],
+                  "history": st["history"], "skipped_loss": st["skipped_loss"], "skipped_grad": st["skipped_grad"],
+                  "best": st["best"], "win_sum": float(win_sum), "win_n": st["win_n"],
+                  "seconds": time.time() - t_start, "saved_utc": datetime.now(timezone.utc).isoformat(),
+                  "machine_tag": mtag.to_dict(), "host_id": sfm_machine.host_id()}
+        if aux_rec is not None:
+            ck_obj["aux"] = aux_rec
+        atomic_save(ck_obj, ck_path)
 
     def note_skip(kind: str):
         st[kind] += 1
@@ -519,12 +583,13 @@ def fit(model: torch.nn.Module, train, val, config, *, meta: Optional[dict] = No
               f"batch skipped (skipped so far: loss {st['skipped_loss']}, gradient {st['skipped_grad']})")
 
     def validate_now():
-        v = float(np.mean(val_nll(model, val, cfg.k_val, cfg.val_seed, cfg.val_batch), dtype=np.float64))
+        v = float(np.mean(val_nll(model, val, cfg.k_val, cfg.val_seed, cfg.val_batch, aux=aux_va), dtype=np.float64))
         v_ema = None
         if ema is not None:
             live = _clone_state(model)
             model.load_state_dict(ema.state(model))
-            v_ema = float(np.mean(val_nll(model, val, cfg.k_val, cfg.val_seed, cfg.val_batch), dtype=np.float64))
+            v_ema = float(np.mean(val_nll(model, val, cfg.k_val, cfg.val_seed, cfg.val_batch, aux=aux_va),
+                                  dtype=np.float64))
             model.load_state_dict(live)
         return v, v_ema
 
@@ -537,7 +602,11 @@ def fit(model: torch.nn.Module, train, val, config, *, meta: Optional[dict] = No
             idx = st["order"][st["pos"] * cfg.batch:(st["pos"] + 1) * cfg.batch].to(train.off.device)
             st["pos"] += 1
             b = train.batch(idx)
-            nll, logP = metric.event_nll(model, b, train.box, cfg.k_train, fold_gen, fold=cfg.fold)
+            if aux_tr is None:
+                nll, logP = metric.event_nll(model, b, train.box, cfg.k_train, fold_gen, fold=cfg.fold)
+            else:                                                       # conditioned model: map from (ln p, aux)
+                nll, logP = metric.event_nll(model(b.lnp, aux_tr[idx]), b, train.box, cfg.k_train, fold_gen,
+                                             fold=cfg.fold)
             loss = nll.mean()
             if cfg.smooth:
                 loss = loss + cfg.smooth * ((logP[:, 2:] - 2 * logP[:, 1:-1] + logP[:, :-2]) ** 2).mean()
@@ -607,11 +676,15 @@ def fit(model: torch.nn.Module, train, val, config, *, meta: Optional[dict] = No
            "history": hist, "summary": summary, "meta": copy.deepcopy(meta) if meta else {},
            "saved_utc": datetime.now(timezone.utc).isoformat(), "machine_tag": mtag.to_dict(),
            "host_id": sfm_machine.host_id()}
+    if aux_rec is not None:
+        obj["aux"] = aux_rec
     atomic_save(obj, model_path)
     done = {**summary, "config_hash": chash, "config": cfg.result_dict(), "model": MODEL_FILE,
             "model_sha256": sha256_file(model_path), "finished_utc": datetime.now(timezone.utc).isoformat(),
             "machine_tag": mtag.to_dict(), "host_id": sfm_machine.host_id(),
             "weights_sha256": _weights_sha256(sel_state)}
+    if aux_rec is not None:
+        done["aux"] = aux_rec
     atomic_write_json(done, done_path)
     model.load_state_dict(sel_state)
     model.eval()

@@ -49,6 +49,21 @@ What ``evaluate`` does
        tag, the SHA-256 of the benchmark arrays paired with, git commit (and whether the tree was dirty), host,
        timestamp, the array's SHA-256.
 
+Conditioned maps (M2C; results/m2c_theta/PREREG.md section 4.1, build item B6)
+    ``evaluate_conditioned`` is the only writer of rows of the stages ``m2c_theta`` / ``m2c_geom`` (and of their smoke
+    stages ``m2c_theta_smoke`` / ``m2c_geom_smoke``). It scores per-batch maps ``make_logP(b, idx)`` - a model with
+    inputs (p, theta), or a zero-training map that also uses phi and the entry position - on the fold points of
+    ``common.test_nll`` with ``sfm.metric`` (``sfm.conditioned.score_maps``; check S1 certifies the same bits), and
+    stores, tagged with the input label (points field ``inputs``): the report metric (K = 64), the bulk metric on the
+    stratum zb >= 1221 mm, K = 1024, the hit-term classes of G-region (with ``behind`` and ``flagged_star``), the
+    normalisation term and the mass monitors. Its row carries ``inputs``, ``base`` and the table hashes and NO
+    theta-blind delta (no ``vs_mlp`` / ``vs_formula``): deltas of these rows are formed by the M2C report, and against
+    a frozen base only through ``sfm.provenance.cross_boundary_delta``.
+    The theta-blind entry points refuse conditioned rows and models (``ConditionedRefused``): ``evaluate`` (a
+    conditioned stage, or a model that needs per-event inputs), ``registered_row`` and ``row_array`` (a conditioned
+    row, unless ``conditioned=True`` is passed to ``registered_row``), ``select_1se`` and ``table`` (which lists the
+    theta-blind rows by default). Conditioned arrays are read with ``conditioned_row_array``.
+
 Nothing here opens the test split; ``check_validation`` makes it impossible to score one through this module.
 """
 from __future__ import annotations
@@ -82,7 +97,8 @@ __all__ = ["NotValidationSet", "NoReferenceSet", "UntaggedRow", "ReferenceSetNot
            "RefSet", "fingerprint", "validation_reference", "load_validation", "check_validation", "evaluate",
            "read_registry", "table", "select_1se", "latest", "row_stream_id", "live_stream", "reference_set",
            "create_reference_set", "registered_row", "row_array", "BENCHMARKS", "ZB_STRATUM_MM", "K_GUARD",
-           "ROW_SCHEMA", "VAL_EVENT_NUMBER_FILE"]
+           "ROW_SCHEMA", "VAL_EVENT_NUMBER_FILE", "ConditionedRefused", "CONDITIONED_STAGES", "is_conditioned_row",
+           "evaluate_conditioned", "conditioned_row_array", "conditioned_points"]
 
 EXPECTED_VAL_EVENTS = 14950
 BENCHMARKS = ("mlp", "formula")
@@ -97,6 +113,20 @@ METRIC_OF_RECORD = "common.test_nll (unmodified), K=64, CUDA generator seed 1234
 VAL_EVENT_NUMBER_FILE = paths.MARTIN_DIR / "results" / "m0_parity" / "val_event_number.npy"   # an input (b1)
 REFSET_FILE = "refset.json"
 _NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.+-]*$")
+# M2C (PREREG 4.1, B6): the stages whose rows only evaluate_conditioned writes, and the input labels of each
+_THETA_LABELS = ("p,theta",)
+_GEOM_LABELS = ("p,theta,phi,origin", "p,theta,phi,zb", "p,theta,phi")
+CONDITIONED_STAGES = {"m2c_theta": _THETA_LABELS, "m2c_geom": _GEOM_LABELS,
+                      "m2c_theta_smoke": _THETA_LABELS, "m2c_geom_smoke": _GEOM_LABELS}
+METRIC_CONDITIONED = ("sfm.metric.event_nll_multi on the fold points of common.test_nll (K = 64, CUDA generator seed "
+                      "12345, batch 128, storage order) inside sfm.metric.deterministic() and torch.inference_mode(), "
+                      "per-batch conditioned maps (sfm.conditioned.score_maps); identical bits to common.test_nll for a "
+                      "map equal to a model's own output (check S1)")
+
+
+class ConditionedRefused(PermissionError):
+    """A conditioned row, array or model (inputs beyond ln p; M2C) reached a theta-blind entry point of the registry,
+    or a theta-blind one reached ``evaluate_conditioned``."""
 
 
 class NotValidationSet(PermissionError):
@@ -279,6 +309,23 @@ def _config_hash(cfg) -> Optional[str]:
 
 def _count_params(model) -> int:
     return int(model.n_params()) if hasattr(model, "n_params") else sum(p.numel() for p in model.parameters())
+
+
+def _needs_aux(model) -> bool:
+    from .conditioned import needs_aux                     # lazy: the theta-blind path imports nothing new
+    return needs_aux(model)
+
+
+def is_conditioned_row(r: Mapping) -> bool:
+    """A row of a conditioned map (M2C): a conditioned stage, the flag ``conditioned`` or an input label beyond ln p."""
+    return bool(r.get("stage") in CONDITIONED_STAGES or r.get("conditioned")
+                or (r.get("inputs") not in (None, provenance.THETA_BLIND_INPUTS)))
+
+
+def _refuse_conditioned(r: Mapping, where: str) -> None:
+    if is_conditioned_row(r):
+        raise ConditionedRefused(f"{where}: {r.get('stage')}/{r.get('name')} is a conditioned row (inputs "
+                                 f"{r.get('inputs')!r}); theta-blind tables, selections and deltas never read it")
 
 
 def _paired_dict(p: stats.Paired) -> dict:
@@ -657,6 +704,12 @@ def evaluate(model, name: str, stage: str, val_set, meta: Optional[Mapping] = No
         raise ValueError("replace=True is not supported: tagged arrays are never overwritten (use another run name)")
     if _ignored.get("bench_models") is not None:
         raise TypeError("bench_models is no longer accepted: benchmark arrays come only from the reference set")
+    if stage in CONDITIONED_STAGES:
+        raise ConditionedRefused(f"evaluate: stage {stage!r} holds conditioned rows (M2C); they are written by "
+                                 "evaluate_conditioned only")
+    if _needs_aux(model):
+        raise ConditionedRefused(f"evaluate: {stage}/{name} is a conditioned model (it needs per-event inputs beyond "
+                                 "ln p); common.test_nll takes forward(lnp) only - use evaluate_conditioned")
     sfm_machine.startup("registry.evaluate")
     env = env or RegistryEnv()
     _check_name(name, "name")
@@ -727,6 +780,153 @@ def evaluate(model, name: str, stage: str, val_set, meta: Optional[Mapping] = No
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+# evaluate_conditioned (M2C)
+# ----------------------------------------------------------------------------------------------------------------------
+def conditioned_points(ref_fp: str, grid, kind: str, inputs: str, subset: Optional[str] = None) -> dict:
+    """Points tag of a conditioned array: the tag of ``kind`` ("k64", "k1024", "bulk_zb1221") with the field
+    ``inputs``; ``subset`` replaces the subset (hit classes "g_region:<class>", monitors "mass:<name>")."""
+    p = dict(_points(ref_fp, grid, kind))
+    if subset is not None:
+        p["subset"] = subset
+    out = provenance.points_tag(grid=p["grid"], K=p["K"], split_fingerprint=p["split_fingerprint"], seed=p["seed"],
+                                batch=p["batch"], fold=p["fold"], split=p["split"], subset=p["subset"],
+                                chunk=p.get("chunk"), bulk=p.get("bulk"), inputs=inputs)
+    if not provenance.is_conditioned(out):
+        raise ConditionedRefused(f"conditioned_points: {inputs!r} is the theta-blind input label")
+    return out
+
+
+def evaluate_conditioned(make_logP: Callable, name: str, stage: str, val_set, *, inputs: str, base: Mapping,
+                         tables: Mapping, k: int, meta: Optional[Mapping] = None, full: bool = True,
+                         model=None, hit_masks: Optional[Mapping] = None, env: Optional[RegistryEnv] = None,
+                         reference: Optional[ValidationReference] = None) -> dict:
+    """Score a conditioned map on the validation split, store its tagged arrays, append one row (PREREG 4.1, B6).
+
+    make_logP(b, idx) -> log P (B, N_Z, N_R): the map of the batch ``b`` whose events are the validation positions
+              ``idx`` (numpy); called on the batches of the report metric (all events), of the bulk metric (the
+              stratum zb >= 1221 mm, batches of that subset) and, with ``full``, of K = 1024
+    inputs    the input label: "p,theta" (stages m2c_theta[_smoke]) or one of "p,theta,phi,origin",
+              "p,theta,phi,zb", "p,theta,phi" (m2c_geom[_smoke])
+    base      {"name", "stage", "chain", ...}: the frozen object the map is built on (recorded)
+    tables    {name: SHA-256} of the tables the map uses (recorded)
+    k         fitted constants (PREREG 4.5: the base's plus the arm's trained ones; the tables hold none)
+    meta      seed, config / config_hash, checkpoint (path; hashed), notes, trained_on, other keys -> extra
+    model     the module behind the map, if any (its weights are hashed into the row)
+    hit_masks ``sfm.conditioned.hit_class_masks`` of the validation split (computed here if None)
+    Stored (tagged with ``inputs``): val_nll (K = 64), val_bulk_zb1221, val_nll_k1024 (``full``), g_region_<class>
+    for the classes of ``sfm.conditioned.HIT_CLASSES`` and the normalisation term, mass_<monitor>. The row holds no
+    theta-blind delta. Non-finite report-metric values raise FloatingPointError (nothing is written)."""
+    from . import conditioned as cond
+    from .models.dist_factory import acceptance_template as _stored_template
+    if stage not in CONDITIONED_STAGES:
+        raise ConditionedRefused(f"evaluate_conditioned: {stage!r} is not a conditioned stage "
+                                 f"({sorted(CONDITIONED_STAGES)})")
+    if inputs not in CONDITIONED_STAGES[stage]:
+        raise ConditionedRefused(f"evaluate_conditioned: input label {inputs!r} does not belong to stage {stage!r} "
+                                 f"(allowed {CONDITIONED_STAGES[stage]})")
+    sfm_machine.startup("registry.evaluate_conditioned")
+    env = env or RegistryEnv()
+    _check_name(name, "name")
+    _check_name(stage, "stage")
+    meta = dict(meta or {})
+    st = live_stream(env, reference)
+    ref, m, pts = st["reference"], st["machine"], st["points"]
+    val = check_validation(val_set, ref)
+    if val.xyz.device.type != torch.device(C.DEVICE).type:
+        raise ValueError(f"the validation set must be on common.DEVICE ({C.DEVICE})")
+    rs = reference_set(env, stream=st)                                  # the stream must be licensed by parity
+    fp, grid = pts["split_fingerprint"], pts["grid"]
+    zb = val.ev["zb"].detach().cpu().numpy()
+    idx_s = np.flatnonzero(zb >= ZB_STRATUM_MM)
+    r64 = cond.score_maps(make_logP, val, K=EVAL_K, seed=EVAL_SEED, batch=EVAL_BATCH, keep_hits=True, monitors=True)
+    nll = r64["nll"]
+    if nll.shape != (len(val),):
+        raise RuntimeError(f"score_maps returned shape {nll.shape}")
+    if not np.isfinite(nll).all():
+        raise FloatingPointError(f"{int((~np.isfinite(nll)).sum())} non-finite per-event validation NLL(s)")
+    sub = val.subset(torch.as_tensor(idx_s, device=val.off.device))
+    rb = cond.score_maps(make_logP, sub, idx_s, K=EVAL_K, seed=EVAL_SEED, batch=EVAL_BATCH,
+                         bulk=metric.Bulk(**BULK_SPEC))
+    r1k = (cond.score_maps(make_logP, val, K=K_GUARD, seed=EVAL_SEED, batch=EVAL_BATCH, chunk=GUARD_CHUNK)
+           if full else None)
+    if hit_masks is None:
+        hit_masks = cond.hit_class_masks(val.to("cpu"), _stored_template("stored", "cpu"))
+    terms = cond.hit_terms(r64["hit"], r64["weight_sum"], r64["log_mass"], hit_masks)
+
+    run_dir = provenance.run_scores_dir(env.results_dir, stage, name, m.id, pts)
+    label = f"{stage}/{name}"
+
+    def save(fname, values, kind, subset=None, lab=""):
+        ta = provenance.save_tagged(run_dir / fname, values, conditioned_points(fp, grid, kind, inputs, subset), m,
+                                    label=f"{label}{lab}", extra={"inputs": inputs})
+        return {"path": os.path.relpath(ta.path, env.results_dir), "sha256": ta.sha256}, ta
+    arrays = {}
+    arrays["k64"], nll_t = save("val_nll.npy", nll, "k64")
+    arrays["bulk_zb1221"], _ = save("val_bulk_zb1221.npy", rb["nll"], "bulk_zb1221", lab=":bulk_zb1221")
+    if r1k is not None:
+        arrays["k1024"], _ = save("val_nll_k1024.npy", r1k["nll"], "k1024", lab=":k1024")
+    arrays["parts"] = {c: save(f"g_region_{c}.npy", a, "k64", f"g_region:{c}", f":g_region:{c}")[0]
+                       for c, a in terms.items()}
+    arrays["monitors"] = {k_: save(f"mass_{k_}.npy", a, "k64", f"mass:{k_}", f":mass:{k_}")[0]
+                          for k_, a in r64["monitors"].items()}
+    recon = sum(terms[c] for c in ("flagged", "inner")) + terms["normalisation"]
+    resid = float(np.abs(recon - nll.astype(np.float64)).max())
+    ckpt = meta.get("checkpoint")
+    bulk_ok = np.isfinite(rb["nll"])
+    row = {"name": name, "stage": stage, "schema": ROW_SCHEMA, "conditioned": True, "inputs": inputs,
+           "base": dict(base), "tables": dict(tables), "k": int(k), "C": None,
+           "n_events": int(len(nll)), "val_mean": float(np.mean(nll, dtype=np.float64)),
+           "bulk": {"stratum": f"zb >= {ZB_STRATUM_MM:g} mm", "spec": dict(BULK_SPEC), "n": int(len(idx_s)),
+                    "n_nan": int((~bulk_ok).sum()),
+                    "mean": float(np.mean(rb["nll"][bulk_ok], dtype=np.float64)) if bulk_ok.any() else None},
+           "val_mean_k1024": float(np.mean(r1k["nll"], dtype=np.float64)) if r1k is not None else None,
+           "arrays": arrays, "decomposition_residual_max": resid,
+           "seed": meta.get("seed"),
+           "config_hash": meta.get("config_hash") or _config_hash(meta.get("config")),
+           "checkpoint": paths.portable(ckpt) if ckpt else None,
+           "checkpoint_sha256": _sha256_file(Path(ckpt)) if ckpt else None,
+           "weights_sha256": provenance.weights_sha256(model.state_dict()) if model is not None else None,
+           "val_nll_path": arrays["k64"]["path"], "val_nll_sha256": arrays["k64"]["sha256"],
+           "metric": METRIC_CONDITIONED, "common_py_sha256": provenance.sha256_file(paths.MARTIN_DIR / "common.py"),
+           "stream": {"stream_id": st["stream_id"], "points_id": provenance.points_id(pts), "points": pts,
+                      "machine_id": m.id, "machine": m.fields},
+           "trained_on": meta.get("trained_on") or "zero training (no fitted parameter)",
+           "scored_on": {"machine_id": m.id, "host_id": sfm_machine.host_id()},
+           "refset": {"dir": os.path.relpath(rs.dir, env.results_dir), "refset_json_sha256": rs.manifest_sha256},
+           "device": str(C.DEVICE), "torch": torch.__version__, "git": sfm_machine.git_state(),
+           "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"), "notes": meta.get("notes"),
+           "extra": {k_: v for k_, v in meta.items() if k_ not in _META_KEYS} or None}
+    _append(row, env.registry_path)
+    return row
+
+
+def conditioned_row_array(r: Mapping, kind: str = "k64", results_dir: Optional[Path] = None) -> TaggedArray:
+    """A tagged array of a conditioned row: "k64", "bulk_zb1221", "k1024", "part:<class>" (incl. "part:normalisation")
+    or "monitor:<name>"; checked against the row's SHA-256, its machine and its input label."""
+    if not is_conditioned_row(r):
+        raise ConditionedRefused(f"conditioned_row_array: {r.get('stage')}/{r.get('name')} is a theta-blind row")
+    results_dir = Path(results_dir) if results_dir else paths.OUT_RESULTS
+    a = r.get("arrays") or {}
+    if kind.startswith("part:"):
+        ent = (a.get("parts") or {}).get(kind[5:])
+    elif kind.startswith("monitor:"):
+        ent = (a.get("monitors") or {}).get(kind[8:])
+    else:
+        ent = a.get(kind)
+    if not ent:
+        raise KeyError(f"{r.get('stage')}/{r.get('name')}: no {kind} array in the row")
+    s = r["stream"]
+    ta = provenance.load_tagged(results_dir / ent["path"], expect_machine_id=s["machine_id"],
+                                label=f"{r['stage']}/{r['name']}:{kind}")
+    if ta.sha256 != ent["sha256"]:
+        raise RuntimeError(f"{ent['path']}: content differs from the registry row (SHA-256)")
+    if provenance.inputs_of(ta) != r.get("inputs"):
+        raise MixedTags(f"{ent['path']}: input label {provenance.inputs_of(ta)!r} differs from the row's "
+                        f"{r.get('inputs')!r}")
+    return ta
+
+
+# ----------------------------------------------------------------------------------------------------------------------
 # Reading
 # ----------------------------------------------------------------------------------------------------------------------
 def read_registry(path: Optional[Path] = None, strict: bool = True) -> list:
@@ -771,12 +971,17 @@ def latest(rows: Sequence[dict], stream: Optional[str] = "__all__") -> list:
 
 
 def registered_row(stage: str, name: str, *, stream_id: str, ckpt=None, need_guards: bool = False,
-                   path: Optional[Path] = None) -> Optional[dict]:
+                   path: Optional[Path] = None, conditioned: bool = False) -> Optional[dict]:
     """The latest row of (stage, name) on the stream ``stream_id`` [with this checkpoint's SHA-256] [with guards]
     (spec point 11). Rows of other streams - and the untagged laptop rows - never match (``stream_id=None`` is
-    refused: review C5)."""
+    refused: review C5). A conditioned row (M2C) is returned only with ``conditioned=True`` (otherwise
+    ``ConditionedRefused``), and with ``conditioned=True`` only a conditioned row is returned."""
     if not stream_id:
         raise ValueError("registered_row needs a stream id (untagged laptop rows are never 'registered' here)")
+    if conditioned and stage not in CONDITIONED_STAGES:
+        raise ConditionedRefused(f"registered_row(conditioned=True): {stage!r} is not a conditioned stage")
+    if not conditioned and stage in CONDITIONED_STAGES:
+        raise ConditionedRefused(f"registered_row: {stage!r} is a conditioned stage (pass conditioned=True)")
     want = None
     if ckpt is not None:
         if not Path(ckpt).exists():
@@ -791,6 +996,11 @@ def registered_row(stage: str, name: str, *, stream_id: str, ckpt=None, need_gua
         if need_guards and not r.get("guards"):
             continue
         found = r
+    if found is not None:
+        if conditioned and not is_conditioned_row(found):
+            raise ConditionedRefused(f"registered_row: {stage}/{name} is not a conditioned row")
+        if not conditioned:
+            _refuse_conditioned(found, "registered_row")
     return found
 
 
@@ -802,6 +1012,7 @@ def row_array(r: Mapping, results_dir: Optional[Path] = None, kind: str = "k64")
     if sid is None:
         raise UntaggedRow(f"{r.get('stage')}/{r.get('name')} ({r.get('timestamp')}): untagged registry row (laptop "
                           "record, schema 1); it is never used in a delta")
+    _refuse_conditioned(r, "row_array")
     s = r["stream"]
     if kind == "k64":
         rel, sha = r["val_nll_path"], r["val_nll_sha256"]
@@ -820,9 +1031,12 @@ def row_array(r: Mapping, results_dir: Optional[Path] = None, kind: str = "k64")
 
 def table(path: Optional[Path] = None, stage: Optional[str] = None, latest_only: bool = True,
           stream: Optional[str] = "__all__"):
-    """Registry as a flat ``pandas.DataFrame`` (one row per entry; latest per (stage, name, stream) by default)."""
+    """Registry as a flat ``pandas.DataFrame`` (one row per entry; latest per (stage, name, stream) by default).
+    Theta-blind rows only: a conditioned stage is refused and conditioned rows (M2C) are never listed here."""
     import pandas as pd
-    rows = read_registry(path)
+    if stage in CONDITIONED_STAGES:
+        raise ConditionedRefused(f"table: {stage!r} is a conditioned stage; its rows are reported by the M2C report")
+    rows = [r for r in read_registry(path) if not is_conditioned_row(r)]
     if latest_only:
         rows = latest(rows, stream)
     elif stream != "__all__":
@@ -873,6 +1087,8 @@ def select_1se(names: Optional[Sequence[str]] = None, stage: Optional[str] = Non
                 raise KeyError(f"not in the registry (on a tagged stream): {sorted(want - found)}")
     if not rows:
         raise ValueError("select_1se: no registry entries selected")
+    for r in rows:                                      # M2C: the theta finalist rule has its own selection
+        _refuse_conditioned(r, "select_1se")
     sids = {row_stream_id(r) for r in rows}
     if None in sids:
         raise UntaggedRow("select_1se: untagged (laptop) rows cannot be selected")

@@ -31,6 +31,17 @@ Locations (``R`` = ``paths.OUT_RESULTS``: ``$SFM_OUT_ROOT/shape-form-martin/resu
     machine directory copied back cannot collide with them. There is NO fallback from a tagged location to an
     untagged one. Paths inside rows are relative to R, so they resolve on the laptop after the copy-back.
 
+Conditioned arrays (M2C; results/m2c_theta/PREREG.md section 4.1, check S8 iv, build item B6)
+    An array of a map that knows more than ln p carries the points-tag field ``inputs`` ("p,theta" for the theta
+    track, "p,theta,phi,origin" / "p,theta,phi,zb" / "p,theta,phi" for the geometry arm). Theta-blind arrays carry no
+    such field (``inputs_of`` reads it as "p"), so every existing tag, points id and sidecar is unchanged.
+    ``check_pairable`` (hence ``paired_delta`` / ``paired_difference``) refuses to pair a conditioned array with a
+    theta-blind one; two conditioned arrays pair whatever their input labels (they share the conditioned tables only).
+    ``cross_boundary_delta`` is the ONE function that pairs a conditioned arm with a theta-blind array: only with a
+    base in an explicit allowed set (the frozen objects of PREREG 1.2, their K = 16 twins and the two benchmarks, by
+    the SHA-256 of their registered or pass-through-certified arrays), and only on otherwise identical points and
+    arithmetic.
+
 Laptop records (the H200's quarantine)
     ``laptop_record(rel)`` finds a laptop file by its path relative to ``shape-form-martin/`` in the quarantine folder
     ``shape-form-martin/cache/laptop_records/shape-form-martin/<rel>`` (the layout the tar/rsync of PLAN.md section 16.9
@@ -56,9 +67,11 @@ from .machine import MachineTag
 __all__ = ["MixedTags", "UntaggedArray", "TaggedArray", "points_tag", "points_id", "stream_id", "sha256_array",
            "sha256_file", "weights_sha256", "save_tagged", "load_tagged", "check_pairable", "paired_delta",
            "paired_difference", "tolerance_check", "machine_dir", "refset_dir", "run_dir", "run_scores_dir", "checks_dir",
-           "laptop_record", "laptop_record_hashes", "make_read_only", "sidecar_path", "ARITHMETIC_KEYS"]
+           "laptop_record", "laptop_record_hashes", "make_read_only", "sidecar_path", "ARITHMETIC_KEYS",
+           "THETA_BLIND_INPUTS", "inputs_of", "is_conditioned", "cross_boundary_delta", "CrossBoundaryRefused"]
 
 TAG_SCHEMA = 1
+THETA_BLIND_INPUTS = "p"                               # the inputs of every map before M2C (no tag field)
 ARITHMETIC_KEYS = ("gpu_name", "sm_count", "max_threads_per_sm", "launch_grid", "torch", "cuda", "cudnn", "python",
                    "tf32_matmul", "tf32_cudnn", "deterministic", "draw", "cublas_workspace_config")
 
@@ -69,6 +82,11 @@ class MixedTags(ValueError):
 
 class UntaggedArray(FileNotFoundError):
     """An array without a (matching) tag sidecar: it is never used as a live array."""
+
+
+class CrossBoundaryRefused(MixedTags):
+    """A conditioned array was about to be paired with a theta-blind array outside ``cross_boundary_delta``, or that
+    function was given a base outside its allowed set."""
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -110,16 +128,35 @@ def weights_sha256(state: Mapping) -> str:
 # ----------------------------------------------------------------------------------------------------------------------
 def points_tag(*, grid: Optional[int], K: int, split_fingerprint: str, seed: int = 12345, batch: int = 128,
                fold: str = "iid", split: str = "val", subset: str = "all", chunk: Optional[int] = None,
-               bulk: Optional[dict] = None) -> dict:
+               bulk: Optional[dict] = None, inputs: Optional[str] = None) -> dict:
     """Where the fold points of an array come from (spec point 1, 'points'). ``chunk`` and ``bulk`` describe the
-    evaluation of the guard arrays (they do not change the points, but they change the estimator)."""
+    evaluation of the guard arrays (they do not change the points, but they change the estimator). ``inputs``: the
+    per-event inputs of the map (M2C): None or "p" = theta-blind (no field is written); anything else is stored as
+    the field ``inputs`` and makes the array a conditioned one."""
     d = {"grid": None if grid is None else int(grid), "seed": int(seed), "K": int(K), "batch": int(batch),
          "fold": str(fold), "split": str(split), "split_fingerprint": str(split_fingerprint), "subset": str(subset)}
     if chunk is not None:
         d["chunk"] = int(chunk)
     if bulk is not None:
         d["bulk"] = dict(bulk)
+    if inputs is not None and str(inputs) != THETA_BLIND_INPUTS:
+        if not re.match(r"^p(,[a-z_]+)+$", str(inputs)):
+            raise ValueError(f"inputs label {inputs!r}: expected 'p,<input>,...' (e.g. 'p,theta')")
+        d["inputs"] = str(inputs)
     return d
+
+
+def inputs_of(x) -> str:
+    """The input label of a points tag, a TaggedArray or a registry row (absent = "p", theta-blind)."""
+    if isinstance(x, TaggedArray):
+        x = x.points
+    if isinstance(x, Mapping):
+        return str(x.get("inputs") or THETA_BLIND_INPUTS)
+    raise TypeError(f"inputs_of: expected a points tag, a TaggedArray or a row, got {type(x).__name__}")
+
+
+def is_conditioned(x) -> bool:
+    return inputs_of(x) != THETA_BLIND_INPUTS
 
 
 def points_id(points: Mapping) -> str:
@@ -163,16 +200,34 @@ def _diff_keys(a: Mapping, b: Mapping) -> list:
     return sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
 
 
+def _without_inputs(points: Mapping) -> dict:
+    return {k: v for k, v in points.items() if k != "inputs"}
+
+
 def check_pairable(*arrays: TaggedArray) -> None:
-    """Raise ``MixedTags`` unless every array has the same points tag and the same machine tag (and length)."""
+    """Raise ``MixedTags`` unless every array has the same points tag and the same machine tag (and length).
+    A conditioned array (points field ``inputs``) is never paired here with a theta-blind one
+    (``CrossBoundaryRefused``; the one exception is ``cross_boundary_delta``); conditioned arrays pair with each other
+    whatever their input labels (all other points fields must agree)."""
     if not arrays:
         return
     first = arrays[0]
     for x in arrays:
         if not isinstance(x, TaggedArray):
             raise MixedTags(f"untagged array passed to a delta ({type(x).__name__}); only TaggedArray can be paired")
+    cond = [is_conditioned(x) for x in arrays]
+    if any(cond) and not all(cond):
+        a = next(x for x, c in zip(arrays, cond) if c)
+        b = next(x for x, c in zip(arrays, cond) if not c)
+        raise CrossBoundaryRefused(f"refusing to pair the conditioned array {a.describe()} (inputs {inputs_of(a)!r}) "
+                                   f"with the theta-blind array {b.describe()}: numbers of a map that knows theta are "
+                                   "never put beside a theta-blind delta (PREREG 4.1, S8 iv); the comparison of a "
+                                   "zero-training arm with its frozen base goes through cross_boundary_delta only")
     for x in arrays[1:]:
-        dp = _diff_keys(first.points, x.points)
+        if all(cond):
+            dp = _diff_keys(_without_inputs(first.points), _without_inputs(x.points))
+        else:
+            dp = _diff_keys(first.points, x.points)
         dm = _diff_keys(first.machine, x.machine)
         if dp or dm or first.machine_id != x.machine_id:
             raise MixedTags(f"refusing to pair {first.describe()} with {x.describe()}: points differ in {dp}, "
@@ -195,6 +250,42 @@ def paired_delta(a: TaggedArray, b: TaggedArray, mask: Optional[np.ndarray] = No
     if mask is None:
         return stats.paired(a.values, b.values)
     return stats.paired(a.values[mask], b.values[mask])
+
+
+def cross_boundary_delta(arm: TaggedArray, base: TaggedArray, *, allowed_bases: Mapping, mask: Optional[np.ndarray] = None,
+                         return_difference: bool = False):
+    """THE one function that pairs a conditioned array with a theta-blind one (PREREG 4.1 "Pairing"): the comparator
+    of a zero-training arm is its own frozen base. Refused (``CrossBoundaryRefused``) unless ``arm`` is conditioned,
+    ``base`` is theta-blind and ``base.sha256`` is a key of ``allowed_bases`` ({array SHA-256: label} of the frozen
+    objects of PREREG 1.2, their K = 16 twins and the two benchmarks - registered arrays, or arrays of the pass-through
+    path certified by check S1); and (``MixedTags``) unless every other points field, the machine tag and the length
+    agree. Returns ``stats.Paired`` of arm - base [on ``mask``], or (Paired, per-event difference in float64) with
+    ``return_difference``."""
+    for x, what in ((arm, "arm"), (base, "base")):
+        if not isinstance(x, TaggedArray):
+            raise MixedTags(f"cross_boundary_delta: the {what} is not a TaggedArray ({type(x).__name__})")
+    if not is_conditioned(arm):
+        raise CrossBoundaryRefused(f"cross_boundary_delta: the arm {arm.describe()} is theta-blind (use paired_delta)")
+    if is_conditioned(base):
+        raise CrossBoundaryRefused(f"cross_boundary_delta: the base {base.describe()} is conditioned (inputs "
+                                   f"{inputs_of(base)!r}); two conditioned arrays are paired by paired_delta")
+    if base.sha256 not in dict(allowed_bases or {}):
+        raise CrossBoundaryRefused(f"cross_boundary_delta: {base.describe()} (SHA-256 {base.sha256[:16]}) is not an "
+                                   "allowed base (only the frozen objects, their K = 16 twins and the benchmarks)")
+    dp = _diff_keys(_without_inputs(arm.points), base.points)
+    dm = _diff_keys(arm.machine, base.machine)
+    if dp or dm or arm.machine_id != base.machine_id:
+        raise MixedTags(f"cross_boundary_delta: refusing to pair {arm.describe()} with {base.describe()}: points differ "
+                        f"in {dp}, machine differs in {dm}")
+    if arm.values.shape != base.values.shape:
+        raise MixedTags(f"cross_boundary_delta: shapes differ: {arm.values.shape} vs {base.values.shape}")
+    a, b = arm.values, base.values
+    if mask is not None:
+        a, b = a[mask], b[mask]
+    p = stats.paired(a, b)
+    if return_difference:
+        return p, a.astype(np.float64) - b.astype(np.float64)
+    return p
 
 
 def tolerance_check(values: np.ndarray, target: np.ndarray, *, event_tol: float = 1e-4, mean_tol: float = 1e-6,

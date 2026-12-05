@@ -3,9 +3,11 @@
 lists plus checksums, and a verify mode for the machine that receives them.
 
     uv run python -B shape-form-martin/scripts/make_transfer_package.py list               # laptop (source machine)
+    uv run python -B shape-form-martin/scripts/make_transfer_package.py list --carry-deferred     # laptop before Gate 2c
     uv run python -B shape-form-martin/scripts/make_transfer_package.py verify [--json]    # H200 before Gate 2c
     uv run python -B shape-form-martin/scripts/make_transfer_package.py verify --after-gate2c     # H200 after Gate 2c
     uv run python -B shape-form-martin/scripts/make_transfer_package.py verify --source-machine   # on the laptop
+    uv run python -B shape-form-martin/scripts/make_transfer_package.py verify --source-machine --carry-deferred
 
 Standard library only (never imports torch or numpy), so it runs before the environment exists (plain `python3`
 >= 3.11 works as well).
@@ -40,6 +42,18 @@ os.stat() for the size. It is never unpickled, never loaded with torch, never pa
 hash is not a test access (nothing is logged in results/test_access.log). The file must stay unopened as data until
 the final evaluation after Gate 2c.
 
+Carry-over of the deferred entries (--carry-deferred; PLAN.md section 37, item 1). Before Gate 2c six of the eight
+deferred files are mode 000 on the laptop (user decision of 28 Nov 2026, PLAN.md section 30) and the raw table is a
+protected data file, so `list` and `verify --source-machine` must not read them. With --carry-deferred their entries
+are carried over from the COMMITTED manifest: size and SHA-256 come from transfer/MANIFEST.json and
+transfer/SHA256SUMS at HEAD, read with `git show` (a locally modified copy is never the source), and the files are only
+os.stat()-ed: present as regular files, size equal, modification time equal where the committed entry recorded one,
+and not later than the time at which the carried SHA-256 was computed. Any mismatch refuses. None of the eight is
+opened, read, hashed or chmod-ed; MANIFEST.json records per entry that it was carried over (from which commit), not
+re-hashed, and the stat values seen. Without the flag every file is hashed as before; `list` then refuses, before
+hashing anything, if a listed file is unreadable. In both modes every cheap check (tables, git, citations, carry-over)
+runs before the first byte is hashed, and a refusal writes nothing.
+
 CSV. No *.csv is ever listed, stat'ed for the package or hashed: sha256_file() and the table expansion refuse any
 path ending in .csv, and the absence search skips *.csv names before any stat (the 15 GB raw CSV is not part of the
 package; the Parquet copy is, after Gate 2c).
@@ -63,6 +77,7 @@ import json
 import os
 import posixpath
 import re
+import stat
 import struct
 import subprocess
 import sys
@@ -121,16 +136,16 @@ TEST_DERIVED_POLICY = (
     "in the working tree, confirmed by SHA-256 (the test cache only by size and a byte hash) - and `verify "
     "--after-gate2c` requires all seven, verified by size and SHA-256. Reason: physical absence on the machine of "
     "record shows that nothing there read them before the final evaluation, without having to trust the test-access "
-    "log (it has no host field, and load_sets writes its line before it opens the file, data.py:286-287) or a "
-    "reading of the code. No moved step, import or campaign test reads the three test-derived inputs (static reading "
-    "plus a run with them made invisible by an audit hook; see absence_before_gate2c). The raw Parquet table is "
+    "log (load_sets writes its line before it opens the file, data.py:339-340; the line had no host field until the "
+    "enabling code) or a reading of the code. No moved step, import or campaign test reads the three test-derived "
+    "inputs (static reading plus a run with them made invisible by an audit hook; see absence_before_gate2c). The raw Parquet table is "
     "deferred with them (same list files_b_test_derived_inputs.txt) but is not test-derived; see policies.raw_table.")
 RAW_TABLE_POLICY = (
     "The raw Parquet hit table shape-form-original/data/pion_standalone_N100000_M0_20GeV_reg_balanced_s1_v3.parquet "
     "is NOT test-derived - it is the source data, computed from no score and no split - but it CONTAINS the raw hits of "
     "all 99,689 events, the 14,956 test events included, because the train/val/test split is made only when the cache "
-    "is built (sfm/data.py:150-160, seeded per momentum bin) and sfm.data.build_cache writes a test cache from it "
-    "(data.py:227). The manifest therefore marks it contains_test_events = true and test_derived = false. User "
+    "is built (sfm/data.py:153-163, seeded per momentum bin) and sfm.data.build_cache writes a test cache from it "
+    "(data.py:230). The manifest therefore marks it contains_test_events = true and test_derived = false. User "
     "decision of 25 Nov 2026: it is deferred like the seven test-derived files - it travels in "
     "files_b_test_derived_inputs.txt and is copied to the H200 only after Gate 2c has passed - so that before Gate 2c "
     "no file holding test-event hits exists on the H200. Until then `verify` FAILS if it is at its live path (any "
@@ -148,7 +163,7 @@ TEST_SUMMARY_NOW = [
                      "differences with SE, gap-closed fractions and two 20-entry per-momentum-bin mean differences; "
                      "no per-event or per-hit values. The headline test means are already printed in PLAN.md."},
     {"path": META_REL,
-     "why_now": "read by sfm.data.load_meta (data.py:300) and registry.validation_reference (registry.py:144-145, "
+     "why_now": "read by sfm.data.load_meta (data.py:352-353) and registry.validation_reference (registry.py:229-230, "
                 "the train/val SHA-256 keys the validation fingerprint); it holds the reference hashes of both caches",
      "test_content": "summary metadata only: counts.test, files.test (SHA-256 and size of the test cache) and "
                      "splits.test (aggregate statistics of the test split: events, hits, extremes of p, theta, zb, "
@@ -160,13 +175,15 @@ TEST_EVENTS_IN_PARQUET = (
     "including the 14,956 test events, is DEFERRED to after Gate 2c (list files_b_test_derived_inputs.txt; "
     "policies.raw_table). Before Gate 2c, therefore, no file holding test-event hits or per-event test information is "
     "on the H200: neither the seven test-derived files nor the raw table, and verify checks both. build_cache.py "
-    "cannot run there (its only source is absent: sfm/data.py:55 raises FileNotFoundError before anything is "
-    "written), so no test cache can be rebuilt either. The 15 GB CSV is never copied. What this costs: the "
+    "cannot run there (its record-writer guard refuses under SFM_OUT_ROOT, scripts/build_cache.py:40, and its only "
+    "source is absent: sfm/data.py:58 raises FileNotFoundError before anything is written), so no test cache can be "
+    "rebuilt either. The 15 GB CSV is never copied. What this costs: the "
     "zero-training geometry arm needs the absolute shower origin of the validation events, which only the Parquet "
-    "file holds (the cache stores zb, theta and phi, not the origin); it must be computed on the laptop from "
-    "train/val rows only and shipped as a small file keyed by event number (group c entry 'absolute shower origin', "
-    "not yet existing). After Gate 2c, any code that reads the Parquet file must still keep to the event numbers it "
-    "is entitled to.")
+    "file holds (the cache stores zb, theta and phi, not the origin); it is computed on the laptop from train/val rows "
+    "only and shipped as a small file keyed by event number (group b1: shape-form-martin/cache/"
+    "pion_s1_geometry_trainval.pt with its sidecar, contains_test_events false; results/m2c_theta/PREREG.md section "
+    "7.1). After Gate 2c, any code that reads the Parquet file must still keep to the event numbers it is entitled "
+    "to.")
 CSV_POLICY = ("No *.csv is listed, stat'ed for the package or hashed (the 15 GB raw CSV is not part of the package; "
               "only the Parquet copy is, after Gate 2c). sha256_file() and the table expansion refuse any .csv path; "
               "the absence search of verify skips *.csv names before any stat.")
@@ -217,13 +234,14 @@ M2B = f"{MARTIN}/results/m2b_mlp"
 GROUP_A = [
     # ---- code ----------------------------------------------------------------------------------------------------
     _a(f"{MARTIN}/common.py", role="metric of record (common.test_nll / event_nll), Showers, FieldModel"),
-    _a(f"{MARTIN}/src/sfm/*.py", 10, role="sfm package: paths, data, legacy, registry, metric, stats, train, "
-       "refstream, gpulock, __init__"),
+    _a(f"{MARTIN}/src/sfm/*.py", 16, role="sfm package (tracked modules): __init__, conditioned, data, geometry, gpulock, guard, "
+       "legacy, machine, metric, paths, policy, provenance, refstream, registry, stats, train"),
     _a(f"{MARTIN}/src/sfm/_philox_emul.c", role="CUDA Philox emulator source; its hash names cache/philox_emul_<sha16>.so "
        "(refstream.library_path)"),
     _a(f"{MARTIN}/src/sfm/models/*.py", 6, role="model factories (field, ensemble, table, paramnet, dist_factory)"),
     _a(f"{MARTIN}/src/sfm/families/*.py", 7, role="Track A distribution families (load_legacy_core, build_variant)"),
-    _a(f"{MARTIN}/src/sfm/sr/*.py", 3, role="PySR modules (not moved; imported by tests/test_sr_*.py)"),
+    _a(f"{MARTIN}/src/sfm/sr/*.py", 8, role="PySR modules (tracked: __init__, audit, checks, operators, refit, search, "
+       "targets, translate; searches not moved; imported by tests/test_sr_*.py)"),
     *[_a(f"{MARTIN}/scripts/{s}.py", role=r) for s, r in (
         ("run_m2a", "Track A driver (phases templates ... stage1x; guards/stage2 need the missing run_m2a_report.py)"),
         ("run_m2a_lib", "Track A helpers (Spec, run_spec, registered_row, val_array, on_gpu)"),
@@ -256,7 +274,8 @@ GROUP_A = [
         "families_long", "metric", "models", "refstream", "registry", "sr_operators", "sr_search", "stats", "train")],
     _a(f"{MARTIN}/tests/test_transfer_package.py", kind="test", role="test of this script", package=True),
     # ---- configs -------------------------------------------------------------------------------------------------
-    _a(f"{MARTIN}/configs/m2b/*.toml", 8, kind="config", role="Track B run files (s2_seed11-15, b0_seed0-2)"),
+    _a(f"{MARTIN}/configs/m2b/*.toml", 11, kind="config", role="Track B run files (s2_seed11-15, b0_seed0-2, "
+       "b0h_seed0-2)"),
     _a(f"{MARTIN}/configs/examples/*.toml", 3, kind="config", role="config templates for AUDIT section 4.2 runs"),
     # ---- documents (read by people) ------------------------------------------------------------------------------
     *[_a(f"{MARTIN}/{d}", kind="doc", role=r) for d, r in (
@@ -267,49 +286,63 @@ GROUP_A = [
         ("transfer/STATUS.md", "transfer package status"), ("transfer/REVIEW_STATUS.md", "statistics review of the move"))],
     # ---- tracked laptop records (hazards on another GPU) ---------------------------------------------------------
     _a(REGISTRY_REL, kind="record", laptop_record=True, role="registry: 8 laptop rows (stream: laptop grid 144)",
-       hazard="Read by registered_row (run_m2b_lib.py:51, run_m2a_lib.py:159; match by checkpoint SHA-256 only) and "
-              "latest() (select_1se registry.py:521, run_m2b_ensembles._arr :162, run_m2b_report.py:42, "
-              "run_m2a_lib.val_array :174). On the H200, re-running a registered run's script reuses the laptop row "
-              "('already registered; not evaluated again'); until H200 rows are appended, every table/ensemble/1-SE "
-              "step reads the laptop rows' val_nll_path: FileNotFoundError while the laptop arrays are quarantined "
-              "(correct), silent laptop/H200 mixing if they were copied to the live path. evaluate() appends."),
+       hazard="Since the enabling code this file is registry.LEGACY_REGISTRY (registry.py:156), the laptop's records: "
+              "evaluate() appends to THIS machine's results/machines/<machine id>/registry.jsonl (RegistryEnv, "
+              "registry.py:169-170); registered_row needs the live stream id and never matches an untagged laptop row "
+              "(registry.py:979-980, :992; wrappers run_m2b_lib.py:119, run_m2a_lib.py:328); row_array refuses such "
+              "rows (registry.py:1012-1014) and select_1se never selects them (registry.py:1093-1094). Read explicitly "
+              "only as a source of records (scripts/rescore_registered.py --source-registry; run_m2b_lib.py:267)."),
     _a(f"{MARTIN}/results/test_access.log", kind="record", laptop_record=True,
        role="test-access log: the two laptop lines (Gate 0 parity, C1)",
-       hazard="Appended by every load_sets(..., allow_test=True) (data.py:253-258). The line holds UTC time, script and "
-              "reason but no host/GPU: on the H200 the file starts with the two laptop lines and a test access there "
-              "appends a third line to the H200 copy; Gate 2c's 'exactly two lines' must be restated per machine and "
-              "the two working copies' logs must be merged by hand."),
+       hazard="Appended by load_sets(..., allow_test=True) only after check_test_access_allowed (data.py:338: "
+              "results/final/LOCK.json must name this machine, no SFM_RESULTS_DIR / SFM_CACHE_DIR override), before "
+              "the open (data.py:339-340). The line now carries host id (a hash), GPU, launch grid and machine id "
+              "(test_access_line, data.py:291-297), so an H200 line can be told apart from the two laptop lines (old "
+              "format, without these fields); the H200 copy starts with the two laptop lines, so Gate 2c's 'exactly "
+              "two lines' must still be read per machine and the two working copies' logs merged by hand."),
     _a(f"{MARTIN}/results/registry_refs/guard_spec.json", kind="record", laptop_record=True,
        role="guard spec (K=1024, bulk, validation fingerprint 731a1997...; no GPU/stream identity)",
-       hazard="_bench_guard_arrays (registry.py:323-338) reuses results/registry_refs/*.npy whenever this spec matches "
-              "and the four arrays exist: laptop arrays at the live path would be reused silently. With them "
-              "quarantined, the first guarded evaluate() on the H200 recomputes them and rewrites this file with "
-              "identical content (no git diff)."),
+       hazard="No longer read by code: _bench_guard_arrays was removed by the enabling code. The benchmark guard "
+              "arrays come only from the reference set of the live tag (registry.py:476-488) and are never computed "
+              "inside evaluate; the guard spec now sits in that set's refset.json with machine and points ids "
+              "(_guard_spec, registry.py:405-415, :590). Laptop record."),
     _a(f"{M2B}/*/done.json", 8, kind="record", laptop_record=True,
        role="run done-markers of s1_seed11-15, s2_seed11-12, b0_seed0",
-       hazard="Skip markers: run_m2b_fit.py:40, fit.py:43, fit_queue.py:68 and run_m2b_stage1.py:233 skip these "
-              "runs. The laptop networks are kept (intended), but they can be "
-              "re-scored only by a new script (registry.evaluate directly), never through the run scripts. "
-              "run_m2b_report.py:56 reads them for training details."),
+       hazard="Not skip markers on another machine any more: done-markers are read only in THIS machine's run "
+              "directory, and done_marker refuses one written elsewhere (run_m2b_lib.py:122-133; run_m2b_fit.py:53, "
+              "run_m2b_stage1.py:243-244; fit.py:52 and fit_queue.py:73 through train.RunConfig.done_file, "
+              "train.py:727-728); fit.py refuses a run name that has a laptop marker (fit.py:48-51). The laptop "
+              "networks are re-scored by scripts/rescore_registered.py. run_m2b_report.py:79-81 reads these markers "
+              "for the training details of a laptop record."),
     _a(f"{M2B}/*/fit_done.json", 3, kind="record", laptop_record=True,
        role="sfm.train fit markers of b0_seed0, s2_seed11, s2_seed12 (config_hash, model_sha256)",
-       hazard="train.fit (train.py:407-416) returns the stored model.pt instead of training whenever this file exists "
-              "(after checking model.pt's SHA-256). Retraining b0_seed0 on the H200 (user decision, 25 Nov 2026) therefore "
-              "needs another run name/out_dir; deleting done.json alone would silently reload the laptop network."),
+       hazard="train.fit returns the stored model.pt instead of training when its out_dir holds a fit_done.json "
+              "(train.py:500-513), but _check_machine refuses a marker of another machine (train.py:505), and run "
+              "configs train into THIS machine's run directory (train.RunConfig.out_dir, train.py:721-724): the "
+              "laptop markers are never reloaded on the H200. The H200 controls have their own names (b0h_seed0-2, "
+              "user decision P5)."),
     _a(f"{M2B}/*/resources.json", 8, kind="record", laptop_record=True, role="per-segment fit/eval seconds and memory",
-       hazard="Read-modify-write by run_m2b_fit.py:79-85 only for a run being executed (none of these). Laptop timings."),
+       hazard="Read-modify-write by run_m2b_fit.py:104-110 only in the run directory of a run being executed on THIS "
+              "machine (rc.out_dir); these laptop files are never touched. Laptop timings."),
     _a(f"{M2B}/s1_seed*/stage1_monitor.json", 5, kind="record", laptop_record=True, role="stage-1 per-epoch monitors",
-       hazard="Read by run_m2b_stage1.py:75-76 only when stage 1 resumes; done.json prevents that. Laptop record."),
+       hazard="Read by run_m2b_stage1.py:79 only when a stage-1 run resumes in THIS machine's run directory "
+              "(run_m2b_stage1.py:153, lib.OUT); these laptop files are never read there. Laptop record."),
     _a(f"{M2B}/summary.json", kind="record", laptop_record=True, role="Track B report table (laptop numbers)",
-       hazard="Not read by code; rewritten (git diff) by run_m2b_report.py:133 on the H200. Until then it shows laptop "
-              "numbers (other sample points)."),
+       hazard="Not read by code. run_m2b_report.py writes THIS machine's runs/m2b_mlp/summary.json "
+              "(run_m2b_report.py:166, lib.OUT), never this tracked file, which keeps the laptop numbers (other sample "
+              "points)."),
     *[_a(f"{MARTIN}/results/m0_parity/{j}.json", kind="record", laptop_record=True, role=r, hazard=h) for j, r, h in (
         ("parity", "Gate 0 parity record (laptop, grid 144)",
-         "Its existence makes parity.py refuse to run without --overwrite (parity.py:342): keep it that way."),
+         "parity.py is blocked by its record-writer guard (parity.py:350: always under SFM_OUT_ROOT, otherwise unless "
+         "SFM_ALLOW_RECORD_WRITER=1), and this file's existence makes it refuse without --overwrite (parity.py:353): "
+         "keep it that way."),
         ("c1_reference_stream", "C1 record (emulated grid 1056, laptop)", "Existence check for parity.py --reference-stream."),
         ("cache_build", "cache build record (does NOT hold the cache hashes)",
-         "Rewritten by ANY invocation of build_cache.py (build_cache.py:64-66) unless SFM_RESULTS_DIR points elsewhere."),
-        ("mc_noise_val", "validation fold-noise record (laptop)", "Rewritten by mc_noise_val.py (no argparse)."),
+         "Rewritten by build_cache.py (scripts/build_cache.py:75-77) unless SFM_RESULTS_DIR points elsewhere; the script "
+         "is blocked by its record-writer guard (build_cache.py:40: always under SFM_OUT_ROOT, otherwise unless "
+         "SFM_ALLOW_RECORD_WRITER=1)."),
+        ("mc_noise_val", "validation fold-noise record (laptop)", "Rewritten by mc_noise_val.py (no argparse), which is "
+         "blocked by its record-writer guard (mc_noise_val.py:44)."),
         ("checksums", "protected-file manifest (1997 files + Parquet/CSV size+mtime)",
          "check_protected.py verify on the H200 reports every protected file that was not copied as missing (exit 1)."),
         ("checksums_verify", "last protected-file verification (laptop)", "Not read by code."))],
@@ -348,46 +381,49 @@ GROUP_B1 = [
     _b("shape-form-original/data/pion_standalone_N100000_M0_20GeV_reg_balanced_s1_v3.parquet", "b1",
        "raw hit table (Parquet copy of the CSV) of ALL events, test events included. No moved step reads it while "
        "both caches are copied",
-       ["sfm/paths.py:41-43 parquet_path", "sfm/data.py:51-55 parquet_getter <- build_cache (data.py:214-217)",
-        "sfm/data.py:327, :367 exactness checks (build_cache.py only)", "scripts/build_cache.py:32 (rebuild)",
-        "scripts/parity.py:471-472 (raw-file check, default mode only)",
+       ["sfm/paths.py:54-56 parquet_path", "sfm/data.py:54-58 parquet_getter <- build_cache (data.py:217-220)",
+        "sfm/data.py:380, :420 exactness checks (build_cache.py only)",
+        "scripts/build_cache.py:43 (rebuild; blocked by its record-writer guard, :40)",
+        "scripts/parity.py:482-483 (raw-file check, default mode only)",
         "scripts/check_protected.py:84-86 (size + mtime against checksums.json stat_only)",
         "Gate 0 record scripts results/gates/gate0_checks/c05, c06, c11a, c12, c15 and the laptop geometry audit "
         "results/m2c_theta/geometry/explore/e1-e3 (not moved)"],
        False, "none (data)", AFTER_G2C_RAW + ". Then: " + COPY_LIVE + ". On the H200 it is needed by no moved step; "
-       "the zero-training geometry arm gets the absolute shower origin as a small laptop-made file instead (group c)",
+       "the zero-training geometry arm gets the absolute shower origin as a small laptop-made file instead (group b1: "
+       f"{MARTIN}/cache/pion_s1_geometry_trainval.pt, train/val events only)",
        {"command": "not regenerated (source data)", "laptop_time": None, "reproducibility": "n/a"},
        cross_check={"kind": "checksums_stat"}, contains_test_events=True,
        test_note="NOT test-derived, but it CONTAINS the raw hits of all events including the 14,956 test events "
-                 "(the split is made at cache build, data.py:150-160): deferred to after Gate 2c (user decision of "
+                 "(the split is made at cache build, data.py:153-163): deferred to after Gate 2c (user decision of "
                  "25 Nov 2026); see policies.raw_table"),
     _b(f"{MARTIN}/cache/pion_s1_trainval.pt", "b1", "train/val cache (69,783 + 14,950 events)",
-       ["sfm/data.py:292 load_sets (every step)", "sfm/registry.py:153 validation fingerprint, :344 _default_bench_models",
-        "scripts/run_m2a_lib.py:111 data_cpu", "scripts/run_m2b_fit.py:46", "scripts/fit.py:50"],
+       ["sfm/data.py:345 load_sets (every step)", "sfm/registry.py:238 validation fingerprint, :505 _default_bench_models",
+        "scripts/run_m2a_lib.py:233 data_cpu", "scripts/run_m2b_fit.py:64", "scripts/fit.py:59"],
        False, "none (deterministic CPU build from the Parquet file)",
        "COPY (do not rebuild); verify SHA-256 = cache/pion_s1_meta.json files.trainval.sha256",
        {"command": "uv run python -B shape-form-martin/scripts/build_cache.py (no argparse; rewrites BOTH caches, the "
                    "meta file and the tracked results/m0_parity/cache_build.json)",
         "laptop_time": "12.0 s build, 40.1 s with both exactness checks, 4.05 GB peak RSS (cache_build.json)",
         "reproducibility": "not guaranteed bit-identical on another CPU (float64 np.cos/np.sin of zb and R, "
-                           "data.py:135-136, common.py:144; torch.log for lnp); only the byte copy carries Gate 0/C1"},
+                           "data.py:138-139, common.py:144; torch.log for lnp); only the byte copy carries Gate 0/C1"},
        cross_check={"kind": "meta", "key": "trainval"},
-       test_note="train and val events only; its geometry constants come from all rows (data.py:82-86) and its "
+       test_note="train and val events only; its geometry constants come from all rows (data.py:85-89) and its "
                  "per-event 'index' is the position in the full event list (the complement locates the test "
                  "events, without hits or scores)"),
     _b(TEST_CACHE_REL, "b1", "TEST cache (14,956 events) - OPAQUE BYTE STREAM, hash and size only",
-       ["sfm/data.py:287 load_sets(..., allow_test=True, reason=...) only: scripts/parity.py:318,368 and the future "
-        "final_test.py (after Gate 2c)"],
+       ["sfm/data.py:340 load_sets(..., allow_test=True, reason=...) only, after check_test_access_allowed (:338; "
+        "results/final/LOCK.json naming this machine): scripts/parity.py:318,379 and the future final_test.py (after "
+        "Gate 2c)"],
        False, "none (deterministic CPU build from the Parquet file)",
        AFTER_G2C + ". COPY (do not rebuild); verify SHA-256 = cache/pion_s1_meta.json files.test.sha256 by a plain "
        "byte hash; stays unopened as data until the final evaluation after Gate 2c",
-       {"command": "only as a side effect of build_cache.py (data.py:227), which also rewrites the copied files",
+       {"command": "only as a side effect of build_cache.py (data.py:230), which also rewrites the copied files",
         "laptop_time": "(part of the 12.0 s build)",
         "reproducibility": "as the train/val cache; C1 validated these exact bytes"},
        cross_check={"kind": "meta", "key": "test"}, opaque=True, test_derived=True),
     _b(META_REL, "b1", "cache metadata (geometry, counts, per-file SHA-256 of both caches)",
-       ["sfm/data.py:300 load_meta", "sfm/registry.py:144-145 validation_reference (trainval SHA-256 = fingerprint "
-        "key), :161 counts"],
+       ["sfm/data.py:353 load_meta", "sfm/registry.py:229-230 validation_reference (trainval SHA-256 = fingerprint "
+        "key), :246 counts"],
        False, "none", "COPY; never byte-reproducible (created_utc, Parquet mtime_ns), and it carries the reference "
        "hashes of both caches", {"command": "build_cache.py (see above)", "laptop_time": None,
                                  "reproducibility": "never byte-identical"},
@@ -396,18 +432,18 @@ GROUP_B1 = [
                  "see policies.test_summary_metadata_now"),
     _b(f"{PION}/mlp_std.pt", "b1", "benchmark MLP checkpoint (fine-tuned 4x32)",
        ["sfm/legacy.py:45 load_mlp_std", "sfm/models/field.py:70 mlp_std_start (factories field_mlp_std, field_acc, "
-        "residual_table, ensemble include_mlp_std)", "sfm/registry.py:345 _default_bench_models (guard arrays)",
-        "scripts/run_m2b_ensembles.py:71 _member_shas"],
+        "residual_table, ensemble include_mlp_std)", "sfm/registry.py:506 _default_bench_models (reference-set "
+        "creation, scripts/val_parity.py:452)", "scripts/run_m2b_ensembles.py:112 _member_info (include_mlp_std)"],
        False, "none (weights)", COPY_LIVE, {"command": "not regenerable (earlier study)", "laptop_time": None,
                                              "reproducibility": "n/a"}, cross_check={"kind": "checksums"}),
     _b(f"{PION}/new3_std_n3.pt", "b1", "benchmark component formula checkpoint (101 parameters)",
        ["shape-form-proton/shapelab.py:397 build_final <- sfm/legacy.py:56 load_component_formula, "
-        "sfm/families/components.py:526 load_legacy_core (every Track A model via dist_factory.legacy_core :221)"],
+        "sfm/families/components.py:526 load_legacy_core (every Track A model via dist_factory.legacy_core :256)"],
        False, "none (weights)", COPY_LIVE, {"command": "not regenerable (earlier study)", "laptop_time": None,
                                              "reproducibility": "n/a"}, cross_check={"kind": "checksums"}),
     _b(f"{PION}/abar.pt", "b1", "stored acceptance template A-bar (128 x 32)",
-       ["sfm/legacy.py:66 load_abar", "sfm/models/field.py:78-82 acceptance_template('stored') (also registry.py:454 "
-        "guards)", "shape-form-proton/shapelab.py:396 build_final", "scripts/run_m2a.py:211 (templates phase)"],
+       ["sfm/legacy.py:66 load_abar", "sfm/models/field.py:78-82 acceptance_template('stored') (also registry.py:772 "
+        "guards)", "shape-form-proton/shapelab.py:396 build_final", "scripts/run_m2a.py:271-272 (templates phase)"],
        False, "none", COPY_LIVE, {"command": "not regenerable (earlier study)", "laptop_time": None,
                                   "reproducibility": "n/a"}, cross_check={"kind": "checksums"}),
     _b(f"{PION}/test_v3.json", "b1", "final-formula definition of the earlier study (degree, variant); stored "
@@ -433,7 +469,7 @@ GROUP_B1 = [
                  "(paired difference and SE on validation, shape-form-proton/scripts/particle_pipeline.py:121-126); "
                  "no test content"),
     _b(f"{PION}/test_v3_nll.npz", "b1", "stored per-event TEST arrays of the earlier study (not a laptop record)",
-       ["scripts/parity.py:317 (C1), :407 (default mode)", "results/gates/gate0_checks/c08, c08b, c14, c16 (Gate 0 "
+       ["scripts/parity.py:317 (C1), :418 (default mode)", "results/gates/gate0_checks/c08, c08b, c14, c16 (Gate 0 "
         "records, not moved)"], True,
        "reference machine of the earlier study (grid 1056), test split",
        AFTER_G2C + ". Then: " + COPY_LIVE + "; pairing partner for a labelled secondary test column and the "
@@ -441,9 +477,10 @@ GROUP_B1 = [
        {"command": "not regenerable", "laptop_time": None, "reproducibility": "n/a"},
        cross_check={"kind": "checksums"}, test_derived=True),
     _b(f"{MARTIN}/results/m0_parity/val_event_number.npy", "b1", "validation event numbers in pairing order",
-       ["sfm/registry.py:142-143 validation_reference (every evaluate / check_validation)",
-        "tests/test_registry.py real-data test"], False, "none (event numbers)",
-       COPY_LIVE + "; written only by parity.py default mode (parity.py:414), which opens the test split",
+       ["sfm/registry.py:223-228 validation_reference (every evaluate / check_validation; VAL_EVENT_NUMBER_FILE, or "
+        "the copy under the output root's results/ if it holds one)", "tests/test_registry.py real-data test"], False,
+       "none (event numbers)",
+       COPY_LIVE + "; written only by parity.py default mode (parity.py:425), which opens the test split",
        {"command": "no command exists (parity.py default mode opens test)", "laptop_time": None,
         "reproducibility": "bit-identical (= cache extras['val']['event_number'])"}),
     _b(f"{MARTIN}/results/m0_parity/test_event_number.npy", "b1", "test event numbers in test pairing order (order "
@@ -455,21 +492,42 @@ GROUP_B1 = [
        test_derived=True),
     _b(f"{MARTIN}/results/m0_parity/abar_front.pt", "b1", "acceptance template, front face only (A3f, B4f)",
        ["sfm/models/field.py:78-82 acceptance_template('front') (field_acc template='front', component "
-        "template='front')", "scripts/run_m2a.py:213 (templates phase comparison)"], False,
+        "template='front')", "scripts/run_m2a.py:273 (templates phase comparison)"], False,
        "none (deterministic mean_acceptance, no RNG; GPU float arithmetic)",
-       COPY_LIVE + "; written only by parity.py default mode (parity.py:504), which opens the test split",
+       COPY_LIVE + "; written only by parity.py default mode (parity.py:515), which opens the test split",
        {"command": "no command exists (parity.py default mode opens test)", "laptop_time": None,
         "reproducibility": "deterministic up to GPU float rounding"}),
     _b(f"{MARTIN}/results/m0_parity/abar_front_back.pt", "b1", "acceptance template, front + back (recomputed)",
        ["sfm/models/field.py:78-82 acceptance_template('front_back')"], False,
        "none (deterministic mean_acceptance, no RNG; GPU float arithmetic)",
-       COPY_LIVE + "; written only by parity.py default mode (parity.py:505)",
+       COPY_LIVE + "; written only by parity.py default mode (parity.py:516)",
        {"command": "no command exists (parity.py default mode opens test)", "laptop_time": None,
         "reproducibility": "deterministic up to GPU float rounding"}),
+    _b(f"{MARTIN}/cache/pion_s1_geometry_trainval.pt", "b1",
+       "absolute shower-frame origins (float64) and event numbers of the 69,783 training and 14,950 validation events "
+       "(M2C: the tables of the theta track, the geometry arm, the axis_exit strata; results/m2c_theta/PREREG.md "
+       "section 7.1); no test event",
+       ["sfm/geometry.py load_origins (check_sha against its sidecar; event numbers against the cache, in order)",
+        "scripts/run_m2c.py origins / phase tables / check S3 (SHA-256 = PREREG 7.1, contains_test_events false, "
+        "O_z identity, every cached hit centre on the training lattice and inside the stepped volume)"],
+       False, "none (geometry; read off the train/val rows of the Parquet file on the laptop)",
+       COPY_LIVE + " (cache/ is git-ignored: the one place the pristine clone may hold untracked files); its SHA-256 "
+       "must equal its sidecar's and PREREG 7.1. The zero-test-rows check of this file stays part of Gate 2c",
+       {"command": "results/m2c_theta/geometry/g1_origins.py on the LAPTOP only (pushed-down filter on the train/val "
+                   "event numbers of the cache); impossible on the H200 before Gate 2c (no Parquet file there)",
+        "laptop_time": "not measured", "reproducibility": "deterministic (float64 midpoint of the per-event min / max)"}),
+    _b(f"{MARTIN}/cache/pion_s1_geometry_trainval.json", "b1",
+       "sidecar of the origin file (its SHA-256, the split sizes, contains_test_events = false)",
+       ["sfm/geometry.py load_origins (check_sha)", "scripts/run_m2c.py verify_shipped / check S3"],
+       False, "none", COPY_LIVE,
+       {"command": "written with the origin file (results/m2c_theta/geometry/g1_origins.py, geometry.save_origins)",
+        "laptop_time": None, "reproducibility": "never byte-identical (written_utc)"}),
     *[_b(f"{M2B}/{r}/model.pt", "b1", f"checkpoint of the registered Track B network {r}",
-         ["sfm/models/__init__.py:95 load_run (factories from_run :172, ensemble :165, residual_table :157)",
-          "scripts/run_m2b_lib.py:51-67 registered_row (SHA-256)", "scripts/run_m2b_ensembles.py:69 _member_shas",
-          "sfm/train.py:407-414 (SHA-256 against fit_done.json if fit() is called)"]
+         ["sfm/models/__init__.py:103 load_run (factories from_run :235, ensemble :183, residual_table :175)",
+          "scripts/run_m2b_lib.py:116-119 registered_row (SHA-256, live stream only)",
+          "scripts/run_m2b_ensembles.py:88-100 check_members, :103-110 _member_info",
+          "sfm/train.py:500-513 (SHA-256 against fit_done.json if fit() is called; another machine's marker is "
+          "refused, :505)"]
          + (["configs/m2b/s2_seed%s.toml (factory from_run): needed for the fine-tune" % r[-2:]]
             if r in ("s1_seed13", "s1_seed14", "s1_seed15") else []),
          False, "none (weights; trained on the laptop, identified by SHA-256)",
@@ -480,24 +538,32 @@ GROUP_B1 = [
 
 GROUP_B2 = [
     *[_b(f"{MARTIN}/results/m0_parity/{m}_val_nll.npy", "b2", f"Gate 0 benchmark pairing array ({m}, validation)",
-         ["sfm/registry.py:92-94,410-414 evaluate (pairing partner of EVERY row)",
-          "scripts/run_m2a.py:172 (A0 drift rule)" if m == "formula" else "scripts/run_m2b_ensembles.py:177 "
-          "(scaling table)"],
-         True, NATIVE144 + ", K=64; written OUTSIDE deterministic() (parity.py:412)", COPY_Q,
-         {"command": "H200 version: no command exists yet (validation-only common.test_nll inside deterministic())",
+         ["scripts/val_parity.py:443 (row R1b: comparison of the laptop stream, through sfm.provenance.laptop_record - "
+          "quarantine copy first, SHA-256 against SHA256SUMS)",
+          "no pairing reader since the enabling code: registry.evaluate pairs only with the reference set of the live "
+          "tag (registry.py:440-489; no fallback, :455-458)" + (", also for Track A's parity and A0 drift rule "
+                                                                "(run_m2a_lib.py:345-347)" if m == "formula" else
+                                                                ", also for the Track B scaling table "
+                                                                "(run_m2b_ensembles.py:234)")],
+         True, NATIVE144 + ", K=64; written OUTSIDE deterministic() (parity.py:423)", COPY_Q,
+         {"command": "H200 version: the reference set of the live tag, scripts/val_parity.py --create-refset "
+                     "(registry.py:457)",
           "laptop_time": "1.48 s (mlp) / 0.90 s (formula) on validation (parity.json)",
           "reproducibility": "machine-dependent (fold stream of the launch grid)"},
-         hazard="DANGEROUS at the live path: every H200 registry row would pair against laptop points silently; "
-                "absent, evaluate() fails loudly (FileNotFoundError)") for m in ("mlp", "formula")],
+         hazard="Formerly DANGEROUS at the live path (silent pairing of every H200 row with laptop points); since the "
+                "enabling code evaluate pairs only with the H200 reference set and raises NoReferenceSet without it "
+                "(registry.py:455-458). Quarantine still: sfm.provenance.laptop_record reads the quarantine copy "
+                "first") for m in ("mlp", "formula")],
     *[_b(f"{MARTIN}/results/m0_parity/{m}_test_nll.npy", "b2", f"Gate 0 benchmark TEST array ({m}), laptop",
-         ["no reader in moved code (written by parity.py:412; read by the Gate 0 record scripts "
+         ["no reader in moved code (written by parity.py:423; read by the Gate 0 record scripts "
           "results/gates/gate0_checks/c08, c08b, c14)"], True, NATIVE144 + ", K=64, test split",
          AFTER_G2C + ". Then: " + COPY_Q,
          {"command": "not regenerated (Gate 0 record)", "laptop_time": "1.37 s / 0.89 s (parity.json)",
           "reproducibility": "machine-dependent"}, test_derived=True) for m in ("mlp", "formula")],
     *[_b(f"{MARTIN}/results/m0_parity/{m}_{s}_nll_ref1056.npy", "b2",
-         f"laptop emulation of the reference stream ({m}, {s})", ["no reader in code (written by parity.py:%s)"
-                                                                 % ("314/466" if s == "val" else "324")],
+         f"laptop emulation of the reference stream ({m}, {s})",
+         ["scripts/val_parity.py:442 (comparison through sfm.provenance.laptop_record; written by parity.py:314/477)"
+          if s == "val" else "no reader in code (written by parity.py:324)"],
          True, "emulated reference stream, launch grid 1056 (laptop CPU emulator + laptop GPU arithmetic)",
          (AFTER_G2C + ". Then: " if s == "test" else "") + COPY_Q
          + "; expected values of the H200's own common.test_nll if its grid is 1056 (tolerance 1e-4 per event)",
@@ -506,42 +572,56 @@ GROUP_B2 = [
          test_derived=(s == "test"))
       for s in ("val", "test") for m in ("mlp", "formula")],
     *[_b(f"{MARTIN}/results/registry_refs/{m}_val_{k}.npy", "b2", f"benchmark guard array ({m}, {k})",
-         ["sfm/registry.py:323-338 _bench_guard_arrays (reused when guard_spec.json matches)"], True,
+         ["scripts/val_parity.py:404-411 (on a launch grid of 144 only: comparison with the reference set's guard "
+          "arrays, through sfm.provenance.laptop_record)",
+          "no reuse since the enabling code: _bench_guard_arrays was removed; guard arrays come only from the "
+          "reference set of the live tag (registry.py:476-488)"], True,
          NATIVE144 + (", K=1024 chunk 64" if k == "k1024" else ", bulk metric on the stratum zb >= 1221 mm")
          + ", inside deterministic()", COPY_Q,
-         {"command": "automatic at the first registry.evaluate(..., guards=True) when absent",
+         {"command": "H200 version: part of the reference set, scripts/val_parity.py --create-refset (never computed "
+                     "inside evaluate, registry.py:486-488)",
           "laptop_time": "about 27 s for all four (b0_seed0 guarded evaluation 42.8 s vs 16.1 s)",
           "reproducibility": "machine-dependent"},
-         hazard="DANGEROUS at the live path: guard_spec.json is tracked and has no GPU identity, so laptop arrays "
-                "would be reused silently (shown by the trace)") for m in ("mlp", "formula")
+         hazard="Formerly DANGEROUS at the live path (silent reuse through the tracked guard_spec.json, shown by the "
+                "trace); since the enabling code nothing reuses these files: the guard arrays come only from the "
+                "reference set (registry.py:476-488)") for m in ("mlp", "formula")
       for k in ("k1024", "bulk_stratum")],
     *[_b(f"{M2B}/{r}/val_nll.npy", "b2", f"per-event validation NLL of the registered run {r}",
-         ["sfm/registry.py:542 select_1se, :273-281 _save_array (re-scoring compares)",
-          "scripts/run_m2b_ensembles.py:166 _arr", "scripts/run_m2b_report.py:46", "scripts/run_m2a_lib.py:179 val_array"],
+         ["scripts/rescore_registered.py:182 (comparison with the re-score, through sfm.provenance.laptop_record)",
+          "no other reader since the enabling code: select_1se, run_m2b_ensembles.py:214-217 (_arr) and "
+          "run_m2b_report.py:67 read only tagged rows of the live stream through registry.row_array, which refuses "
+          "the untagged laptop rows (registry.py:1012-1014)"],
          True, NATIVE144 + ", K=64, inside deterministic()", COPY_Q,
-         {"command": "re-scoring: no command exists yet", "laptop_time": "1.5 s (no guards) / 16.1 s (guards) per run",
+         {"command": "re-scoring: scripts/rescore_registered.py", "laptop_time": "1.5 s (no guards) / 16.1 s (guards) per run",
           "reproducibility": "machine-dependent"},
-         hazard="At the live path the laptop rows would stay valid (their SHA-256 matches) and be mixed with H200 "
-                "arrays; re-scoring would raise FileExistsError unless replace=True",
+         hazard="Formerly mixed with H200 arrays at the live path; since the enabling code the laptop rows are "
+                "untagged records that row_array refuses (registry.py:1012-1014), and a re-score is written under THIS "
+                "machine's run directory (provenance.run_scores_dir, registry.py:735-737), never over these files",
          cross_check={"kind": "registry_array"}) for r in RUNS8],
     *[_b(f"{M2B}/{r}/val_nll_k1024.npy", "b2", f"guard array K=1024 of {r}",
-         ["no reader in code (written by registry.py:355)"], True, NATIVE144 + ", K=1024, inside deterministic()",
-         COPY_Q, {"command": "re-scoring with guards: no command exists yet", "laptop_time": "(in 16.1 s)",
+         ["scripts/rescore_registered.py:207-208 (comparison through sfm.provenance.laptop_record); written on the "
+          "laptop by the registry code of 24 Nov (since replaced by the tagged guard arrays of registry._guards)"],
+         True, NATIVE144 + ", K=1024, inside deterministic()",
+         COPY_Q, {"command": "re-scoring with guards: scripts/rescore_registered.py", "laptop_time": "(in 16.1 s)",
                   "reproducibility": "machine-dependent"}) for r in GUARDED3],
     *[_b(f"{M2B}/{r}/val_bulk_zb1221.npy", "b2", f"guard array bulk/stratum of {r}",
-         ["scripts/run_m2b_report.py:87-90 (bulk_mean)", "written by registry.py:356"], True,
+         ["scripts/rescore_registered.py:207-208 (comparison through sfm.provenance.laptop_record)",
+          "run_m2b_report.py:113 reads only the tagged bulk arrays of live-stream rows (row_array), not this file; "
+          "written on the laptop by the registry code of 24 Nov"], True,
          NATIVE144 + ", bulk metric on zb >= 1221 mm", COPY_Q,
-         {"command": "re-scoring with guards: no command exists yet", "laptop_time": "(in 16.1 s)",
+         {"command": "re-scoring with guards: scripts/rescore_registered.py", "laptop_time": "(in 16.1 s)",
           "reproducibility": "machine-dependent"}) for r in GUARDED3],
     *[_b(f"{M2B}/{r}/val_mass_monitors.npz", "b2", f"mass monitors of {r} (deterministic map functionals)",
-         ["no reader in code (written by registry.py:358)"], False,
+         ["scripts/rescore_registered.py:217 (comparison through sfm.provenance.laptop_record); written on the laptop "
+          "by the registry code of 24 Nov"], False,
          "none (no fold points; laptop GPU float arithmetic)", COPY_Q + "; free functional check of the copied "
          "checkpoint after re-scoring (should agree to rounding)",
-         {"command": "re-scoring with guards: no command exists yet", "laptop_time": "(in 16.1 s)",
+         {"command": "re-scoring with guards: scripts/rescore_registered.py", "laptop_time": "(in 16.1 s)",
           "reproducibility": "deterministic up to GPU float rounding"}) for r in GUARDED3],
     _b(f"{MARTIN}/results/gates/gate0_checks/val_grid1056_*.npy", "b2",
        "Gate 0 validation arrays on the emulated reference stream (13 models)",
-       ["tests/test_refstream.py:113-115 (val_grid1056_mlp_std.npy, tolerance 1e-4; skipped if absent)",
+       ["tests/test_refstream.py:141-147 (val_grid1056_mlp_std.npy through sfm.provenance.laptop_record - quarantine "
+        "copy or original path; tolerance 1e-4; skipped if absent)",
         "results/gates/gate0_checks/c08_parity_stats.py, c08b_pair_tail.py, c14_stats_review.py"],
        True, "emulated reference stream, launch grid 1056 (computed outside deterministic())", COPY_Q,
        {"command": "not regenerated (Gate 0 record, c04_confirm_reference_stream.py)", "laptop_time": None,
@@ -551,6 +631,33 @@ GROUP_B2 = [
        ["results/gates/gate0_checks/c08_parity_stats.py, c08b_pair_tail.py, c14_stats_review.py"], True,
        "emulated launch grid 144 (= laptop native stream)", COPY_Q,
        {"command": "not regenerated (Gate 0 record)", "laptop_time": None, "reproducibility": "as above"}, count=13),
+    # M2C (results/m2c_theta/PREREG.md section 7.1): three laptop records of the geometry audit
+    _b(f"{MARTIN}/results/m2c_theta/geometry/explore/train_columns.npz", "b2",
+       "the 8,752 cell columns (centres ux, uy) seen in TRAINING hits (geometry audit)",
+       ["scripts/run_m2c.py checks S3 (every cached hit centre on a column) and S6 (the independent point test "
+        "sfm.geometry.columns_inside), read through sfm.provenance.laptop_record",
+        "tests/test_geometry.py (five tests; skipped when the file is absent)"],
+       False, "none (positions of training hits; no fold points)",
+       COPY_Q + "; read only through sfm.provenance.laptop_record (hash-verified against SHA256SUMS)",
+       {"command": "geometry audit on the laptop (results/m2c_theta/geometry/explore/e1.py)", "laptop_time": None,
+        "reproducibility": "deterministic"}),
+    _b(f"{MARTIN}/results/m2c_theta/geometry/arrays/abar_train.npz", "b2",
+       "the laptop's training-mean acceptance templates of the geometry audit (F, FB, FS, FSB and variants)",
+       ["scripts/run_m2c.py check S4 (comparison target only: max |dAbar| <= 1e-5 for F, FS, FSB), read through "
+        "sfm.provenance.laptop_record"],
+       False, "none (no fold points; laptop GPU float32 quadrature, float64 sums)",
+       COPY_Q + "; comparison target of check S4 only, never an input of a map (the tables of record are computed on "
+       "the H200)",
+       {"command": "results/m2c_theta/geometry/g4_acceptance.py (laptop)", "laptop_time": None,
+        "reproducibility": "deterministic up to single quadrature nodes between devices (PREREG S4)"}),
+    _b(f"{MARTIN}/results/m2c_theta/geometry/arrays/abar_train_by_theta.npz", "b2",
+       "the laptop's 64-bin hard theta table of the geometry audit (edges, F, FS, FSB)",
+       ["scripts/run_m2c.py check S4 (comparison target only: max |dT| <= 2e-5 for FS, identical edges), read through "
+        "sfm.provenance.laptop_record"],
+       False, "none (no fold points; laptop GPU float32 quadrature, float64 sums)",
+       COPY_Q + "; comparison target of check S4 only, never an input of a map",
+       {"command": "results/m2c_theta/geometry/g4_acceptance.py (laptop)", "laptop_time": None,
+        "reproducibility": "deterministic up to single quadrature nodes between devices (PREREG S4)"}),
 ]
 
 # ======================================================================================================================
@@ -570,7 +677,7 @@ GROUP_C = [
        "gcc -O2 -fopenmp -shared -fPIC -ffp-contract=off); name = hash of the C source + flags", "seconds (not measured)",
        "binary is machine-dependent; its output bits are machine-independent (integer Philox)", "needs gcc with OpenMP"),
     _c(f"{MARTIN}/cache/pion_s1_val_fingerprint.json", "automatic in sfm.registry.validation_reference "
-       "(registry.py:152-160) when absent or keyed to another trainval SHA-256", "seconds",
+       "(registry.py:237-245) when absent or keyed to another trainval SHA-256", "seconds",
        "bit-identical with the copied cache: fingerprint must equal 731a199763cc31c498986574083e95c9c6c61e09d83f69b294"
        "cee13cf07858a7 (tracked in results/registry_refs/guard_spec.json)", "a free check of the copied train/val cache"),
     _c(f"{MARTIN}/cache/gpu.lock", "created by the first sfm.gpulock.gpu_lock (or SFM_GPU_LOCK)", "-", "-"),
@@ -594,9 +701,10 @@ GROUP_C = [
        "rounding", "read by A3c, A3x, A9, A9r and B4x"),
     _c(f"{MARTIN}/results/m2a_dist/{{plr.json,decisions.json,gpu_time.jsonl}} and <run>/{{model.pt,checkpoint.pt,"
        "fit_done.json,done.json,init.json,val_nll.npy,...}", "uv run python -B shape-form-martin/scripts/run_m2a.py "
-       "parity plr stage0 stage1p stage1x   (BLOCKED on a grid-1056 GPU by FORMULA_OF_RECORD, run_m2a.py:43/260/266)",
-       "estimate only: AUDIT 4.1 about 4 GPU-hours; _est_seconds defaults 0.055 s/step (poly), 0.07 s/step x K/3 "
-       "(mixture)", "machine-dependent"),
+       "parity plr stage0 stage1p stage1x   (parity phase: paired criterion against THIS machine's formula reference "
+       "array, run_m2a.py:87, :328-332; it replaced the laptop formula mean FORMULA_OF_RECORD)",
+       "estimate only: AUDIT 4.1 about 4 GPU-hours (the driver's own step-time estimates went with the budget, user "
+       "decision P2)", "machine-dependent"),
     _c("Track A report / guards / Stage 2 (A11, A11k, A11n)", NOCMD + "; phases guards/stage2 import the missing "
        "scripts/run_m2a_report.py (ImportError)", "-", "machine-dependent"),
     _c(f"{M2B}/{{s2_seed13,s2_seed14,s2_seed15,b0_seed1,b0_seed2}}/*", "uv run python -B "
@@ -615,22 +723,12 @@ GROUP_C = [
        "(field_mlp_std), B3s (field), B4f/B4s (field_acc front/stored); " + NOCMD + " for B4x (field_acc rejects "
        "full_box), B6a/b/c (no factory), B1d/B1f (distillation), B-ceil (train_fraction)",
        "estimate only: about 2 GPU-hours (PLAN 15)", "machine-dependent"),
-    _c("theta track Theta-1..Theta-3", NOCMD + " (own harness forward(lnp, aux); Theta-1b needs the absolute origin "
-       "in the cache; user decision of 25 Nov 2026: zero-training geometry arm only, after the geometry audit)", "-", "machine-dependent"),
-    _c(f"{MARTIN}/results/m2c_theta/geometry/<absolute shower origin per event> (file name not fixed; NOT YET "
-       "EXISTING INPUT, made on the LAPTOP and shipped, not regenerated on the H200)",
-       NOCMD + ": a laptop script that reads ONLY the train/val rows of the Parquet file (row selection by the event "
-       "numbers of cache/pion_s1_trainval.pt, as the geometry audit does) and writes, keyed by event_number, the "
-       "absolute origin (x0, y0, z0) of the shower frame = energy-weighted centroid of the lowest-z hit layer over "
-       "ALL rows of the event, late hits included (results/m2c_theta/geometry/STATUS.md section 1.1); no test row",
-       "not measured", "deterministic (float64 sums over the Parquet rows); machine-independent up to summation order",
-       "Needed by the zero-training geometry arm (absolute origin of the VALIDATION events; AUDIT section 4.3 Theta1b: "
-       "'needs the absolute origin in the cache'). The cache stores zb, theta and phi but not the origin "
-       "(sfm/data.py:132-135 computes z0 only to derive zb), and the Parquet file is absent on the H200 until after "
-       "Gate 2c (policies.raw_table), so the origin must travel as a small file (about 15,000 validation events x "
-       "3 float64 + int64 event numbers, well under 1 MB): commit it, or add it to files_b_inputs.txt with a reader "
-       "in code (none exists yet). The instrumented-volume constants of the geometry audit (layers, lattice, stepped "
-       "octagon outline; STATUS.md section 1.3) are numbers that travel as text or code."),
+    _c(f"{MARTIN}/results/machines/<id>/runs/{{m2c_theta,m2c_geom}}/* (theta track and zero-training geometry arm, "
+       "results/m2c_theta/PREREG.md)", "uv run python -B shape-form-martin/scripts/run_m2c.py   (phases verify tables "
+       "checks zero_theta zero_geom fit_theta2 fit_theta3 converge guards report; needs the origin file and the three "
+       "geometry laptop records of groups b1 / b2)", "estimate only (PREREG 2.5): 20-40 min, at most about 65 min "
+       "with the convergence reruns", "machine-dependent (fold stream); the tables are computed on the H200 from the "
+       "shipped training origins"),
     _c(f"{MARTIN}/results/final/LOCK.json and the final test arrays", NOCMD + " (final_test.py and LOCK.json "
        "missing; after Gate 2c)", "-", "machine-dependent"),
 ]
@@ -640,10 +738,12 @@ GROUP_C = [
 # ======================================================================================================================
 EXCLUDED = [
     {"path": f"{M2B}/{{b0_seed0,s2_seed11,s2_seed12}}/checkpoint.pt", "reason": "read by train.fit only when "
-     "fit_done.json is absent (train.py:407,436); fit_done.json is tracked and present. Carries laptop CUDA RNG and "
-     "fold-generator states (train.py:233-235, 427): must never be resumed on another machine"},
-    {"path": f"{M2B}/s1_seed*/stage1_fit.pt", "reason": "read by run_m2b_stage1.py only for a seed without done.json "
-     "(run_m2b_stage1.py:233); all five have tracked done.json"},
+     "fit_done.json is absent (train.py:500, 531); fit_done.json is tracked and present. Carries laptop CUDA RNG and "
+     "fold-generator states (train.py:253-255, 522): must never be resumed on another machine, and train.fit refuses "
+     "a checkpoint of another machine (_check_machine, train.py:536)"},
+    {"path": f"{M2B}/s1_seed*/stage1_fit.pt", "reason": "read by run_m2b_stage1.py only in THIS machine's run "
+     "directory, for a seed without a done-marker there (run_m2b_stage1.py:153, :243-244); these laptop files are "
+     "never read on another machine"},
     {"path": f"{M2B}/*/fit.log, {M2B}/logs/*.log, {M2B}/s2_seed13/fit.log", "reason": "logs; train.fit appends to "
      "fit.log; s2_seed13 holds one start line and restarts from step 0"},
     {"path": f"{MARTIN}/results/gates/gate0_checks/{{philox_emul.so,events_table.npz,protected/}}",
@@ -651,8 +751,6 @@ EXCLUDED = [
     {"path": f"{MARTIN}/results/m1_audit/**/*.npz (10 files)", "reason": "laptop-stream Milestone 1 records, read "
      "only by the M1 audit scripts (not moved); dist_factory ports c_side.py and reads no npz (traced); M1 "
      "conclusions carry over through the tracked AUDIT.md"},
-    {"path": f"{MARTIN}/results/m2c_theta/geometry/explore/train_columns.npz", "reason": "geometry audit (stays on "
-     "the laptop)"},
     {"path": f"{PION}/<all other files>", "reason": "never opened by any traced entry point"},
     {"path": "shape-form-original/data/*.csv", "reason": "never read (Parquet copy used); refused by this script"},
     {"path": ".venv/julia_env, ~/.julia", "reason": "PySR searches do not move"},
@@ -674,71 +772,68 @@ CONSTANTS = [
        "H200: 132 x 8 = 1056 = REFERENCE_GRID (prediction; read refstream.local_grid()). Its validation numbers would "
        "be the earlier study's 18.118084 / 18.120407, not the laptop's 18.117857 / 18.120061. A MIG slice differs"),
     _k(f"{MARTIN}/common.py", 64, 'torch.device("cuda" if torch.cuda.is_available() else "cpu")',
-       "silent CPU fallback", "if the CUDA build/driver fails, every script runs on the CPU (another fold stream, very "
-       "slow) and run_on_gpu/on_gpu skip the memory check (free = inf, run_m2b_lib.py:121, run_m2a_lib.py:128)"),
-    _k(f"{S}/run_m2a.py", 43, "FORMULA_OF_RECORD = 18.120061", "laptop formula validation mean as the Track A parity "
-       "target (checked at :260 to 1e-5, stop at :266)", "with grid 1056 the value is ~18.120407 (diff ~3.5e-4): the "
-       "parity phase registers A0_init (registry write), records passed:false in decisions.json and raises "
-       "SystemExit; Track A cannot proceed until the criterion is restated machine-independently"),
-    _k(f"{S}/run_m2a.py", 172, 'np.load(L.paths.M0_DIR / "formula_val_nll.npy")', "A0 drift rule (|A0 - formula| > "
-       "2e-4 -> stop, :313) pairs with the benchmark array", "laptop array at the live path: false STOP (+3.5e-4 "
-       "stream difference); absent: FileNotFoundError; needs the H200 array"),
-    _k(f"{S}/run_m2a.py", 44, "BUDGET_S = 4.0 * 3600.0", "4 GPU-hour budget; with _est_seconds defaults 0.07 / "
-       "0.055 s per step (:371, :374) and 180 s per guard evaluation (:381)", "the pre-registered drop order depends "
-       "on machine speed (and on concurrency, since gpu_time.jsonl sums wall seconds): a fast H200 drops fewer runs"),
-    _k(f"{SRC}/registry.py", 94, 'm0 / f"{b}_val_nll.npy"', "benchmark pairing arrays = 'this machine's stream'; "
-       "rows record only device 'cuda' and the torch version (:446)", "laptop arrays at the live path: every H200 "
-       "row pairs silently against laptop points (fake +-2.3e-4 vs MLP, 3.5e-4 vs formula); absent: loud error"),
-    _k(f"{SRC}/registry.py", 328, "ok = spec_file.exists()", "guard spec has no GPU/stream identity (_guard_spec "
-       ":296)", "laptop registry_refs/*.npy at the live path are reused silently; absent: recomputed"),
-    _k(f"{S}/run_m2b_lib.py", 62, 'r.get("checkpoint_sha256") != want', "registered_row matches by checkpoint "
-       "SHA-256 only (also run_m2a_lib.py:166)", "re-running a registered run's script reuses the laptop row; "
-       "re-scoring is impossible through the existing scripts"),
-    _k(f"{S}/run_m2b_ensembles.py", 177, 'np.load(lib.paths.M0_DIR / "mlp_val_nll.npy")', "scaling table pairs with "
-       "the benchmark array and the latest rows' arrays (:166; also run_m2b_report.py:42-49, registry.py:542)",
-       "before re-scoring: laptop arrays of seeds 11/12 mixed with H200 arrays (if copied) or FileNotFoundError"),
-    _k(f"{SRC}/refstream.py", 51, "LOCAL_GRID = 144", "launch grid of the laptop GPU", "tests that assume it fail "
-       "(see tests_expected_to_fail_on_h200)"),
-    _k(f"{T}/test_refstream.py", 52, "refstream.local_grid() == refstream.LOCAL_GRID", "asserts the local grid is "
-       "144", "fails on the H200 (1056)"),
-    _k(f"{T}/test_refstream.py", 76, "(a == b).float().mean()) < 0.05", "assumes the local stream differs from the "
-       "grid-1056 stream", "fails on a grid-1056 GPU (the streams are identical)"),
-    _k(f"{T}/test_refstream.py", 113, 'GATE0 / "val_grid1056_mlp_std.npy"', "uses a Gate 0 laptop record if present "
-       "at its live path", "with the record quarantined this sub-check is skipped silently (the test still checks "
-       "the stored mean to 4e-6)"),
+       "silent CPU fallback in common.py itself", "the campaign entry points call sfm.machine.startup (E10), which "
+       "raises NoCUDA without CUDA (require_cuda, machine.py:120-131): the drivers' start (run_m2b_lib.py:67, "
+       "run_m2a_lib.py:126) and registry.evaluate (registry.py:713); only sfm.train.fit accepts SFM_ALLOW_CPU=1 (CPU "
+       "unit tests). A script that bypasses them would still run on the CPU (another fold stream, very slow)"),
+    _k(f"{SRC}/registry.py", 455, "raise NoReferenceSet(", "benchmark pairing partners come only from the reference "
+       "set of the live machine and points tag, results/machines/<machine id>/refsets/<points id>/ (reference_set "
+       ":440-489; Track A's parity and drift rules through run_m2a_lib.py:345-347); rows record stream and refset "
+       "hashes (registry.py:757-763)", "the laptop pairing arrays are never read by evaluate, at any path (no "
+       "fallback, registry.py:455-458); until scripts/val_parity.py --create-refset has made the H200 set after a "
+       "passing validation-"
+       "parity run, evaluate and the Track A parity / drift rules raise NoReferenceSet"),
+    _k(f"{SRC}/registry.py", 992, "row_stream_id(r) != stream_id", "registered_row matches stage, name and the live "
+       "stream id, then the checkpoint SHA-256 (:994); a stream id is required (:979-980; wrappers "
+       "run_m2b_lib.py:119, run_m2a_lib.py:328)", "the laptop's untagged rows and rows of other machines never match: "
+       "no laptop row is reused on the H200; the laptop networks are re-scored by scripts/rescore_registered.py"),
+    _k(f"{T}/test_refstream.py", 141, 'provenance.laptop_record("results/gates/gate0_checks/val_grid1056_mlp_std.npy")',
+       "uses a Gate 0 laptop record through sfm.provenance.laptop_record (quarantine copy first, then the original "
+       "path; SHA-256 against SHA256SUMS)", "with the record in the quarantine root this sub-check runs against it "
+       "(tolerance 1e-4); absent everywhere it is skipped with a printed note (:146-147); the test still checks the "
+       "stored mean to 4e-6"),
     _k(f"{S}/audit_lib.py", 48, "RECORD = {", "laptop validation numbers of record", "M1 audit re-runs on the H200 "
        "would compare against laptop numbers (not a moved step)"),
-    _k(f"{SRC}/registry.py", 440, '"checkpoint": str(ckpt)', "absolute laptop paths in rows (also train.py:661 "
-       "out_dir, config_path in model.pt meta)", "informational only; no loader uses them"),
-    _k(f"{SRC}/train.py", 235, "torch.cuda.get_rng_state_all()", "checkpoint.pt stores CUDA RNG states; the fold "
-       "generator lives on the device (:427); resume checks only config_hash (:438)", "resuming a laptop "
-       "checkpoint.pt on the H200 continues on another stream (hybrid fit); no partial laptop checkpoint is needed"),
-    _k(f"{SRC}/refstream.py", 64, "def local_grid(device: int = 0)", "always cuda:0 (with common.DEVICE)",
+    _k(f"{SRC}/registry.py", 750, '"checkpoint": paths.portable(ckpt) if ckpt else None', "new rows store the "
+       "checkpoint path through paths.portable (repo-relative or '<out>/...'), and run configs train into this "
+       "machine's run directory (train.RunConfig.out_dir, train.py:721-724)", "no host path in new rows; the "
+       "laptop's eight schema-1 rows (results/registry.jsonl) still hold absolute laptop paths - informational only, "
+       "no loader uses them"),
+    _k(f"{SRC}/train.py", 255, "torch.cuda.get_rng_state_all()", "checkpoint.pt stores CUDA RNG states (:253-255); "
+       "the fold generator lives on the device (:522-523)", "train.fit refuses to resume a checkpoint, or reload a "
+       "finished run, of another machine (_check_machine, :536 and :505): no hybrid fit; no partial laptop "
+       "checkpoint is needed"),
+    _k(f"{SRC}/refstream.py", 69, "def local_grid(device: int = 0)", "always cuda:0 (with common.DEVICE)",
        "on a multi-GPU node every job runs on GPU 0 (cache/gpu.lock serialises them); MIG changes the grid"),
-    _k(f"{SRC}/refstream.py", 89, 'subprocess.run(["gcc"', "gcc with -fopenmp must exist (CFLAGS :55)",
+    _k(f"{SRC}/refstream.py", 94, 'subprocess.run(["gcc"', "gcc with -fopenmp must exist (CFLAGS :60)",
        "without it the first emulator use fails (test_refstream, reference-stream checks)"),
-    _k(f"{S}/run_m2b_lib.py", 110, "min_free_mb: float = 3000.0", "free-memory threshold tuned for an 8 GB GPU "
-       "(run_m2a_lib.py:121: 2500)", "harmless on 141 GB"),
+    _k(f"{S}/run_m2b_lib.py", 194, "min_free_mb: float = 3000.0", "free-memory threshold tuned for an 8 GB GPU "
+       "(run_m2a_lib.py:253: 2500)", "harmless on 141 GB"),
     _k(f"{T}/test_families_components.py", 532, "assert mem < 1500 and ms < 150", "cost budget written for the "
        "RTX 4060", "passes, or skips on a busy GPU (not verified on an H200)"),
     _k(f"{S}/check_protected.py", 49, '"m0_parity" / "checksums.json"', "protected-file manifest incl. Parquet size "
        "and mtime", "verify on the H200 reports every protected file that was not copied as missing (exit 1); keep "
        "the Parquet mtime (rsync -a)"),
-    _k(f"{SRC}/data.py", 135, "np.cos(theta)", "float64 numpy transcendental functions in the cache build (also "
+    _k(f"{SRC}/data.py", 138, "np.cos(theta)", "float64 numpy transcendental functions in the cache build (also "
        "common.py:144 rotation)", "numpy uses AVX-512 SVML kernels where available (the laptop i7-14650HX has no "
        "AVX-512): a rebuild on the H200 host is not guaranteed bit-identical -> copy the caches"),
     _k(f"{SRC}/metric.py", 79, "def deterministic():", "bit-reproducibility per machine only", "H200 arrays are "
        "reproducible on the H200 and differ from the laptop's"),
-    _k(f"{S}/parity.py", 412, 'np.save(OUT / f"{name}_{s}_nll.npy"', "laptop pairing arrays were computed outside "
-       "deterministic(); registry arrays inside (registry.py:418)", "the H200 recomputation should use "
+    _k(f"{S}/parity.py", 423, 'np.save(OUT / f"{name}_{s}_nll.npy"', "laptop pairing arrays were computed outside "
+       "deterministic(); registry arrays inside (registry.py:727)", "the H200 recomputation should use "
        "deterministic() (differs from an outside run by up to ~2.7e-5 per event)"),
-    _k(f"{SRC}/data.py", 258, "{script}\\t{reason}", "test-access log line has no host or GPU", "lines written on "
-       "the two machines cannot be told apart; Gate 2c's 'exactly two lines' must be restated per machine"),
-    _k(f"{SRC}/gpulock.py", 32, 'paths.CACHE_DIR / "gpu.lock"', "one flock file per working copy (or SFM_GPU_LOCK)",
+    _k(f"{SRC}/data.py", 296, "{script}\\t{reason}", "test-access log line: UTC time, script, reason, then host id (a "
+       "hash), GPU, launch grid and machine id (sfm.machine.short_label, :297); written only after "
+       "check_test_access_allowed (:338)", "lines written on the laptop and on the H200 can be told apart (the two "
+       "laptop lines of 24 Nov have the old format without these fields); a test access needs results/final/LOCK.json "
+       "naming this machine (:264)"),
+    _k(f"{SRC}/gpulock.py", 33, 'paths.CACHE_DIR / "gpu.lock"', "one flock file per working copy (or SFM_GPU_LOCK)",
        "two checkouts on one node do not share the lock unless SFM_GPU_LOCK points to one file; flock may not work "
        "on a network filesystem"),
-    _k(f"{SRC}/paths.py", 26, "def _env_path", "SFM_DATA_DIR / SFM_RESULTS_DIR / SFM_CACHE_DIR overrides (:31-33)",
-       "the manifest assumes the defaults: setting any of them moves where the code looks for the b1 files"),
+    _k(f"{SRC}/paths.py", 35, "def _env_path", "SFM_DATA_DIR / SFM_RESULTS_DIR / SFM_CACHE_DIR overrides (:40-42) and "
+       "SFM_OUT_ROOT (:45)", "the manifest assumes the defaults for the inputs: SFM_DATA_DIR / SFM_RESULTS_DIR / "
+       "SFM_CACHE_DIR move where the code looks for the b1 files; SFM_OUT_ROOT moves only the outputs (pristine mode "
+       "on the H200)"),
     _k("pyproject.toml", 5, 'requires-python = ">=3.11"', "no .python-version; the laptop venv is CPython 3.12",
        "uv may choose another interpreter on the H200: use uv sync --python 3.12"),
     _k("uv.lock", 2450, 'version = "2.14.0"', "torch 2.14.0 from PyPI (laptop: 2.14.0+cu130, CUDA 13.0)",
@@ -746,10 +841,13 @@ CONSTANTS = [
 ]
 
 TESTS_ON_H200 = [
-    {"test": "tests/test_refstream.py::test_local_grid_constant_matches_this_gpu", "expected": "FAIL",
-     "why": "asserts local_grid() == LOCAL_GRID == 144; the H200 grid is 1056 (any GPU but the RTX 4060 Laptop fails)"},
-    {"test": "tests/test_refstream.py::test_other_grids_differ_only_beyond_their_thread_count", "expected": "FAIL "
-     "if the H200 grid is 1056", "why": "requires the local stream to differ from the grid-1056 stream"},
+    {"test": "tests/test_refstream.py::test_local_grid_follows_the_rule_on_this_gpu", "expected": "PASS",
+     "why": "reads local_grid() and checks it against the device properties (it replaced "
+            "test_local_grid_constant_matches_this_gpu, which asserted the laptop's 144); test_grid_rule asserts that "
+            "refstream has no LOCAL_GRID constant"},
+    {"test": "tests/test_refstream.py::test_other_grids_differ_only_beyond_their_thread_count", "expected": "PASS",
+     "why": "compares the local stream with REFERENCE_GRID, or with LAPTOP_GRID on a grid-1056 GPU "
+            "(test_refstream.py:81)"},
     {"test": "tests/test_refstream.py (library, bitwise emulation, local/reference stream tests)", "expected": "PASS "
      "if gcc with OpenMP exists, else FAIL", "why": "the .so is compiled on first use; "
      "test_emulation_reproduces_torch_rand_bitwise is the check that the H200 torch build has the same Philox layout"},
@@ -763,7 +861,7 @@ TESTS_ON_H200 = [
     {"test": "all campaign tests, before Gate 2c (the eight deferred files absent)", "expected": "unaffected",
      "why": "no test reads test_v3_nll.npz, test_event_number.npy, the test cache or the Parquet file; "
             "tests/test_data.py::test_test_split_is_locked raises PermissionError / ValueError before any log write "
-            "or open (data.py:283, :285); tests/test_data.py::test_paths_layout only checks the suffix of "
+            "or open (data.py:335, :337); tests/test_data.py::test_paths_layout only checks the suffix of "
             "paths.parquet_path() (:17, no stat). Laptop check with the eight made invisible (audit hook on open, "
             "stat wrapper) and under strace: collection of all 458 tests and tests/test_data.py (5 passed) touched "
             "none of them; no test imports pyarrow.parquet"},
@@ -778,55 +876,62 @@ def _x(file, line, must, what, consequence):
 
 G0 = f"{MARTIN}/results/gates/gate0_checks"
 ABSENCE = [
-    _x(f"{SRC}/data.py", 286, "_log_test_access(str(reason).strip())", "load_sets(('test',), allow_test=True, "
-       "reason=...) appends the test-access log line BEFORE it opens the test cache (:287, the only reader of "
-       "pion_s1_test.pt)", "an allowed test load fails with FileNotFoundError at :287 after the log line has been "
-       "written: on the H200 such a line before Gate 2c marks an attempted access (no data read); investigate it. "
-       "The locked calls (no allow_test, :283; empty reason, :285) raise before logging or opening"),
+    _x(f"{SRC}/data.py", 339, "_log_test_access(str(reason).strip())", "load_sets(('test',), allow_test=True, "
+       "reason=...) first calls check_test_access_allowed (:338: results/final/LOCK.json naming this machine, no "
+       "SFM_RESULTS_DIR / SFM_CACHE_DIR override), then appends the test-access log line BEFORE it opens the test "
+       "cache (:340, the only reader of pion_s1_test.pt)", "before Gate 2c there is no LOCK.json, so an allowed test "
+       "load raises PermissionError at :338, before the log line and before any open; with a LOCK.json naming the "
+       "H200 but the test cache absent, the line is written and :340 fails with FileNotFoundError (an attempted "
+       "access, no data read; investigate it). The locked calls (no allow_test, :335; empty reason, :337) raise "
+       "before logging or opening"),
     _x(f"{S}/parity.py", 316, 'np.load(OUT / "test_event_number.npy")', "C1 (--reference-stream; refused without "
-       "--overwrite at :300 because c1_reference_stream.json is tracked)", "with --overwrite: FileNotFoundError here, "
-       "before load_sets(test) at :318 (no log line), but only after :314 has written "
-       "{mlp,formula}_val_nll_ref1056.npy at their live paths"),
-    _x(f"{S}/parity.py", 368, "allow_test=True, reason=TEST_REASON", "Gate 0 default mode (refused without "
-       "--overwrite at :342 because parity.json is tracked)", "with --overwrite: a test-access log line, then "
-       "FileNotFoundError (data.py:286-287), before test_v3_nll.npz (:407) is reached. parity.py must not run on the "
-       "H200 before Gate 2c in any case"),
+       "--overwrite at :300 because c1_reference_stream.json is tracked; before that, parity.py's record-writer guard "
+       "at :350 refuses always under SFM_OUT_ROOT and otherwise unless SFM_ALLOW_RECORD_WRITER=1)", "only past the "
+       "guard and with --overwrite: FileNotFoundError here, before load_sets(test) at :318 (no log line), but only "
+       "after :314 has written {mlp,formula}_val_nll_ref1056.npy at their live paths"),
+    _x(f"{S}/parity.py", 379, "allow_test=True, reason=TEST_REASON", "Gate 0 default mode (refused without "
+       "--overwrite at :353 because parity.json is tracked; before that, by the record-writer guard at :350)",
+       "only past the guard and with --overwrite: load_sets raises PermissionError in check_test_access_allowed "
+       "(data.py:338; no results/final/LOCK.json before Gate 2c) before any log line or open, so test_v3_nll.npz "
+       "(:418) is not reached. parity.py must not run on the H200 before Gate 2c in any case"),
     _x(f"{S}/check_protected.py", 152, "fail = bool(a or r or c", "verify compares shape-form-proton/ and "
        "shape-form-original/ with checksums.json (1997 hashed files; 185 tracked, 1812 git-ignored, 7 of them in the "
        "package; stat_only: the CSV and the Parquet file, size + mtime, :84-86)", "already FAILS on the H200 (1805 "
        "ignored protected files are never copied, and the CSV in stat_only is missing); before Gate 2c "
        "test_v3_nll.npz is one more 'removed' hashed entry (1806) and the Parquet file a second 'removed' stat_only "
        "entry. Exit code 1 either way; it also rewrites the tracked results/m0_parity/checksums_verify.json (:155)"),
-    _x(f"{SRC}/data.py", 55, "pf = pq.ParquetFile(str(path or paths.parquet_path()))", "parquet_getter, the first "
-       "I/O of build_cache (data.py:216-217; also the exactness checks :327, :367), i.e. of scripts/build_cache.py:32",
-       "FileNotFoundError ('Failed to open local file', shown on the laptop with a missing scratch path) before "
-       "anything is written (the cache files at :226-227, the meta file at :246, cache_build.json at "
-       "build_cache.py:64-66 all come later): the caches cannot be rebuilt on the H200 before Gate 2c - intended, "
-       "since a rebuild would also write a test cache"),
-    _x(f"{S}/parity.py", 472, "pq.ParquetFile(str(paths.parquet_path()))", "raw-file check of the Gate 0 default "
-       "mode", "not reached before Gate 2c: the default mode stops earlier at :368 (test cache absent) and is refused "
-       "without --overwrite at :342"),
-    _x(f"{SRC}/data.py", 132, 'z0 = first["z"] - first["z_trans"]', "the cache build computes the global z of the "
-       "shower origin only to derive zb (:135); the cache stores zb, theta and phi but no absolute origin",
+    _x(f"{SRC}/data.py", 58, "pf = pq.ParquetFile(str(path or paths.parquet_path()))", "parquet_getter, the first "
+       "I/O of build_cache (data.py:219-220; also the exactness checks :380, :420), i.e. of scripts/build_cache.py:43",
+       "scripts/build_cache.py is refused first by its record-writer guard (build_cache.py:40: always under "
+       "SFM_OUT_ROOT, otherwise unless SFM_ALLOW_RECORD_WRITER=1). Past the guard: FileNotFoundError ('Failed to open "
+       "local file', shown on the laptop with a missing scratch path) before anything is written (the cache files at "
+       "data.py:229-230, the meta file at :249, cache_build.json at build_cache.py:75-77 all come later): the caches "
+       "cannot be rebuilt on the H200 before Gate 2c - intended, since a rebuild would also write a test cache"),
+    _x(f"{S}/parity.py", 483, "pq.ParquetFile(str(paths.parquet_path()))", "raw-file check of the Gate 0 default "
+       "mode", "not reached before Gate 2c: the default mode is refused by the record-writer guard (:350) and without "
+       "--overwrite (:353), and stops at :379 in any case (load_sets(test) without a LOCK.json)"),
+    _x(f"{SRC}/data.py", 135, 'z0 = first["z"] - first["z_trans"]', "the cache build computes the global z of the "
+       "shower origin only to derive zb (:138); the cache stores zb, theta and phi but no absolute origin",
        "the zero-training geometry arm (absolute shower origin of the validation events) cannot get the origin on the "
-       "H200 before Gate 2c: it must be computed on the laptop from train/val rows and shipped as a small file keyed "
-       "by event number (group c, not yet existing)"),
+       "H200 before Gate 2c: it is computed on the laptop from train/val rows and shipped as a small file keyed by "
+       "event number (group b1: shape-form-martin/cache/pion_s1_geometry_trainval.pt with its sidecar; "
+       "results/m2c_theta/PREREG.md section 7.1)"),
     _x(f"{G0}/c06_cache_fidelity.py", 28, "pq.ParquetFile(str(paths.parquet_path()))", "Gate 0 record scripts and "
        "the laptop geometry audit that read the Parquet file (also gate0_checks/c05_split_integrity.py:19, "
        "c11a_hits_1001.py:14, c12_units_lowp.py:55, c15_geometry_train_only.py:11; "
        "results/m2c_theta/geometry/explore/e1.py:15, e2.py:11, e3.py:12)", "FileNotFoundError on the H200 before "
        "Gate 2c (not moved steps)"),
     _x(f"{T}/test_data.py", 17, 'paths.parquet_path().suffix == ".parquet"', "test_paths_layout",
-       "passes: a path computation only (paths.py:41-43), no stat or open; run with the eight hidden: 5 passed"),
+       "passes: a path computation only (paths.py:54-56), no stat or open; run with the eight hidden: 5 passed"),
     _x(f"{G0}/c08_parity_stats.py", 117, "test_v3_nll.npz", "Gate 0 record scripts that read the test-derived files "
        "(also c05_split_integrity.py:102, c08_parity_stats.py:110/118, c08b_pair_tail.py:15-16, "
        "c14_stats_review.py:119-121, c16_test_order_fingerprint.py:15/19)", "FileNotFoundError on the H200 (not moved "
        "steps; the four laptop test arrays they read would be quarantined in any case)"),
-    _x(f"{SRC}/data.py", 168, '"test": d / f"{CACHE_STEM}_test.pt"', "cache_files() returns the test path without "
+    _x(f"{SRC}/data.py", 171, '"test": d / f"{CACHE_STEM}_test.pt"', "cache_files() returns the test path without "
        "opening it", "no effect: no code branches on cache_files()['test'].exists() (grep); load_meta still reports "
        "files.test from the copied meta file"),
     _x(f"{T}/test_data.py", 34, 'data.load_sets(("test",), device="cpu")', "test_test_split_is_locked",
-       "passes: PermissionError at data.py:283 (and ValueError at :285) before any log write or open; run on the "
+       "passes: PermissionError at data.py:335 (and ValueError at :337) before any log write or open; run on the "
        "laptop with the eight hidden: 5 passed"),
 ]
 ABSENCE_UNAFFECTED = (
@@ -929,6 +1034,173 @@ def expand(repo: Path, pattern: str, count: int) -> list:
     return found
 
 
+def expand_tracked(repo: Path, pattern: str, count: int, tracked: set) -> tuple:
+    """Group a: like expand(), but a glob pattern counts only TRACKED files. Untracked matches (uncommitted work of
+    other workers in the tree) are returned separately: reported, never counted or listed. An explicitly named file
+    is expanded as before (and refused later if it is not tracked). Returns (tracked matches, untracked matches)."""
+    _refuse_csv(pattern)
+    if not any(ch in pattern for ch in "*?["):
+        return expand(repo, pattern, count), []
+    found = sorted(p.relative_to(repo).as_posix() for p in repo.glob(pattern) if p.is_file())
+    for rel in found:
+        _refuse_csv(rel)
+    tr = [f for f in found if f in tracked]
+    un = [f for f in found if f not in tracked]
+    if len(tr) != count:
+        raise PackageError(f"{pattern}: expected {count} tracked file(s), found {len(tr)}: {tr[:5]}"
+                           + (f" (untracked, not counted: {un})" if un else ""))
+    return tr, un
+
+
+# ======================================================================================================================
+# Carry-over of the deferred entries from the COMMITTED manifest (--carry-deferred; PLAN.md section 37, item 1).
+# The deferred files themselves are only os.stat()-ed: never opened, read, hashed or chmod-ed.
+# ======================================================================================================================
+CARRY_REV = "HEAD"
+MANIFEST_REL = f"{TRANSFER_REL}/MANIFEST.json"
+SUMS_REL = f"{TRANSFER_REL}/SHA256SUMS"
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
+MTIME_SLACK_NS = 10 ** 9          # generated_utc is truncated to whole seconds
+
+
+def parse_sums(text: str) -> dict:
+    """{section key: {repo-relative path: SHA-256}} of a SHA256SUMS text (lines between '# BEGIN <key>' and
+    '# END <key>'; comment lines skipped)."""
+    out, key = {}, None
+    for line in text.splitlines():
+        m = re.match(r"^# BEGIN (\S+)$", line)
+        if m:
+            key = m.group(1)
+            out.setdefault(key, {})
+            continue
+        if re.match(r"^# END \S+$", line):
+            key = None
+            continue
+        if key is not None and line.strip() and not line.startswith("#"):
+            h, rel = line.split(None, 1)
+            out[key][rel.strip()] = h
+    return out
+
+
+def committed_package(repo: Path, rev: str = CARRY_REV) -> dict:
+    """The committed MANIFEST.json and SHA256SUMS at `rev`, read with `git show <commit>:<path>` - never the
+    working-tree copies, so a locally modified file cannot be the source of a carried SHA-256."""
+    p = _git(repo, "rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}")
+    commit = p.stdout.strip()
+    if p.returncode != 0 or not commit:
+        raise PackageError(f"--carry-deferred: {rev!r} is not a commit of this repository")
+    texts = {}
+    for rel in (MANIFEST_REL, SUMS_REL):
+        q = _git(repo, "show", f"{commit}:{rel}")
+        if q.returncode != 0:
+            raise PackageError(f"--carry-deferred: {rel} is not committed at {commit[:12]} ({q.stderr.strip()}); the "
+                               "deferred entries can only be carried over from a committed manifest")
+        texts[rel] = q.stdout
+    try:
+        man = json.loads(texts[MANIFEST_REL])
+    except json.JSONDecodeError as err:
+        raise PackageError(f"--carry-deferred: the committed {MANIFEST_REL} at {commit[:12]} is not JSON ({err})")
+    blobs = {rel: _git(repo, "rev-parse", f"{commit}:{rel}").stdout.strip() for rel in (MANIFEST_REL, SUMS_REL)}
+    written = _git(repo, "log", "-1", "--format=%H", commit, "--", MANIFEST_REL).stdout.strip()
+    return {"rev": rev, "commit": commit, "manifest": man, "sums": parse_sums(texts[SUMS_REL]), "blobs": blobs,
+            "manifest_written_in_commit": written or None}
+
+
+def _recorded_mtime(entry: dict) -> tuple:
+    """(mtime in ns, where it was recorded) of a manifest entry, or (None, None): a previous carry-over's stat, else
+    the size + mtime cross-check against checksums.json (the raw table)."""
+    co = (entry.get("carried_over") or {}).get("stat") or {}
+    if co.get("mtime_ns") is not None:
+        return int(co["mtime_ns"]), "carried_over.stat.mtime_ns"
+    cc = entry.get("cross_check") or {}
+    exp = cc.get("expected") or {}
+    if exp.get("mtime_ns") is not None:
+        return int(exp["mtime_ns"]), f"cross_check.expected.mtime_ns ({cc.get('source')})"
+    return None, None
+
+
+def _hashed_at(entry: dict, man: dict) -> tuple:
+    """(commit, UTC time) at which a committed entry's SHA-256 was computed from the file's bytes: propagated through
+    earlier carry-overs, else the generation of the committed manifest."""
+    co = entry.get("carried_over") or {}
+    if co.get("sha256_computed_utc"):
+        return co.get("sha256_computed_at_commit"), co["sha256_computed_utc"]
+    return (man.get("git") or {}).get("commit"), man.get("generated_utc")
+
+
+def carry_check(repo: Path, rel: str, group: str, list_key: str, committed: dict) -> tuple:
+    """One deferred file against its committed entry, WITHOUT opening it (os.stat only). Returns
+    ({"sha256", "bytes", "record"} or None, [problems]); any problem refuses the run."""
+    man, c12 = committed["manifest"], committed["commit"][:12]
+    src = [x for x in (((man.get("groups") or {}).get(group) or {}).get("files") or []) if x.get("path") == rel]
+    if len(src) != 1:
+        return None, [f"{rel}: --carry-deferred: {len(src)} entries in group {group} of the committed manifest at "
+                      f"{c12} (exactly one is needed; a new deferred file must be hashed after Gate 2c)"]
+    e, probs = src[0], []
+    sha, size_c = e.get("sha256"), e.get("bytes")
+    if e.get("transfer_phase") != "after_gate2c":
+        probs.append(f"{rel}: the committed entry at {c12} is not deferred (transfer_phase {e.get('transfer_phase')!r})")
+    if not (isinstance(sha, str) and _HEX64.match(sha)):
+        probs.append(f"{rel}: the committed entry at {c12} has no valid SHA-256")
+    if not isinstance(size_c, int):
+        probs.append(f"{rel}: the committed entry at {c12} has no size")
+    in_sums = committed["sums"].get(list_key, {}).get(rel)
+    if in_sums != sha:
+        probs.append(f"{rel}: the committed SHA256SUMS (section {list_key}) at {c12} lists {in_sums!r}, the committed "
+                     f"MANIFEST.json {sha!r}")
+    try:
+        st = os.stat(repo / rel)                         # stat only: the file is never opened
+    except OSError as err:
+        return None, probs + [f"{rel}: --carry-deferred: cannot stat the file ({type(err).__name__}); it must be "
+                              "present at its live path"]
+    if not stat.S_ISREG(st.st_mode):
+        probs.append(f"{rel}: not a regular file")
+    if isinstance(size_c, int) and st.st_size != size_c:
+        probs.append(f"{rel}: size {st.st_size} != {size_c} of the committed entry at {c12}: the carried SHA-256 "
+                     "cannot describe this file")
+    rec_mtime, rec_src = _recorded_mtime(e)
+    if rec_mtime is not None and st.st_mtime_ns != rec_mtime:
+        probs.append(f"{rel}: modification time {st.st_mtime_ns} ns != {rec_mtime} ns recorded in the committed entry "
+                     f"({rec_src})")
+    h_commit, h_utc = _hashed_at(e, man)
+    try:
+        h_ns = int(datetime.fromisoformat(h_utc).timestamp()) * 10 ** 9 if h_utc else None
+    except (TypeError, ValueError):
+        h_ns = None
+    if h_ns is None:
+        probs.append(f"{rel}: the committed manifest at {c12} records no time at which this SHA-256 was computed")
+    elif st.st_mtime_ns > h_ns + MTIME_SLACK_NS:
+        probs.append(f"{rel}: modified after its SHA-256 was computed (mtime {st.st_mtime_ns} ns, hash of {h_utc}): "
+                     "the carried SHA-256 may not describe the file")
+    record = {"from_commit": committed["commit"], "from_rev": committed["rev"], "re_hashed": False,
+              "sha256_computed_at_commit": h_commit, "sha256_computed_utc": h_utc,
+              "stat": {"bytes": st.st_size, "mtime_ns": st.st_mtime_ns},
+              "mtime_compared_with": rec_src,
+              "checks": "os.stat only (never opened): regular file, size = committed entry, mtime = recorded value "
+                        "(if any) and not later than the time the SHA-256 was computed; SHA-256 = committed "
+                        f"MANIFEST.json = committed SHA256SUMS section {list_key}"}
+    return {"sha256": sha, "bytes": st.st_size, "record": record}, probs
+
+
+def check_citations(repo: Path, table, what: str) -> tuple:
+    """Every CONSTANTS / ABSENCE entry: the cited line must still contain its `must_contain` text. Reads only the
+    cited (tracked) code files. Returns (rows for the manifest, [problems])."""
+    out, problems, lines = [], [], {}
+    for k in table:
+        f = repo / k["file"]
+        try:
+            if f not in lines:
+                lines[f] = f.read_text().splitlines()
+            line = lines[f][k["line"] - 1] if k["line"] >= 1 else None
+            ok = line is not None and k["must_contain"] in line
+        except (OSError, IndexError):
+            line, ok = None, False
+        if not ok:
+            problems.append(f"{what} {k['file']}:{k['line']}: line does not contain {k['must_contain']!r}")
+        out.append({**k, "line_text": line.strip() if line else None, "line_checked": ok})
+    return out, problems
+
+
 def _load_json(p: Path):
     return json.loads(p.read_text())
 
@@ -1002,17 +1274,27 @@ def _hazard_list() -> list:
 # ======================================================================================================================
 # list
 # ======================================================================================================================
-def build_manifest(repo: Path, log=print) -> dict:
+def build_manifest(repo: Path, log=print, carry_deferred: bool = False) -> dict:
+    """Phase 1 (nothing is hashed): tables, git status, stat, the carry-over checks of the deferred entries
+    (--carry-deferred) or the readability of every file to be hashed, the file:line citations. Any problem refuses
+    here. Phase 2: the SHA-256 of every file that is not carried over, and the cross-checks that need it."""
     head = _git(repo, "rev-parse", "HEAD", check=True).stdout.strip()
     branch = _git(repo, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
     dirty = bool(_git(repo, "status", "--porcelain", "--untracked-files=no").stdout.strip())
     problems = []
+    committed = committed_package(repo, CARRY_REV) if carry_deferred else None   # PackageError: nothing written
 
-    # ---- group a ----
-    a_files = []
+    # ---- group a (nothing is opened) ----
+    tracked_all = set(_git(repo, "ls-files", "-z", check=True).stdout.split("\0")) - {""}
+    a_files, a_untracked = [], []
     for e in GROUP_A:
         try:
-            paths_ = expand(repo, e["pattern"], e["count"]) if not e["package"] else [e["pattern"]]
+            if e["package"]:
+                paths_ = [e["pattern"]]
+            else:
+                paths_, untracked = expand_tracked(repo, e["pattern"], e["count"], tracked_all)
+                a_untracked += [{"pattern": e["pattern"], "path": u, "ignored_by": git_ignore_rule(repo, u)}
+                                for u in untracked]
         except PackageError as err:
             problems.append(str(err))
             continue
@@ -1035,9 +1317,8 @@ def build_manifest(repo: Path, log=print) -> dict:
                 problems.append(f"{rel}: listed in group a but not tracked ({'ignored by ' + rule if rule else 'untracked and NOT ignored'})")
             a_files.append(item)
 
-    # ---- groups b1 / b2 ----
-    xc = CrossChecks(repo)
-    b = {"b1": [], "b2": []}
+    # ---- groups b1 / b2, phase 1: tables, git, stat; carry-over or readability (nothing is hashed) ----
+    todo = []                                   # (entry, rel, list, carried or None), hashed / carried in phase 2
     for e in GROUP_B1 + GROUP_B2:
         try:
             paths_ = expand(repo, e["pattern"], e["count"])
@@ -1065,28 +1346,61 @@ def build_manifest(repo: Path, log=print) -> dict:
                 problems.append(f"{rel}: tracked by git, cannot be in group {e['group']}")
             if not tracked and rule is None:
                 problems.append(f"{rel}: untracked and NOT ignored (neither group a nor b)")
+            lst = list_for(e["group"], is_deferred(e))
+            git_info = {"tracked": tracked, "ignored": rule is not None, "rule": rule}
+            if carry_deferred and is_deferred(e):
+                if (e.get("cross_check") or {}).get("kind") == "registry_array":
+                    problems.append(f"{rel}: an array cross-check would open a deferred file; not allowed with "
+                                    "--carry-deferred")
+                carried, probs = carry_check(repo, rel, e["group"], lst["key"], committed)
+                problems += probs
+                todo.append((e, rel, lst, git_info, carried))
+                continue
+            if not os.access(p, os.R_OK):                # checked before anything is hashed (os.access opens nothing)
+                problems.append(f"{rel}: not readable ({stat.filemode(os.stat(p).st_mode)}); nothing was hashed"
+                                + ("; before Gate 2c the deferred entries are carried over with --carry-deferred"
+                                   if is_deferred(e) else ""))
+            todo.append((e, rel, lst, git_info, None))
+    seen = [t[1] for t in todo]
+    if len(seen) != len(set(seen)):
+        problems.append("a path appears twice in groups b1/b2")
+
+    # ---- constants and absence consequences: the cited line must still say what the table claims ----
+    consts, p_const = check_citations(repo, CONSTANTS, "constant")
+    absence, p_abs = check_citations(repo, ABSENCE, "absence consequence")
+    problems += p_const + p_abs
+    if problems:
+        raise PackageError("list refused before any file was hashed; nothing written:\n  - " + "\n  - ".join(problems))
+
+    # ---- groups b1 / b2, phase 2: SHA-256 (or the carried value) and the cross-checks that need it ----
+    xc = CrossChecks(repo)
+    b = {"b1": [], "b2": []}
+    for e, rel, lst, git_info, carried in todo:
+        if carried is not None:
+            size, sha = carried["bytes"], carried["sha256"]
+            log(f"  carried over {rel} ({size} B; os.stat only, never opened; SHA-256 of the committed manifest at "
+                f"{committed['commit'][:12]})")
+        else:
+            p = repo / rel
             size = p.stat().st_size
             log(f"  hashing {rel} ({size} B){' [opaque byte stream]' if e['opaque'] else ''}")
             sha = sha256_file(p)
-            td = bool(e.get("test_derived"))
-            lst = list_for(e["group"], is_deferred(e))
-            item = {"path": rel, "group": e["group"], "bytes": size, "sha256": sha, "role": e["role"],
-                    "readers": e["readers"], "git": {"tracked": tracked, "ignored": rule is not None, "rule": rule},
-                    "stream_dependent": e["stream_dependent"], "stream": e["stream"], "decision": e["decision"],
-                    "test_derived": td, "contains_test_events": bool(e.get("contains_test_events")),
-                    "transfer_phase": lst["phase"], "list": lst["file"],
-                    "destination": rel if e["group"] == "b1" else f"{QUARANTINE_REL}/{rel}",
-                    "regeneration": e["regeneration"], "hazard": e["hazard"],
-                    "opaque_byte_stream": bool(e["opaque"]) or rel == TEST_CACHE_REL,
-                    "test_note": e.get("test_note")}
-            if e["cross_check"]:
-                item["cross_check"] = xc.check(e["cross_check"], rel, size, sha)
-                if not item["cross_check"]["equal"]:
-                    problems.append(f"{rel}: differs from {item['cross_check']['source']}")
-            b[e["group"]].append(item)
-    seen = [x["path"] for g in b.values() for x in g]
-    if len(seen) != len(set(seen)):
-        problems.append("a path appears twice in groups b1/b2")
+        item = {"path": rel, "group": e["group"], "bytes": size, "sha256": sha, "role": e["role"],
+                "readers": e["readers"], "git": git_info,
+                "stream_dependent": e["stream_dependent"], "stream": e["stream"], "decision": e["decision"],
+                "test_derived": bool(e.get("test_derived")), "contains_test_events": bool(e.get("contains_test_events")),
+                "transfer_phase": lst["phase"], "list": lst["file"],
+                "destination": rel if e["group"] == "b1" else f"{QUARANTINE_REL}/{rel}",
+                "regeneration": e["regeneration"], "hazard": e["hazard"],
+                "opaque_byte_stream": bool(e["opaque"]) or rel == TEST_CACHE_REL,
+                "test_note": e.get("test_note")}
+        if e["cross_check"]:
+            item["cross_check"] = xc.check(e["cross_check"], rel, size, sha)
+            if not item["cross_check"]["equal"]:
+                problems.append(f"{rel}: differs from {item['cross_check']['source']}")
+        if carried is not None:
+            item["carried_over"] = carried["record"]
+        b[e["group"]].append(item)
 
     # ---- group c ----
     c_items = []
@@ -1095,24 +1409,6 @@ def build_manifest(repo: Path, log=print) -> dict:
         p = e["path"]
         it["exists_now"] = (not any(ch in p for ch in "{}<> ")) and (repo / p.rstrip("/")).exists()
         c_items.append(it)
-
-    # ---- constants and absence consequences: the cited line must still say what the table claims ----
-    def cited(table, what):
-        out = []
-        for k in table:
-            f = repo / k["file"]
-            try:
-                line = f.read_text().splitlines()[k["line"] - 1]
-                ok = k["must_contain"] in line
-            except (OSError, IndexError):
-                line, ok = None, False
-            if not ok:
-                problems.append(f"{what} {k['file']}:{k['line']}: line does not contain {k['must_contain']!r}")
-            out.append({**k, "line_text": line.strip() if line else None, "line_checked": ok})
-        return out
-
-    consts = cited(CONSTANTS, "constant")
-    absence = cited(ABSENCE, "absence consequence")
 
     if problems:
         raise PackageError("list refused; nothing written:\n  - " + "\n  - ".join(problems))
@@ -1141,11 +1437,12 @@ def build_manifest(repo: Path, log=print) -> dict:
     test_derived = [brief(x) for x in all_b if x["test_derived"]]
     deferred = [brief(x) for x in all_b if x["transfer_phase"] == "after_gate2c"]
 
-    return {
+    man = {
         "schema": SCHEMA,
         "title": "H200 transfer package (PLAN.md section 16)",
         "generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "generated_by": f"{MARTIN}/scripts/make_transfer_package.py list",
+        "generated_by": f"{MARTIN}/scripts/make_transfer_package.py list" + (" --carry-deferred" if carry_deferred
+                                                                              else ""),
         "git": {"commit": head, "branch": branch, "tracked_tree_dirty": dirty,
                 "note": "verify requires this commit to be an ancestor of (or equal to) the H200 checkout's HEAD"},
         "policies": {
@@ -1164,24 +1461,29 @@ def build_manifest(repo: Path, log=print) -> dict:
                             "manifest). Before Gate 2c a rebuild on the H200 is impossible anyway: the Parquet source "
                             "is deferred too (policies.raw_table)",
                 "facts": [
-                    "scripts/build_cache.py has no argument parser: any invocation (even --help) rebuilds",
-                    "sfm.data.build_cache always writes BOTH pion_s1_trainval.pt and pion_s1_test.pt (data.py:226-227) "
-                    "and the meta file (:246); build_cache.py then rewrites the tracked "
-                    "results/m0_parity/cache_build.json (:64-66)",
+                    "scripts/build_cache.py has no argument parser: any invocation (even --help) rebuilds once its "
+                    "record-writer guard lets it run (build_cache.py:40: never under SFM_OUT_ROOT, otherwise only with "
+                    "SFM_ALLOW_RECORD_WRITER=1)",
+                    "sfm.data.build_cache always writes BOTH pion_s1_trainval.pt and pion_s1_test.pt (data.py:229-230) "
+                    "and the meta file (:249); build_cache.py then rewrites the tracked "
+                    "results/m0_parity/cache_build.json (:75-77)",
                     "the meta file is never byte-identical (created_utc, Parquet mtime_ns)",
                     "the tensors are not guaranteed bit-identical on another CPU: float64 np.cos/np.sin "
-                    "(data.py:135-136, common.py:144) may use AVX-512 SVML kernels on the H200 host (the laptop CPU "
+                    "(data.py:138-139, common.py:144) may use AVX-512 SVML kernels on the H200 host (the laptop CPU "
                     "has no AVX-512); torch CPU log for lnp likewise",
-                    "the code would not notice a different rebuild: validation_reference re-keys the fingerprint by "
-                    "the new trainval SHA-256 and _bench_guard_arrays recomputes silently",
+                    "a rebuild with other bytes changes the validation fingerprint, which validation_reference re-keys "
+                    "by the new trainval SHA-256 (registry.py:229-245), hence the points tag: the reference set of "
+                    "the old tag no longer applies (NoReferenceSet, registry.py:455)",
                     "Gate 0 (train/val bit-identical to the reference loader) and C1 (exact per-event test parity) "
                     "validated exactly the laptop bytes; only a byte copy carries both over; the test file stays "
                     "unopened, so a byte hash is the right check",
                     "optional cross-check without touching the live files - on the H200 ONLY AFTER Gate 2c, when the "
-                    "Parquet file has been copied, because build_cache also writes a test cache (data.py:227): "
+                    "Parquet file has been copied, because build_cache also writes a test cache (data.py:230): "
                     "SFM_CACHE_DIR=<scratch>/c SFM_RESULTS_DIR=<scratch>/r uv run python -B "
                     "shape-form-martin/scripts/build_cache.py, then compare the scratch SHA-256 values (equal = "
-                    "bit-identical rebuild); delete the scratch test file"]},
+                    "bit-identical rebuild); delete the scratch test file. Its record-writer guard (build_cache.py:40) "
+                    "refuses unless SFM_ALLOW_RECORD_WRITER=1 and SFM_OUT_ROOT is unset, and its message says never "
+                    "on the H200: this optional check needs the user's go-ahead"]},
         },
         "transfer_commands": {
             **{l["key"]: rsync_command(l) for l in LISTS},
@@ -1193,7 +1495,9 @@ def build_manifest(repo: Path, log=print) -> dict:
             "verify_on_h200_after_gate2c": f"python3 -B {MARTIN}/scripts/make_transfer_package.py verify "
                                            "--after-gate2c   (from <repo>, after the two after-Gate-2c lists were "
                                            "copied)",
-            "verify_on_laptop": f"python3 -B {MARTIN}/scripts/make_transfer_package.py verify --source-machine",
+            "verify_on_laptop": f"python3 -B {MARTIN}/scripts/make_transfer_package.py verify --source-machine"
+                                + (" --carry-deferred   (before Gate 2c: the deferred files are stat-checked, never "
+                                   "opened)" if carry_deferred else ""),
         },
         "lists": lists,
         "totals_by_phase": by_phase(all_b),
@@ -1216,6 +1520,29 @@ def build_manifest(repo: Path, log=print) -> dict:
         "absence_before_gate2c": {"consequences": absence, "unaffected": ABSENCE_UNAFFECTED},
         "tests_expected_to_fail_on_h200": TESTS_ON_H200,
     }
+    if a_untracked:
+        man["groups"]["a"]["untracked_matches"] = {
+            "note": "files matching a group-a glob that are not tracked (uncommitted work in the tree): not counted, "
+                    "not listed, and they do not arrive with git pull until committed",
+            "files": a_untracked}
+    if carry_deferred:
+        carried = [x["path"] for x in all_b if x.get("carried_over")]
+        man["carry_over"] = {
+            "mode": "list --carry-deferred (PLAN.md section 37, item 1)",
+            "entries": carried,
+            "re_hashed": False,
+            "source": {"rev": committed["rev"], "commit": committed["commit"],
+                       "manifest": MANIFEST_REL, "manifest_blob": committed["blobs"][MANIFEST_REL],
+                       "manifest_written_in_commit": committed["manifest_written_in_commit"],
+                       "manifest_generated_at_commit": (committed["manifest"].get("git") or {}).get("commit"),
+                       "manifest_generated_utc": committed["manifest"].get("generated_utc"),
+                       "sha256sums": SUMS_REL, "sha256sums_blob": committed["blobs"][SUMS_REL]},
+            "rule": "The deferred files were NOT opened, read, hashed or chmod-ed by this run. Their size and SHA-256 "
+                    "are those of the committed MANIFEST.json and SHA256SUMS at the source commit (read with git show, "
+                    "never the working-tree copies); each file was checked by os.stat only: a regular file at its live "
+                    "path, size equal, modification time equal where the committed entry recorded one, and not later "
+                    "than the time at which the carried SHA-256 was computed. Per entry: carried_over."}
+    return man
 
 
 def _list_items(man: dict, l: dict) -> list:
@@ -1226,22 +1553,37 @@ def write_outputs(repo: Path, out_dir: Path, man: dict) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     for l in LISTS:
         (out_dir / l["file"]).write_text("".join(f"{x['path']}\n" for x in _list_items(man, l)))
+    co = man.get("carry_over")
+    if co:                       # before Gate 2c the deferred files are not read on the laptop either
+        laptop = ("# On the laptop, from <repo>/, before Gate 2c: check the two 'now' sections only (the deferred files are "
+                  "not read before Gate 2c): " + "; ".join(
+                      f"sed -n '/^# BEGIN {l['key']}$/,/^# END {l['key']}$/p' {TRANSFER_REL}/SHA256SUMS | sha256sum -c"
+                      for l in LISTS if not l["deferred"]))
+    else:
+        laptop = (f"# On the laptop (all four lists at their live source paths), from <repo>/: sha256sum -c "
+                  f"{TRANSFER_REL}/SHA256SUMS")
     body = [
         f"# SHA-256 of the H200 transfer package (group b), generated at commit {man['git']['commit']} "
-        f"({man['generated_utc']}) by make_transfer_package.py list.",
+        f"({man['generated_utc']}) by make_transfer_package.py list{' --carry-deferred' if co else ''}.",
         "# Paths are repo-relative. Four sections; each is checked relative to its own DESTINATION ROOT on the H200,",
         "# and each header gives its list, phase, contents and the one-liner to run from <repo>/ on the H200.",
         "# Phase 'now': copy and check now. Phase 'AFTER GATE 2c': the DEFERRED files (the seven test-derived files and",
         "# the raw Parquet table, which contains the test events), copied to the H200 only after Gate 2c has passed;",
         "# before that, their absence is required (make_transfer_package.py verify).",
-        f"# On the laptop (all four lists at their live source paths), from <repo>/: sha256sum -c {TRANSFER_REL}/SHA256SUMS",
+        laptop,
         f"# {TEST_CACHE_REL} is hashed as an opaque byte stream; it stays unopened until the final evaluation "
         "after Gate 2c.",
-        "# No *.csv is listed.",
     ]
+    if co:
+        src = co["source"]
+        body.append(f"# --carry-deferred: the {len(co['entries'])} deferred SHA-256 values (sections 3 and 4) were carried "
+                    f"over from the committed manifest at {src['commit'][:12]}; this run did not open, read or hash "
+                    "those files (os.stat only).")
+    body.append("# No *.csv is listed.")
     for i, l in enumerate(LISTS, 1):
         items = _list_items(man, l)
         phase = "now" if l["phase"] == "now" else "AFTER GATE 2c (deferred; do not copy before)"
+        carried = [x["carried_over"] for x in items if x.get("carried_over")]
         body += [
             "#",
             f"# ---- section {i}/{len(LISTS)}: {l['key']}  ({len(items)} files, {sum(x['bytes'] for x in items)} bytes, "
@@ -1251,6 +1593,9 @@ def write_outputs(repo: Path, out_dir: Path, man: dict) -> None:
             f"#   destination root: {_dest_root(l)}",
             f"#   copy:  {rsync_command(l)}",
             f"#   check: {check_command(l)}",
+            *([f"#   sha256: carried over from the committed manifest at {carried[0]['from_commit'][:12]}, not re-hashed "
+               f"(computed from the files' bytes at {str(carried[0]['sha256_computed_at_commit'])[:12]}, "
+               f"{carried[0]['sha256_computed_utc']})"] if carried else []),
             f"# BEGIN {l['key']}",
             *[f"{x['sha256']}  {x['path']}" for x in items],
             f"# END {l['key']}",
@@ -1262,15 +1607,22 @@ def write_outputs(repo: Path, out_dir: Path, man: dict) -> None:
 def cmd_list(args) -> int:
     repo = Path(args.repo).resolve()
     out_dir = Path(args.out).resolve() if args.out else repo / TRANSFER_REL
-    print(f"make_transfer_package list: repo {repo}")
+    print(f"make_transfer_package list{' --carry-deferred' if args.carry_deferred else ''}: repo {repo}")
     try:
-        man = build_manifest(repo)
+        man = build_manifest(repo, carry_deferred=args.carry_deferred)
     except (PackageError, RefusedFile) as err:
         print(f"ERROR: {err}", file=sys.stderr)
         return 1
     write_outputs(repo, out_dir, man)
     g = man["groups"]
     print(f"commit {man['git']['commit']} (tracked tree dirty: {man['git']['tracked_tree_dirty']})")
+    for u in (g["a"].get("untracked_matches") or {}).get("files", []):
+        print(f"WARNING: untracked file matching group-a pattern {u['pattern']} (not counted, not listed; it arrives "
+              f"with git pull only once committed): {u['path']}")
+    if man.get("carry_over"):
+        co = man["carry_over"]
+        print(f"carried over from the committed manifest at {co['source']['commit'][:12]} (os.stat only; never opened, "
+              f"read or hashed): {len(co['entries'])} deferred files")
     for k in ("a", "b1", "b2"):
         t = g[k]["totals"]
         extra = ""
@@ -1466,10 +1818,54 @@ def _deferred_count_text(n_td: int, n_raw: int) -> str:
     return f"{n_td + n_raw} checked: {n_td} test-derived{raw}"
 
 
+def _carry_verify(rep: Report, tag: str, repo: Path, x: dict, committed, list_keys: dict) -> None:
+    """verify --source-machine --carry-deferred, one deferred entry: os.stat only (never opened) - a regular file
+    with the manifest's size and recorded mtime - and the manifest's size and SHA-256 equal to those of the committed
+    MANIFEST.json and SHA256SUMS at HEAD."""
+    rel = x["path"]
+    _refuse_csv(rel)
+    try:
+        st = os.stat(repo / rel)
+    except OSError as err:
+        rep.fail(tag, f"missing (os.stat: {type(err).__name__}): {rel}")
+        return
+    if not stat.S_ISREG(st.st_mode):
+        rep.fail(tag, f"not a regular file: {rel}")
+        return
+    if st.st_size != x["bytes"]:
+        rep.fail(tag, f"size {st.st_size} != {x['bytes']} (os.stat; the carried SHA-256 cannot describe it): {rel}")
+        return
+    rec_mtime, rec_src = _recorded_mtime(x)
+    if rec_mtime is not None and st.st_mtime_ns != rec_mtime:
+        rep.fail(tag, f"modification time {st.st_mtime_ns} ns != {rec_mtime} ns ({rec_src}): {rel}")
+        return
+    if committed is None:
+        rep.fail(tag, f"no committed manifest to compare the carried SHA-256 with: {rel}")
+        return
+    c12 = committed["commit"][:12]
+    ce = [e for e in ((committed["manifest"].get("groups") or {}).get(x.get("group")) or {}).get("files") or []
+          if e.get("path") == rel]
+    in_sums = committed["sums"].get(list_keys.get(x.get("list")), {}).get(rel)
+    if len(ce) != 1 or ce[0].get("sha256") != x["sha256"] or ce[0].get("bytes") != x["bytes"] or in_sums != x["sha256"]:
+        rep.fail(tag, f"size / SHA-256 differ from the committed MANIFEST.json and SHA256SUMS at {c12}: {rel}")
+        return
+    rep.ok(tag, f"{st.st_size:>11d} B  sha256 {x['sha256'][:16]}...  {rel}  [carried over, not re-hashed: os.stat only"
+                + (", mtime equal" if rec_mtime is not None else "") + f"; = committed manifest at {c12}]")
+
+
 def verify(repo: Path, manifest_path: Path, quarantine_rel: str, source_machine: bool, skip_large,
-           after_gate2c: bool = False) -> dict:
+           after_gate2c: bool = False, carry_deferred: bool = False) -> dict:
+    if carry_deferred and not source_machine:
+        raise ValueError("--carry-deferred is defined for verify --source-machine only")
     man = json.loads(manifest_path.read_text())
     rep = Report()
+    committed = None
+    if carry_deferred:
+        try:
+            committed = committed_package(repo, CARRY_REV)
+        except PackageError as err:
+            rep.fail("carry", str(err))
+    list_keys = {l["file"]: l["key"] for l in LISTS}
     b_all = man["groups"]["b1"]["files"] + man["groups"]["b2"]["files"]
     for x in b_all:
         _refuse_csv(x["path"])
@@ -1508,6 +1904,9 @@ def verify(repo: Path, manifest_path: Path, quarantine_rel: str, source_machine:
     for x in man["groups"]["b1"]["files"]:
         if deferred_entry(x) and not check_td_here:
             continue                                      # before Gate 2c: absence is checked below
+        if carry_deferred and deferred_entry(x):          # source machine before Gate 2c: never opened
+            _carry_verify(rep, "b1-deferred", repo, x, committed, list_keys)
+            continue
         _check_file(rep, "b1-deferred" if deferred_entry(x) else "b1", repo / x["path"], x["path"], x["bytes"],
                     x["sha256"], skip_large, x.get("opaque_byte_stream", False))
         exp_mtime = ((x.get("cross_check") or {}).get("expected") or {}).get("mtime_ns")
@@ -1528,6 +1927,9 @@ def verify(repo: Path, manifest_path: Path, quarantine_rel: str, source_machine:
         tag = "b2-deferred" if deferred_entry(x) else "b2"
         if deferred_entry(x) and not check_td_here:
             continue                                      # before Gate 2c: absence is checked below
+        if carry_deferred and deferred_entry(x):          # source machine before Gate 2c: never opened
+            _carry_verify(rep, tag, repo, x, committed, list_keys)
+            continue
         if source_machine:
             _check_file(rep, tag, live, rel, x["bytes"], x["sha256"], skip_large, False)
             continue
@@ -1552,7 +1954,13 @@ def verify(repo: Path, manifest_path: Path, quarantine_rel: str, source_machine:
     d_paths = {x["path"] for x in deferred}
     d_fail = [f for f in rep.failures if any(p in f for p in d_paths)]
     count = _deferred_count_text(n_td, n_raw)
-    if source_machine:
+    if source_machine and carry_deferred:
+        d_res = {"mode": "source machine, --carry-deferred: present at their live source paths, checked by os.stat only "
+                         "(size, recorded mtime) and against the committed manifest at HEAD; never opened or re-hashed",
+                 "absent": None, "verified": not d_fail, "carried_over": True,
+                 "summary": f"deferred files: present at their source paths, stat-checked, SHA-256 carried over (not "
+                            f"re-hashed); consistent: {'yes' if not d_fail else 'no'} ({count})"}
+    elif source_machine:
         d_res = {"mode": "source machine: checked at their live source paths (present by definition; not a failure)",
                  "absent": None, "verified": not d_fail,
                  "summary": f"deferred files: present at their source paths on the source machine (not a failure); "
@@ -1571,6 +1979,10 @@ def verify(repo: Path, manifest_path: Path, quarantine_rel: str, source_machine:
     raw_entries = [x for x in deferred if x.get("contains_test_events") and not x.get("test_derived")]
     if not raw_entries:
         raw_text = None
+    elif carry_deferred:
+        raw_text = "; ".join(f"{x['path']}: raw hit table with the test events (contains_test_events, not "
+                             "test-derived); --carry-deferred: checked by os.stat only (size and recorded mtime), never "
+                             "opened; its SHA-256 is the committed one" for x in raw_entries)
     elif check_td_here:
         raw_text = "; ".join(f"{x['path']}: raw hit table with the test events (contains_test_events, not "
                              f"test-derived); checked by size and one SHA-256 of {x['bytes']} B" for x in raw_entries)
@@ -1587,7 +1999,10 @@ def verify(repo: Path, manifest_path: Path, quarantine_rel: str, source_machine:
         state = "present (already produced here)" if concrete and (repo / p.rstrip("/")).exists() else "to be regenerated"
         rep.info("c", f"{state}: {p}  <-  {x['command']}")
 
-    if check_td_here:
+    if carry_deferred:
+        tc_text = (f"{TEST_CACHE_REL}: not opened at all (--carry-deferred: os.stat only; its SHA-256 is the committed "
+                   "one). It must stay unopened until the final evaluation after Gate 2c.")
+    elif check_td_here:
         tc_text = (f"{TEST_CACHE_REL}: verified by byte hash only (SHA-256 of its bytes; opaque byte stream, never "
                    "opened as data). It must stay unopened until the final evaluation after Gate 2c.")
     else:
@@ -1597,9 +2012,10 @@ def verify(repo: Path, manifest_path: Path, quarantine_rel: str, source_machine:
                    "Gate 2c it is copied and verified by byte hash only (verify --after-gate2c), and it stays "
                    "unopened as data until the final evaluation.")
     hazards = man["groups"]["a"].get("laptop_record_hazards", [])
-    mode = ("source machine" if source_machine else
+    mode = ("source machine, deferred entries carried over (os.stat only)" if carry_deferred else
+            "source machine" if source_machine else
             "target machine, after Gate 2c" if after_gate2c else "target machine, before Gate 2c")
-    return {"ok": not rep.failures, "mode": mode,
+    return {"ok": not rep.failures, "mode": mode, "carry_deferred": bool(carry_deferred),
             "phase": None if source_machine else ("after_gate2c" if after_gate2c else "before_gate2c"),
             "repo": str(repo), "manifest": str(manifest_path), "manifest_commit": commit, "head": head,
             "quarantine_root": quarantine_rel, "checks": rep.checks, "failures": rep.failures,
@@ -1616,9 +2032,13 @@ def cmd_verify(args) -> int:
     if not manifest.is_file():
         print(f"ERROR: manifest not found: {manifest}", file=sys.stderr)
         return 2
+    if args.carry_deferred and not args.source_machine:
+        print("ERROR: --carry-deferred is defined for verify --source-machine only (before Gate 2c the target machine "
+              "never reads the deferred files; after Gate 2c --after-gate2c must hash them)", file=sys.stderr)
+        return 2
     try:
         res = verify(repo, manifest, args.quarantine_root, args.source_machine, args.skip_large_hash,
-                     after_gate2c=args.after_gate2c)
+                     after_gate2c=args.after_gate2c, carry_deferred=args.carry_deferred)
     except RefusedFile as err:
         print(f"ERROR: {err}", file=sys.stderr)
         return 1
@@ -1665,6 +2085,10 @@ def main(argv=None) -> int:
                                     "files_b_test_derived_records.txt), SHA256SUMS and MANIFEST.json.")
     pl.add_argument("--repo", default=str(default_repo), help="repository root (default: this script's repo)")
     pl.add_argument("--out", default=None, help=f"output directory (default: <repo>/{TRANSFER_REL})")
+    pl.add_argument("--carry-deferred", action="store_true",
+                    help="before Gate 2c: carry the eight deferred entries over from the committed MANIFEST.json / "
+                         "SHA256SUMS at HEAD (git show) instead of hashing them; the files are checked by os.stat only "
+                         "(present, size, recorded mtime, not modified after their hash) and never opened")
     pv = sub.add_parser("verify", help="(H200) check presence, size and SHA-256 of the b1/b2 files of the phase",
                         description="Checks the 'now' b1 files at their live paths and the 'now' b2 files under the "
                                     "quarantine root (size + SHA-256), group-a presence and the manifest commit, and "
@@ -1687,6 +2111,10 @@ def main(argv=None) -> int:
                     help="on the machine where the package was made: every b1/b2 file, deferred ones included, "
                          "is checked at its live (source) path and the quarantine / live-path / absence checks are "
                          "skipped")
+    pv.add_argument("--carry-deferred", action="store_true",
+                    help="with --source-machine, before Gate 2c: the deferred files are checked by os.stat only (size, "
+                         "recorded mtime) and their SHA-256 against the committed MANIFEST.json / SHA256SUMS at HEAD; "
+                         "they are never opened")
     pv.add_argument("--skip-large-hash", type=int, default=None, metavar="BYTES",
                     help="files larger than BYTES are checked by size only (quick pass)")
     pv.add_argument("--json", action="store_true", help="print the result as JSON")
