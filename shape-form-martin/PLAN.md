@@ -3080,3 +3080,82 @@ since `166726f`).
   authorized), then the request for the user's permission for the three-seed searches.
 - Report requirement added: the tail rules are "evaluated on the closed form's core, without the acceptance template
   and without the detector-frame halo" (S4).
+
+## 42. θ track: job B and the report; the PySR pilot (5 Dec 2026) — not gated
+
+### θ track and geometry arm: complete on the machine of record
+
+**Fixes and re-check.** The review's findings for job B (A1, A2, B1–B6, C3) were fixed by an Opus worker; Fable
+re-check: GO, no open finding (`results/m2c_theta/REVIEW.md` §13; commit `1d6ec63`). Amendment 1 of the
+pre-registration (X2 reading, the additivity exception) was appended before job B; one sentence of it was corrected
+before job B with a dated note.
+
+**Job B** (`m2c_b`, clone at `1d6ec63`, 13:45–13:55 UTC, exit 0): `verify` (job A's tables verified), six fits at
+K = 64, one convergence rerun pair (chain 1 of Θ2: moved 0.71), guards, report. Every S9, S10, S12, S14 check passed;
+the positive control is flagged under both X2 readings. Registry 251 → 270, append-only; tables, `m2c_geom` and job
+A's ten checks unchanged. Results: commit `0821541`; table of record
+`results/machines/h200-g1056-97b197a7/runs/m2c_theta/RESULTS_m2c.md`.
+
+**Results (validation, 10⁻⁴ nat, paired SE; headline = bulk-restricted on the stratum z_b ≥ 1221 mm; chain 0 /
+chain 1). Conditioned rows: inputs (p, θ) or (p, θ, φ, entry position); they measure detector geometry and are never
+put beside a θ-blind number, except in the one pre-registered additivity table.**
+
+| Primary | Chain 0 | Chain 1 | Rule |
+|---|---|---|---|
+| P1 Θ0 on the network (acceptance of the event's θ, zero training) | −600.5 ± 16.5 | −599.8 ± 16.5 | counts |
+| P2 Θ0 on the closed form | −598.3 ± 16.4 | −599.4 ± 16.5 | counts |
+| P3 Θ2 − Θ2c (the angle as input of the entrance network) | −29.0 ± 3.9 | −36.9 ± 4.5 | counts |
+| P4 Θ2 − Θ0 | −53.1 ± 5.0 | −61.8 ± 5.6 | counts |
+| P5 geometry arm on the network (zero training) | −946.2 ± 21.5 | −945.2 ± 21.5 | counts |
+| P6 geometry arm on the closed form | −943.2 ± 21.4 | −944.6 ± 21.4 | counts |
+
+- **Θ2 is not promoted and is not admissible as finalist.** Promotion parts (a)–(d) are met; part (e), the guards,
+  fails: G-bulk, G-K and G-region pass on both chains, but **on chain 1 the exploit monitor X1 fails** (mass behind the
+  back face up by more than the allowed 10 % against the Θ0 start, resolved) and X2 is undecided on both chains (the
+  literal reading of the table, printed beside it, says "failed" on both). The arm is exploit-flagged. The user's
+  choice of the X2 reading (T1) does not change this outcome. A real gain of about 53 to 62 in the bulk, about 29 to
+  37 of it from the angle, is therefore reported as measured and **not claimed**: the pre-registered guard against
+  the back-face exploit does not clear it.
+- **θ finalist by the pre-registered rule: Θ0 on the network** (zero training; frozen network `B2b_s0_x2` times the
+  θ table), eligible on both chains; Θ0 on the closed form is 19.2 ± 3.3 / 17.3 ± 3.1 worse on the bulk metric. No
+  winner's-curse correction applies (the finalist is the lowest-mean candidate of two; bias 0).
+- **Θ3 (unrestricted (p, θ) network; diagnostic only):** exploit-flagged as anticipated in §2, finding 9 — it moves
+  about 0.39 of the map's mass behind the back face; its control without the angle is flagged as well. Θ1-diag (front
+  face only): −2.2 ± 1.3 on the network, −4.2 ± 1.3 on the closed form.
+- **Controls:** all readings hold (another event's angle: +1115 ± 44 against the base; permutation within θ
+  quintiles keeps part of the gain, as designed; the permuted-u control of Θ2 loses 60 to 72 against Θ2).
+  Sensitivity of the θ table: 64 hard bins +3.2 ± 0.9, 256 hard bins +0.4 ± 0.7 against the registered 128 nodes.
+- **Geometry arm, secondary rows:** naive form −845 ± 22; straight-line origin using the depth of the first hit
+  layer −844 ± 23; kinematics only −853 ± 23; all faces −947 ± 22; negative control (another event's acceptance)
+  +2741 ± 84.
+- **Additivity (Track B gate, remark C5):** the K = 64 training gain survives under the acceptance factors almost
+  unchanged — θ-blind −4.37 ± 1.02 / −4.61 ± 1.05; under Θ0 −4.40 ± 1.02 / −4.82 ± 1.06; under the geometry arm
+  −4.81 ± 1.03 / −5.27 ± 1.06. The interactions are small (0 to −0.7) but mostly resolved, so "additive within
+  2 SE" holds only for Θ0 on network chain 0; the report says "nearly additive: the interaction is below 1 unit".
+- Convergence: Θ3 moved 5.11 over its last window (diagnostic, one seed, no rerun by the pre-registration).
+
+**For Gate 2c:** the acceptance mathematics audit (R1–R8 of PREREG §10.3); the per-event acceptance arrays other than
+`val_counts_FS.npy` stay on the H200 (hashed); the X2 "undecided" sets; the remaining (B) and (C) items of the review
+(B7 with the lock file; C9–C13). The θ finalist needs no test origins; the geometry arm's test rows need the isolated
+last step of the final run (§35, Q2).
+
+### PySR pilot (one seed; laptop; user's permission P1) — machinery only, no result
+
+Ran 14:23–14:43 CET as reviewed (`results/m3_sr/pilot_evidence/PILOT.md`; commit `f6b3149`): residual search
+(Stage-1 vocabulary, size 30, 20 threads, 15 minutes in four chunks) with a deliberate SIGKILL 76 s into the third
+chunk and a resume whose restore equals the last finished chunk by hash; then the 2-minute multi-output test search
+(13 outputs). Peak memory under the 4 GiB cap: 2.61 / 2.54 GiB (residual and resume), 3.06 GiB (multi-output, still
+rising after two minutes). About 14 to 16 cores busy. Front: 21 members after de-duplication, all pass the audit,
+no nesting violation, translator round trip 2·10⁻¹⁶. The search's own loss fell from the null 2.300·10⁻³ to
+1.929·10⁻³ at size 30; the tier bests barely moved after the first chunk (plateau flag true at its first
+evaluation). Trajectory test: every output is fitted exactly by the anchor's own cubic.
+- **A failed check, nothing changed or repeated:** `sr_post.py` on the trajectory test exited 1 — the
+  loss-recomputation check uses a relative tolerance without an absolute floor, and six exact-fit members sit at
+  the float64 round-off floor (losses ≤ 9.4·10⁻²⁸). A tolerance: the user's decision, after Gate 2-pilot's view.
+- For the three-seed permission request: the memory of multi-output searches (77 % of the cap after two minutes),
+  the thread count, and what the trajectory searches can show when every row is an exact cubic.
+
+**In progress (both on Fable, resumed after a usage-limit pause and a laptop reboot at 16:16):** Gate 2-pilot
+(`results/gates/gate2_pilot.md`); the Stage-1 export change (review A2, B1–B3, B10 and the user's S1–S4 with the two
+mathematical conditions of §41) → Fable re-check → export on the H200 → permission request for the three-seed
+searches. The H200 was unreachable after the reboot (VPN not connected; the user was asked).
