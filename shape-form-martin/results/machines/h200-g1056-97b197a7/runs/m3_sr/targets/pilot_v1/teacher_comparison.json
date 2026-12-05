@@ -1,0 +1,167 @@
+{
+ "note": "energy-weighted, slice-centred variances over the masked cell population (no sampling, no seed mask); x_e4 = 1e4 * variance / 2 = size in the units of the NLL tables if the loss is 2 KL. Map statistics on training-split weights; no likelihood.",
+ "teachers": {
+  "k64_pair": {
+   "k_train": 64,
+   "k_effective": 64,
+   "k_matches_anchor": true,
+   "members": 2,
+   "residual_variance": 0.0027494766170674447,
+   "residual_e4": 13.747383085337223,
+   "per_slice_variance": [
+    0.006503286084246061,
+    0.005266397764950144,
+    0.003058161158864089,
+    0.001780200966194594,
+    0.00168002965392146,
+    0.001797693613928621,
+    0.001881655774598641,
+    0.00198614502476804,
+    0.0020516983316336,
+    0.002180366575124544,
+    0.0023168422962862316,
+    0.0024912421602933123
+   ]
+  },
+  "k64_single": {
+   "k_train": 64,
+   "k_effective": 64,
+   "k_matches_anchor": true,
+   "members": 1,
+   "residual_variance": 0.0027944960550537992,
+   "residual_e4": 13.972480275268996,
+   "per_slice_variance": [
+    0.006550633215435753,
+    0.005330589534579325,
+    0.0031596993799743118,
+    0.0018293497670641386,
+    0.0017428783066863374,
+    0.0018557548933235827,
+    0.0019311508622827994,
+    0.0020220523907832646,
+    0.002077417024741739,
+    0.002198949154087632,
+    0.0023326774583822684,
+    0.0025028006733044394
+   ]
+  },
+  "k16_ens5": {
+   "k_train": 16,
+   "k_effective": 16,
+   "k_matches_anchor": false,
+   "members": 5,
+   "residual_variance": 0.0028890872456927134,
+   "residual_e4": 14.445436228463567,
+   "per_slice_variance": [
+    0.005969613651679019,
+    0.005202859785769336,
+    0.0028838013917094596,
+    0.0019984240257745686,
+    0.0019725328011670077,
+    0.0021232641438161714,
+    0.0021793690458244276,
+    0.002302377195636384,
+    0.002336231461690512,
+    0.0024113738986897334,
+    0.002544459544816139,
+    0.0027447400017397983
+   ]
+  },
+  "k16_ens5_to_k64": {
+   "k_train": 16,
+   "k_effective": 64,
+   "k_matches_anchor": true,
+   "members": 5,
+   "residual_variance": 0.002515710848064847,
+   "residual_e4": 12.578554240324236,
+   "per_slice_variance": [
+    0.005692709553665227,
+    0.004460600434071621,
+    0.0023562901793751675,
+    0.001562442293611826,
+    0.0015785634212759948,
+    0.001772996694652587,
+    0.0018820082840872569,
+    0.0019967653745221357,
+    0.002042222198264696,
+    0.0021468221195281825,
+    0.00226204270705709,
+    0.0024350669166663804
+   ]
+  }
+ },
+ "recipe_term_K64_minus_K16": {
+  "pairs": [
+   [
+    "m2b_mlp/B2b_s0_x2",
+    "m2b_mlp/B2a_s0_x2"
+   ],
+   [
+    "m2b_mlp/B2b_s1",
+    "m2b_mlp/B2a_s1"
+   ]
+  ],
+  "variance": 0.0005517190843098734,
+  "e4": 2.758595421549367,
+  "per_slice_variance": [
+   0.0011823054146323695,
+   0.0006569729142826625,
+   0.000520504040824237,
+   0.0004996270602913865,
+   0.00047376423760267793,
+   0.00048145869800855903,
+   0.0004741182864424504,
+   0.0004633959845402176,
+   0.00046841747283289924,
+   0.0004776556034388644,
+   0.0004696725000730832,
+   0.00045273679874907434
+  ],
+  "correlation_between_the_two_pairs": 0.9906692517805701,
+  "variance_of_each_pair": [
+   0.000518789869093533,
+   0.0005909904299257607
+  ],
+  "overlap_with_k64_pair": {
+   "covariance": 9.854999821073187e-05,
+   "correlation": 0.08001521970820594,
+   "projection_coefficient": 0.17862350789261658
+  },
+  "overlap_with_k64_single": {
+   "covariance": 9.359895483891179e-05,
+   "correlation": 0.07538071378018847,
+   "projection_coefficient": 0.16964965958353884
+  },
+  "overlap_with_k16_ens5": {
+   "covariance": -0.0004831823212577535,
+   "correlation": -0.38271166881867985,
+   "projection_coefficient": -0.8757759791147152
+  },
+  "overlap_with_k16_ens5_to_k64": {
+   "covariance": 8.88249667608691e-05,
+   "correlation": 0.07539554572062857,
+   "projection_coefficient": 0.16099672693392003
+  },
+  "k16_ens5_minus_k64_pair": {
+   "variance": 0.0010523603419629257,
+   "e4": 5.261801709814629,
+   "correlation_with_recipe_term": -0.7634523787843022,
+   "projection_on_recipe_term": -1.0543994870073319
+  },
+  "k16_ens5_to_k64_minus_k64_pair": {
+   "variance": 0.0004441656740929231,
+   "e4": 2.2208283704646155,
+   "correlation_with_recipe_term": -0.01964533843315645,
+   "projection_on_recipe_term": -0.01762678095869653
+  }
+ },
+ "seed_noise": {
+  "from": "the five independent K = 16 members (folded)",
+  "single_network_variance": 0.000425659936278923,
+  "single_network_e4": 2.128299681394615,
+  "mean_of_five_variance": 8.513198725578459e-05,
+  "note": "variance of one member about the infinite-ensemble mean, slice-centred",
+  "k64_pair_member_difference_variance": 3.933818535592474e-05,
+  "k64_pair_note": "the two K = 64 networks share their start (mlp_std): their difference shows fine-tune noise only, a quarter of it is the noise of their mean from that source"
+ }
+}

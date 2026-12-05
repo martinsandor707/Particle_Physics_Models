@@ -1,0 +1,34 @@
+{
+ "name": "pilot_v1",
+ "finished_utc": "2026-12-05T12:48:03+00:00",
+ "dry_run": false,
+ "machine_id": "h200-g1056-97b197a7",
+ "targets_json_sha256": "5981d00d4fda16d328f1bfc52412255421a79eb9bf0cc330591b925d4be1b20e",
+ "files": {
+  "residual.npz": {
+   "sha256": "39b173d61f5294f6459ab92d1fbe4d9dea57a7454120a7c3e4e89551dba11d7c",
+   "bytes": 828912
+  },
+  "residual_null.npz": {
+   "sha256": "a45c4e504dc8b5be512e76136009d99cdfeb0a29c5915f66afac19f744b0124c",
+   "bytes": 828952
+  },
+  "teacher_comparison.json": {
+   "sha256": "aaa422994fe0857d1ef933f65a3ae7a36c479ac689705a68841eae0ce995f933",
+   "bytes": 4799
+  },
+  "fisher.npz": {
+   "sha256": "2c37000916b5984140f499b9ab15937760f1424705b5be82c248af46b71039e9",
+   "bytes": 627248
+  },
+  "trajectory.npz": {
+   "sha256": "8eebd82a41057d5cfe84b144cdfefdb09edb4ffe66b22b517104d2ad1f83260a",
+   "bytes": 34892
+  },
+  "tail_criterion.json": {
+   "sha256": "04bbd7a2609739c5fd1631699775851464d27310a7e14ebf883fd7943ea76306",
+   "bytes": 1861302
+  }
+ },
+ "registry_rows_written": 0
+}
