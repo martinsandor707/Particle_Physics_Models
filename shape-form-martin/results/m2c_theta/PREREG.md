@@ -931,3 +931,39 @@ width in tan θ (equal steps of the entry radius).
 - Θ2 − Θ2c isolates the angle as an input of the entrance network. It does not separate front-material path length
   from the θ-dependence of the frame origin.
 - This file holds no host address, port, key path or home-directory path.
+
+---
+
+## 15. Amendments
+
+### Amendment 1 — 5 December 2026, before job B (no trained arm of this track exists)
+
+**State when written.** Job A ran on the machine of record on 5 Dec 2026, 12:34–12:37 UTC: tables, checks S1–S8, S11
+and S13, and the 44 zero-training rows. No fit of this track has run. The two readings below were ruled by the
+independent review without any result of this track (`REVIEW.md` §7) and confirmed by the user on 5 Dec 2026, after
+job A and before job B; point 1 concerns trained arms only, point 2 the layout of one table.
+
+**1. The exploit rule X2 (§4.4): the three-valued reading governs** (user decision T1 a). §4.4 states X2 twice: in
+its table ("fails iff ≤ −1 and ≤ −2 SE") and in the paragraph below it. The paragraph is the rule: with the
+threshold of the table (−1, in 10⁻⁴ nat per event, on the hit term of the class `behind`, all events), X2 is
+**failed** iff the value lies beyond the threshold by at least 2 SE, **passed** iff it lies inside the threshold by
+at least 2 SE, and **undecided** otherwise. An undecided X2 makes the guard set of the comparison undecided: no
+automatic promotion or selection, and the comparison goes to Gate 2c. The two-valued verdict of the table's literal
+wording is printed beside it in the guard table and decides nothing. Whatever the three-valued rule passes the
+literal wording does not fail, and whatever it fails the literal wording fails. On the positive control of S13 the
+two readings agree, as they must (hit term behind the back face of the probe: −12.65 ± 0.91; failed under both).
+
+**2. The additivity table of §6.4: D_blind stays, as the one pre-registered exception, with an explicit θ-blind
+label** (user decision T2 a). R6 (§10.3) and §4.4 (iv) are read "except the additivity table of §6.4". In that
+table the row D_blind carries the label "θ-blind: registered arrays of the frozen object and of its K = 16 twin;
+shown only to form the interaction". It is formed from those two registered θ-blind arrays through the one
+cross-boundary function and is used for nothing but the interaction. No other table of this track holds a θ-blind
+delta, and no number of this track enters a θ-blind table. This qualifies U2 (§0; `PLAN.md` §14) for this one table
+only.
+
+**3. For information (review ruling (iii); no decision needed).** S1 is applied to the four frozen objects and, in
+addition, to the K = 16 twins and to both benchmarks (ten bases in all); the outcome for the four named objects is
+recorded on its own. S4 additionally requires the 64-bin edges to equal the audit's. Both additions can only stop a
+run earlier; neither changes a number or a rule outcome.
+
+Nothing else of this document is changed.

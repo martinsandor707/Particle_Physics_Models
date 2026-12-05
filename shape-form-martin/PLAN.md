@@ -3046,3 +3046,37 @@ pilot-command amendments B8 (Opus, to start after the pilot so that the pilot ru
 Stage-1 export on `k64_ens5` (after the user's decisions S1 and S3). Refit path B4 with the refit driver. The
 transfer manifest's count of `src/sfm/sr/*.py` must become 9 at its next `list` (the file `sr/anchor.py` is tracked
 since `166726f`).
+
+## 41. User decisions of 5 Dec 2026: the PySR pilot, the θ readings, PySR Stage 1 and refits
+
+"All open decisions as recommended: P1 yes, T1 a, T2 a, S1 a, S2 a, S3 a, S4 a", with instructions.
+
+| # | Decision |
+|---|---|
+| P1 | **The PySR pilot may run on the laptop now** (one seed: the residual search in four chunks with a deliberate kill and resume, and the 2-minute multi-output test search; 20 threads; every process under the 4 GB cap; if the cap stops a search, the measured memory goes back to the user). Started 5 Dec, about 14:35 CET |
+| T1 | θ track: the **three-valued reading of the exploit rule X2** governs. Appended to the pre-registration before job B (`results/m2c_theta/PREREG.md` §15, Amendment 1) |
+| T2 | θ track: the θ-blind difference D_blind **stays in the additivity table as the one pre-registered exception, with an explicit θ-blind label** (same amendment) |
+| S1 | PySR target (iii) for Stage 1: **fourteen momentum slices** — the upper eleven kept, the lowest split at its event terciles (0.67 and 1.16 GeV) |
+| S2 | In every anchor-paired refit **four nearly flat constants are held fixed**: `log_Rf`, `log_Lf`, `q_1`, `log_sez` (the original threshold: a 10 % change costs less than 0.01) |
+| S3 | Trajectory target: **a finer grid in x below about 1.5 GeV** |
+| S4 | The tail reference is the anchor's core, **without the acceptance template and without the detector-frame halo**; the report says so in these words |
+
+**The user's two mathematical conditions for the Stage-1 target export (binding for the change and its re-check):**
+- **S1.** Each of the three sub-slices of the split slice carries **one third of an upper slice's event-mass weight
+  in the residual loss (1/36 against 1/12)**, so that low momentum is not upweighted threefold; this is verified,
+  and n_eff is logged for all fourteen slices.
+- **S3.** Each node of the refined trajectory grid carries **its exact sub-interval integral of
+  momentum density × Fisher information** as weight, so that the quadrature target stays faithful to the
+  event-weighted objective; this is confirmed.
+
+**Consequences for the work**
+- θ track: job B needs the fixes of the review's findings (Opus worker, running), a Fable re-check, and then runs
+  under the approval of §38; the amendment is in place.
+- PySR Stage-1 export on `k64_ens5`: one change of the export code by the Fable mathematics worker (it starts when
+  the pilot has finished, because the pilot runs from the working tree): hash verification of every input before
+  unpickling (review A2, B1), `k64_ens5` in the teacher comparison and all ten seed-null splits recorded (B2, B3),
+  robustness (B10), **fourteen slices with the weights of S1, the trajectory grid with the weights of S3, the fixed
+  list of S2**, and the wording of S4 in the tail record; then a Fable re-check, then the export on the H200 (already
+  authorized), then the request for the user's permission for the three-seed searches.
+- Report requirement added: the tail rules are "evaluated on the closed form's core, without the acceptance template
+  and without the detector-frame halo" (S4).
