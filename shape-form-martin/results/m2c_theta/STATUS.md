@@ -516,3 +516,193 @@ git status --porcelain                                         # still nothing (
 Expected: PASS; the five files OK by size and SHA-256 (two at their live paths, three under
 `cache/laptop_records/`); "deferred files absent: yes (8 checked: 7 test-derived + the raw Parquet table)". Seconds
 (the inputs archive is about 392 MB). Then the jobs of §6.
+
+## 11. Review fixes for job B (5 December 2026, engineering worker)
+
+Findings of `results/m2c_theta/REVIEW.md` §11 fixed in `scripts/run_m2c.py`, `scripts/run_m2c_report.py`,
+`tests/test_run_m2c.py` (and this section). Nothing else changed; nothing committed; nothing ran in the real clone;
+nothing was fitted at real length. Job A's state is accepted as it is: no table, check definition or tolerance,
+recipe, pin, `configs/m2c/frozen.json`, stage or row name, library file or `make_transfer_package.py` was touched
+(`git diff 577cf34 HEAD` shows no change to any M2C file except the three above: the two scripts were byte-identical
+to `577cf34` when this work started). The readings of point 9 were confirmed by the user during this work
+(PREREG §15, Amendment 1, commit `8c60eff`): the defaults stand, both alternatives stay implemented and tested.
+
+### 11.1 What changed, per finding
+
+| Finding | Change |
+|---|---|
+| **A1** | `run_m2c_report.guard_set`: the set of the APPLIED guards is failed if one failed, passed only if every applied guard has the verdict passed, otherwise "undecided - Gate 2c"; the label "no report-metric gain to guard" only when every applied guard says so. A guard without a verdict ("no report-metric gain to guard", "not evaluated") or undecided keeps the set from passing. Promotion (e) (`combine` of the two chains' sets) follows. G-K is "not applied" only for rows registered without K = 1024 by design (class X, `ZSpec.full` False: arm or zero-training comparator); where K = 1024 is expected but missing it stays applied ("not evaluated") and the set cannot pass. Guards are computed by `guards_from_diffs` (the old `pair_guards` is a wrapper) |
+| **A2** | `pair_of_record(chain)`: once reruns are recorded for a T2 / T2c pair (`decisions.json` "convergence" lists them, or - for a state without that record - an `_x2` folder exists), BOTH `_x2` runs are of record; a diverged run of record makes the pair "diverged - awaiting diagnosis", a missing or unfinished one "incomplete"; P3 / P4 (`trained_primaries`) are then not formed (status, void) and the promotion carries that status; the control-diverged check looks at the controls of record; the finalist selection notes that it waits for the diagnosis of Θ2; NC3 of a T2 that is not of record is labelled "not converged, not used by the rules". `run_m2c.phase_converge` now writes the rerun decision BEFORE the reruns start |
+| **A3** | resolved by the user (Amendment 1); the report cites "PREREG §4.4 with Amendment 1" and "PREREG §6.4 with Amendment 1" |
+| **B1** | `check_s10_pair`: before the first optimiser step of EITHER arm both arms of the mask pair are built under their seed, the hashes of their initial trained weights compared and the u-weight gradient measured for each (on a copy); both records (`equal_to_twin` True/False, `twin_initial_sha256`, `order`) are written before a failure stops the job; the model built for the fit must have the hash S10 checked (hard stop otherwise). A re-issue with both records passed does not re-measure. `[check S9:<name>] passed` is now also logged |
+| **B2** | `require_fit_checks()` at the top of `phase_fit_theta2`, `phase_fit_theta3`, inside `run_fit` (every fit, reruns included) and before reruns in `phase_converge`: S1 - S8, S11 and S13 must be recorded as passed, in the real mode with `smoke: false` (`require_checks` enforces `smoke: false` in the real mode for the row phases too: no effect on job A's records, which carry it). Hard-stop line, exit 3, nothing built or fitted |
+| **B3** | `check_probe_guards`, called by `phase_guards` BEFORE `guards.json` is written: a missing `Tx_N_c0 vs T0_N_c0` is a hard stop; X1, X2 (governing), G-bulk, G-region must be failed; the two X2 readings must agree (hard stop otherwise). `guards.json` records the readings and the positive-control verdicts |
+| **B4** | job B starts with `verify` (§11.4). `verify` already checked all eight frozen objects, the shipped files, `geometry.py`, the benchmark files, the reference set and the pins; it now also checks job A's tables if they exist (`verify_tables_state`: every array against `tables.json`, and the record must name the present `frozen.json`, `geometry.py`, `conditioned.py` and origin file by SHA-256). It writes only the "verify" entry of `decisions.json` (identical content on a repeat) |
+| **B5** | report content: Θ3 / Θ3c (and exploit-flagged arms) are absent from table 3; their report-metric lines, their d^R strata and the Θ3 reading d^R\|S − d^B are in the monitor block of section 4 (convergence lines of Θ3 rows print the move and the flag only); G-mass monitors rendered (own table, θ track and geometry arm; masses, not 1e-4 nat); the two 1-SE tables rendered (rung, constants, mean, Δ ± SE, z, within 1 SE, best, selected); additivity table per §6.4 with every quantity split all / contained / side-leaking (Track A/B definition), report metric and bulk metric (events of S) in separate tables, D_blind with the label of Amendment 1 and the caption naming it the one pre-registered exception; GNC readings under the geometry-arm title; EMA rows shown in their own table (d^B against the Θ0 start, labelled "EMA stream (class X, exploratory; decides nothing)", no guards); the guard tables print X2 by the three-valued rule (governing) and, beside it, "X2 (literal wording of the table; decides nothing)"; the figure of §4.7 is built (§11.3) |
+| **B6** | `as_hard_stop`: tables (`load_tables`: hash mismatch, missing file), origins (`load_origins`: hash mismatch, event numbers that differ from the cache) and every conditioned row array (`row_array_checked`: content differs from the registry row) end with the hard-stop line and exit 3; a non-finite EMA registry score (`evaluate_ema`) is a hard stop of check S14. The report's `main` maps the same exceptions as the driver (`hard_errors()`) |
+| **Point 9** | `run_m2c_report.X2_READING = "distance"` (alternative `"table"`: fails iff ≤ −1 and ≤ −2 SE, else passes) and `ADDITIVITY_D_BLIND = True` (alternative False: D_blind not formed or shown). `rule_x2` records both verdicts (`verdict_distance`, `verdict_table`); `verdict` is the governing one. S13 (if it ever runs again) and the guards phase require both readings to agree on the probe. The report's first lines state the readings in force and whether they are those of Amendment 1 |
+| **C3** | `refuse_teacher`, in `role_row` (every resolution of a frozen object or base: `verify_frozen`, `expected_hashes`, `base_arrays`) and in `verify_frozen`: hard stop if the name's stage or the row's stage is `m3_teacher`, if the row's class is `teacher_only` (`extra.cls`, `extra.teacher_only`), or if the stage is not `m2b_mlp` / `m2a_dist` (smoke: `m2b_smoke` / `m2a_smoke`). D_blind is also formed only from arrays that are members of the S1-certified allowed set of `bases.json` |
+| not mine | B7 (lock-file work), C1 (`frozen.json` must not change: `verify` now checks that the tables' record names its present hash), C4 - C6 (files I may not touch) |
+
+Remarks. **C2:** unchanged (the allowed set is an argument of `cross_boundary_delta` in `provenance.py`); the report
+is still its single caller, and D_blind now checks membership of the same set. **C7:** agreed; nothing to change in my
+files. **C8:** still true and now worth stating in the run-book: the job log prints `registered: val …` for every row
+and the report phase prints the whole markdown (`print(md)` in `run_m2c_report.run`), so job B's log holds the track's
+validation numbers; whoever must stay blind reads only the checklist lines of §11.4 (e.g. with `grep`).
+
+### 11.2 Evidence
+
+**Unit tests** (laptop CPU, `CUDA_VISIBLE_DEVICES=""`, 4 threads, `systemd-run … MemoryMax=4G MemorySwapMax=0`):
+`tests/test_run_m2c.py` 39 passed (20 new), `tests/test_conditioned.py` 27 passed; `tests/test_transfer_package.py` 39
+passed (citations unaffected). No failure in these suites; the two pre-existing failures ruled in
+`results/m2a_dist/REVIEW.md` §15.5 belong to `tests/test_run_m2a.py`, which imports neither script (not re-run). New
+tests: `test_a1_resolved_bulk_gain_without_resolved_report_gain_is_not_passed` (the reviewer's case: d^B −8.00
+resolved, d^R −2.59 ± 1.92 → set "undecided - Gate 2c", promotion "undecided - Gate 2c (…)"), `test_a1_guard_set_rule`,
+`test_a1_zero_training_sets_and_g_k_application`, `test_a2_no_rerun_the_originals_are_of_record`,
+`test_a2_both_reruns_done_are_the_runs_of_record`, `test_a2_one_rerun_missing_is_incomplete_never_a_mix`,
+`test_a2_one_rerun_diverged_reads_diverged_awaiting_diagnosis`, `test_b1_s10_builds_both_arms_and_compares_before_any_fit`
+(Θ2, Θ3 and rerun pairs on synthetic tables and showers; `train.fit` is trapped), `test_b1_s10_failure_records_both_then_stops_and_a_reissue_does_not_rebuild`,
+`test_b2_fit_phases_refuse_without_s13_and_nothing_is_fitted` (also smoke-tagged records in the real mode, a failed S4,
+and `main` → exit 3 with the line), `test_b2_smoke_mode_accepts_not_run_on_smoke_data`,
+`test_b3_missing_probe_comparison_is_a_hard_stop` (also disagreeing X2 readings), `test_b4_verify_checks_job_a_tables_against_the_present_inputs`,
+`test_b6_table_hash_mismatch_is_a_hard_stop_with_exit_3`, `test_b6_origin_hash_and_event_number_mismatch_are_hard_stops`,
+`test_b6_row_array_mismatch_and_non_finite_ema_score_are_hard_stops`, `test_c3_teacher_only_rows_are_refused_as_frozen_objects`,
+`test_x2_reading_constant_both_variants`, `test_x2_reading_switch_changes_only_the_x2_verdict_and_what_derives_from_it`,
+`test_additivity_constant_both_variants`.
+
+**Continuation from a job-A state** (H200 test copy, slot `ta`, root `m2cfix`; smoke stages; root seeded read-only
+from root `ta/m2cpre` with the Track A / Track B smoke stand-ins: stages `m2a_smoke`, `m2b_smoke`, their 141 registry
+rows and the Track A template folder). Before any edit the test copy was synced with the code of HEAD (M2C files
+identical to `577cf34`); job A `--smoke verify tables checks zero_theta zero_geom` ran with it: exit 0, S1, S2, S5, S8,
+S11, S13 passed, S3, S4, S6, S7 "not run on smoke data" (stand-in origin, no laptop records in the test copy), 44 rows.
+Then, with the fixed code, job B `--smoke verify fit_theta2 fit_theta3 converge guards report`: exit 0 in 2 min; every
+S10 pair line before the first `start:` of either arm (equal True; u-gradient exactly zero for m = 0); S9, S12, S14
+passed for all ten fits (forced and natural reruns of both chains); `verify: … tables verified`; `guards: 75
+comparisons -> guards.json; positive control … all failed, x2_readings {'distance': 'failed', 'table': 'failed'}`;
+report and figure written. Snapshots (size + SHA-256 of every file under the root's `results/`, every `checks.json`
+entry, every registry line; read-only jobs):
+- job A state → after job B (and after the later issues): 0 files removed; changed only `registry.jsonl` (185 → 209
+  rows, the first 185 lines byte-identical, the 24 appended all of stage `m2c_theta_smoke`: 10 fits, 10 EMA rows, 4 NC3),
+  `checks.json` (entries S1 - S8, S11, S13 identical; 46 entries S9 / S10 / S12 / S14 added) and `decisions.json`
+  ("verify" entry rewritten with the added tables check, "convergence" added); 919 files added, all under
+  `runs/m2c_theta_smoke/`. The tables, the zero-training rows' arrays and everything under `runs/m2c_geom_smoke/` are
+  byte-identical. Nothing outside the smoke stages and the appended registry rows was written.
+- second issue of job B with unchanged code: 0 files added or removed; only `results_m2c.json` changed, and a fresh
+  rendering of the report with the defaults equals the stored one in every JSON key path except `created_utc`, and in
+  the markdown byte for byte (PNG and `guards.json` byte-identical too). No fit, no registration, no check re-measured.
+
+**B2 and B3 on a deliberately incomplete state** (root `ta/m2cb23`: stand-ins seeded as above, then
+`--smoke verify tables checks` only: S1 - S8, S11 recorded, no row, no S13). `--smoke fit_theta2` and `--smoke
+fit_theta3`: exit 3, "HARD STOP (PLAN.md section 23, item 13) - check S13: check S13 has status None: no fit starts
+before S1 - S8, S11 and S13 passed (PREREG 3); nothing was fitted - no later phase was run; waiting for the user".
+`--smoke guards`: exit 3, "HARD STOP … - guard: the comparison Tx_N_c0 vs T0_N_c0 is missing: the positive-control
+check of the guard code cannot run (PREREG 4.4; review B3) - …". Snapshot before / after: no file added (no fit
+folder, no `guards.json`, no row); only `decisions.json` changed (the stop records; `converge`, run in between, found
+no finished fit and recorded "not finished").
+
+**The two constants on the smoke root** (one read-only job rendering the report three times; numbers masked when
+read; smoke numbers are not results):
+- `X2_READING = "table"`: markdown 19 lines out / 21 in: the readings line; the guard-table headers (which X2 column
+  governs: "X2 (three-valued rule; decides nothing)" / "X2 (literal wording of the table, governing: alternative
+  reading)"); in the guard table only the set of `T2_s0_x2 vs T0_N_c0` ("undecided - Gate 2c" → "passed": its X2 is
+  undecided under the rule and passed under the literal wording; both verdict columns are printed unchanged); and what
+  the rules derive from that set mechanically - promotion (e) and verdict, the admissibility of Θ2, the selection and
+  both 1-SE tables (Θ2 joins the candidates), the winner's-curse line, the NC3 note. JSON: 107 key paths - `readings`
+  (2), `X2.reading` in 75 guard records, the governing `X2.verdict` in 5 (T2_s0_x2 vs T0_N_c0, and four geometry rows
+  where X2 is printed, not applied, whose sets do not move), the one set, and the promotion / admissibility / selection
+  / NC3-note fields. Nothing else (no number, no other guard, no other table).
+- `ADDITIVITY_D_BLIND = False`: markdown 11 lines out / 1 in: the readings line, the exception caption and the 8
+  D_blind rows (report and bulk table × 2 families × 2 chains). JSON: 10 key paths - `readings` (2) and the 8 D_blind
+  entries. Nothing else.
+(On the smoke data the two X2 readings lead to different promotion outcomes - a property of shortened smoke fits, not
+a result - which is what Amendment 1 settles.)
+
+### 11.3 The figure of PREREG §4.7
+
+`runs/<θ stage>/fig_theta2_gf_vs_u.png` and `.json`, written by the report phase on the CPU: g(z′)·f_ψ of the T2 and
+T2c runs of record of both chains against u = 1/cos θ − 1.1 (64 values over the training θ range) at fixed cells -
+z′-bins 0, 8, 16, 24, 32 (centres −194 … +219 mm, where the gate is open) of ring 0 in the figure, rings 0 and 10 in
+the JSON - for the 25 / 50 / 75 % quantiles of the training momenta (kinematics only); solid T2 (θ input), dashed T2c
+(θ masked, flat in u). The term is rebuilt from the model's own layers and checked against the model's map bit for
+bit (`self_check_bit_identical`, True on the smoke root for all four runs). A chain whose pair of record is not
+complete is left out with the reason; with none available the JSON is a stub that says what is missing. Choices of
+cells and momenta are mine (PREREG says "at fixed cells"); the figure decides nothing.
+
+### 11.4 Job B on the machine of record
+
+Prerequisites: the fixed code reviewed, committed and pushed; on the H200 `git pull --ff-only` and `git status
+--porcelain` empty; job A's output root in place (unchanged since job A); one job at a time. `<repo>` the clone,
+`<area>` the user's folder there.
+```
+cd <repo>; export SFM_OUT_ROOT=<area>/sfm_out SFM_USER_CACHE=<area>/sfm_cache
+L=shape-form-martin/scripts/launch.sh; P=.venv/bin/python
+$L m2c_b $P -B shape-form-martin/scripts/run_m2c.py verify fit_theta2 fit_theta3 converge guards report
+```
+Expected duration (PREREG §2.5 and the smoke pass): verify under 1 min (the tables are loaded and hash-checked);
+six 6,000-step fits at K = 64, 1.5 - 3 min each plus about 10 s of scoring and a few seconds for each S10 pair:
+10 - 20 min; reruns, only for a pair that moved by ≥ 0.5e-4, up to four 12,000-step fits, 12 - 24 min more; guards and
+report (with the figure) 1 - 3 min. Total 15 - 25 min without reruns, at most about 50 min. A re-issue resumes
+(finished fits, registered rows and recorded checks are skipped).
+Stop only with `shape-form-martin/scripts/stop_job.sh <pid file>`.
+
+What to read in its log (grep these lines; the rest of the log holds validation numbers, C8):
+1. start line: machine `h200-g1056-97b197a7`, `file-access guard ACTIVE`, git clean True.
+2. `verify: frozen objects [('N0', 'B2b_s0_x2') … ('F16_1', 'A11_s1')]; origin shipped file verified; laptop records
+   [('train_columns', True), ('abar_train', True), ('abar_train_by_theta', True)]; recipes pinned; tables verified`.
+3. For each mask pair, BEFORE the first `start:` line of either arm: `[check S10:T2_s0] passed - … twin T2c_s0 equal
+   True, u-grad zero False` and `[check S10:T2c_s0] passed - … equal True, u-grad zero True` (likewise s1, T3 / T3c and
+   any `_x2` pair).
+4. For each fit: `[check S9:<name>] passed - step 0 vs T0_N_c<s>: K = 64 bit-identical True, bulk True`,
+   `[check S12:<name>:before] passed` (Θ2), `start: 6000 steps, batch 256, K_train 64 …, 625 trainable parameters`
+   (Θ3: 3873), `[check S12:<name>:after] passed`, `[check S14:<name>] passed`, `[<name>] registered`. No `DIVERGED`.
+5. `=== phase converge`: reruns only for a pair that moved; then NC3 registrations.
+6. `guards: <n> comparisons -> guards.json; positive control {'verdicts': {'X1': 'failed', 'X2': 'failed', 'G-bulk':
+   'failed', 'G-region': 'failed'}, 'x2_readings': {'distance': 'failed', 'table': 'failed'}}`.
+7. `wrote <out>/…/RESULTS_m2c.md`; `=== finished: ['verify', 'fit_theta2', 'fit_theta3', 'converge', 'guards',
+   'report']`; `# exit status 0`.
+Exit 3 = hard stop (nothing later ran; wait for the user); exit 4 = too little GPU memory (re-issue later); any other
+status = unexpected, treated as a hard stop. After the job: the registry grew by 14 rows (6 fits, 6 EMA, 2 NC3) or up
+to 24 with reruns, all of stage `m2c_theta`, earlier rows byte-identical; `checks.json` entries S1 - S8, S11, S13
+unchanged; `tables/` unchanged; nothing new under `runs/m2c_geom`; the clone clean.
+
+Copy-back (`<id>` = `h200-g1056-97b197a7`; the tables and `runs/m2c_geom` are unchanged since job A and already on
+the laptop, so they are left out):
+```
+tar -C <area>/sfm_out -cf <area>/m2c_b_back.tar --exclude='*/runs/m2c_theta/tables' \
+    shape-form-martin/results/machines/<id>/runs/m2c_theta \
+    shape-form-martin/results/machines/<id>/registry.jsonl
+```
+plus the job log `<area>/sfm_out/jobs/m2c_b_<UTC>.log`. Tracked after the copy-back as for job A: the JSON records and
+sidecars (`checks.json`, `decisions.json`, `guards.json`, `results_m2c.json`, `fig_theta2_gf_vs_u.json`, the fits'
+`done.json`, `*.tag.json`), `RESULTS_m2c.md`, `fig_theta2_gf_vs_u.png` and the registry; `.npy` stays ignored. Run the
+host-detail check before committing (PLAN §18).
+
+### 11.5 Interpretations (each made from the review and PREREG, not from any outcome)
+
+1. A1: a guard that cannot be formed for lack of an array counts as "no verdict" (the set cannot pass), except G-K
+   for the class X rows that are registered without K = 1024 by design, where it is "not applied" (by the run-list
+   flag, never by the absence of a file).
+2. A2: "incomplete" is used for a missing or unfinished run of record, "diverged - awaiting diagnosis" when one
+   diverged; while a T2 / T2c pair is not complete the finalist selection carries the note that it waits for the
+   diagnosis of Θ2.
+3. B4: `verify` refuses (hard stop) if the tables' record names another `frozen.json`, `geometry.py`,
+   `conditioned.py` or origin file than the present ones; this makes C1's "the file does not change" mechanical.
+4. B5: PREREG §4.6 item 4 ("its report-metric number appears only in the monitor table") is applied to every
+   report-metric number of Θ3 / Θ3c in the markdown - table 3, the d^R strata of §4.7, the d^R|S − d^B reading, the
+   absolute validation means of the convergence lines - and to exploit-flagged arms (§4.4); their d^B stays where it
+   was. The JSON keeps every number.
+5. Amendment 1, point 2, says D_blind is formed "through the one cross-boundary function". That function refuses a
+   θ-blind arm by design (`provenance.cross_boundary_delta`), so D_blind is formed, as before, by
+   `provenance.paired_difference` of the two registered θ-blind arrays, now required to be members of the
+   S1-certified allowed set of `bases.json`; the two interactions do go through `cross_boundary_delta`. To be read by
+   the orchestrator; no library file was changed.
+6. Literal X2 wording with an undefined SE (fewer than two events) gives "undecided" (unreachable in practice).
+
+### 11.6 Not done
+
+- Nothing in the real clone; no fit at real length; S3, S4, S6, S7 cannot be measured in the test copy (they passed
+  in job A on the machine of record and are not re-measured).
+- `tests/test_run_m2a.py` and the other suites that import neither script were not re-run.
+- B7 (the claim row of a Θ2 finalist against the frozen base) belongs to the lock-file work.
+
+This section holds no host address, port, key path or home-directory path.

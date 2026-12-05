@@ -388,3 +388,156 @@ files stay on the H200, where nothing overwrites them): about 0.3 GB instead of 
   on 5 Dec and its output is in `<scratch>`.
 
 This file holds no host address, port, key path or home-directory path.
+
+## 13. Re-check of the fixes for job B and of Amendment 1 (5 December 2026)
+
+Same reviewer, same rules. Reviewed: the uncommitted working tree against HEAD `8c60eff` — `scripts/run_m2c.py`
+(SHA-256 `b3312ff9…`), `scripts/run_m2c_report.py` (`31b7e807…`), `tests/test_run_m2c.py`, `STATUS.md` §11 and the
+corrected point 2 of Amendment 1 in `PREREG.md` §15. Nothing under `src/`, `configs/` or `common.py` differs from
+`577cf34`, the commit of job A. `<scratch>/r13/` holds my scripts and logs. No trained arm exists; I read no
+likelihood of this track except one recorded figure of the probe that the amendment quotes (§13.6).
+
+### 13.1 Verdict for job B: **GO**
+
+`run_m2c.py verify fit_theta2 fit_theta3 converge guards report` as one job in the real clone, at a commit that
+holds exactly these files (the two SHA prefixes above) and the corrected amendment and no other change under
+`scripts/`, `src/`, `configs/` or to `common.py`; job A's output root as job A left it; clone clean after the pull.
+No finding of class (A) or (B) is open for this step.
+
+### 13.2 The findings, one by one
+
+Verified by my own tests on constructed inputs (`<scratch>/r13/check_fixes.py`, 28 checks, all passed; one thread, no
+campaign data), by the worker's unit tests (105 passed in the three suites, run by me), and on the H200 by my own
+end-to-end smoke pass with the final files (slot `rb`, root `m2cr13`, seeded with the smoke stand-ins of `ta/m2cpre`:
+smoke job A, then smoke job B, both exit 0).
+
+| Finding | State | What I checked |
+|---|---|---|
+| A1 guard set | fixed | `guard_set`: failed if one applied guard failed, passed only if every applied guard passed, otherwise "undecided - Gate 2c"; my case of §11 (d^B −8 resolved, no report-metric gain at 2 SE) now gives the set "undecided - Gate 2c" and the promotion "undecided - Gate 2c (meets (a)-(d), guards undecided)"; the all-resolved control still gives "passed" / "promoted"; a zero-training arm without any gain keeps the label "no report-metric gain to guard", which the promotion treats as not passed |
+| A2 runs of record | fixed | `phase_converge` writes the rerun decision to `decisions.json` before the first rerun starts (read; seen in my smoke root: `reruns` recorded for both chains). `pair_of_record`: no rerun → originals; rerun decided and none or one finished → "incomplete"; one diverged → "diverged - awaiting diagnosis"; both done → the `_x2` pair. With a diverged rerun P3 and P4 are not formed (`available` false, status, void) and the promotion carries the status; never a rerun paired with an original |
+| B1 S10 order | fixed | `check_s10_pair` builds both arms of a mask pair, compares the hashes and measures the u-gradient before the first step of either; both records are written before a failure stops the job; the model built for the fit must have the hash S10 checked. On synthetic data: Θ2, Θ3 and a rerun pair pass with `equal_to_twin` true; a forced inequality gives a hard stop with both records "failed" and no fit. In my smoke job B every S10 pair line precedes the first `start:` line of its pair (five pairs) |
+| B2 fit prerequisites | fixed | `require_fit_checks` at the top of both fit phases, in every `run_fit` and before reruns; refuses without S13, with a failed S4, and with a record written by a smoke run in real mode; passes on job A's real `checks.json`. The worker's incomplete root `ta/m2cb23` shows the hard-stop line and exit 3 (read from its logs) |
+| B3 probe check | fixed | `check_probe_guards` before `guards.json` is written: missing comparison, disagreeing X2 readings and a monitor that is not "failed" are each a hard stop (constructed; and `ta/m2cb23` for the missing comparison) |
+| B4 `verify` first | fixed | the command starts with `verify`; `verify_tables_state` (§13.4) |
+| B5 report content | fixed | read in the code and seen in my smoke report: Θ3 / Θ3c only in the monitor table; G-mass tables; both 1-SE tables; additivity with every quantity for all / contained / side-leaking and report and bulk as separate tables; GNC readings under the geometry title; EMA rows listed with their label; both X2 verdicts in the guard tables; the figure of §4.7 |
+| B6 stops | fixed | `as_hard_stop` turns a table or origin hash mismatch, differing event numbers and a missing file into the hard-stop line and exit 3 and passes a guard refusal on unchanged; a non-finite EMA score is a hard stop of S14 |
+| C3 teacher rows | fixed | `refuse_teacher` refuses stage `m3_teacher`, the flag `teacher_only` and any stage other than `m2b_mlp` / `m2a_dist` (smoke: the two smoke stages), on the name and on the resolved row; the eight real frozen rows pass, a real teacher row is refused |
+| B7 | open, as intended | belongs to the lock-file work (B10) |
+
+### 13.3 The two switches
+
+- `X2_READING` ("distance" default, "table"): on one constructed comparison whose `behind` term is −0.9 ± 0.2 the
+  switch changes exactly three fields — `X2.reading`, the governing `X2.verdict` and the `set` ("undecided - Gate 2c" →
+  "passed") — and neither recorded verdict (`verdict_distance`, `verdict_table`). On six constructed values the
+  distance rule never passes what the literal wording fails and never fails what it does not fail. The guard table
+  prints "X2 (three-valued rule, governing)" and "X2 (literal wording of the table; decides nothing)". An unknown
+  value is refused. With a non-default value the report and `guards.json` say "NOT the readings of PREREG Amendment 1 …
+  (test only)".
+- `ADDITIVITY_D_BLIND` (True default, False): on constructed arrays the two results are equal in every entry except
+  the D_blind entries of the report and of the bulk table; interaction = D_x − D_blind holds; the label in the code is
+  word for word the label of the amendment, and the caption names the exception.
+- The worker's counts on its smoke root (107 JSON key paths and 19 / 21 markdown lines for the first switch, 10 and
+  11 / 1 for the second; stored report equal to a fresh rendering) are in its job log `variants` of root `ta/m2cfix`:
+  read, not reproduced.
+
+### 13.4 Continuation from job A's real state
+
+Read-only on the laptop, from the copied records (`<scratch>/r13/jobA_state.py`; statuses, hashes and key names only):
+- `checks.json`: S1–S8, S11, S13 all "passed" with `smoke: false` → the fit prerequisites are met.
+- `tables/tables.json`: its recorded SHA-256 of `frozen.json`, `geometry.py`, `conditioned.py` and the origin file
+  equal the present files; built at `577cf34` with a clean clone; the 16 arrays that were copied back have the file
+  hashes of the record (the four acceptance arrays not copied back exist on the H200 only: `verify` will hash them
+  there). **`frozen.json` is unchanged since job A.**
+- `bases.json`: ten bases; the registered K = 64 and bulk arrays of every frozen object and twin are in the allowed
+  set, so D_blind can be formed.
+- The registry holds 251 rows, 44 of the two M2C stages, none of a trained arm.
+- What job B writes into job A's files: `checks.json` gains entries S9 / S10 / S12 / S14 (in my smoke root the ten
+  job-A entries kept their time stamps); `decisions.json` gains "convergence" and its "verify" entry is replaced by
+  job B's (the same content plus `job_a_state`; job A's version stays in commit `92314bf`); the registry is appended.
+  Tables, `bases.json`, the zero-training rows and everything under `runs/m2c_geom` are not written by any phase of
+  job B.
+
+### 13.5 The worker's interpretations
+
+(a) D_blind formed directly, both arrays required in the S1-certified set: correct — `cross_boundary_delta` refuses
+a θ-blind arm (checked), and the membership test is a hard stop (checked). (b) G-K "not applied" only for rows
+registered without K = 1024 by design: sound; it follows the run-list flag for all 44 rows, never the absence of a
+file (a missing array where one is expected leaves the set undecided). (c) "only in the monitor table" for every
+report-metric number of Θ3 / Θ3c including the absolute validation means of the convergence lines: sound, the
+stricter reading; the move is still printed, the JSON keeps everything. (d) The figure: z′-bins 0 / 8 / 16 / 24 / 32
+(where the gate is open) at ring 0, training-momentum quartiles, 64 θ values over the training range — geometry and
+kinematics only, fixed before any fit; the term is rebuilt from the model's layers and checked bit for bit against
+the model's own map (true for all four runs in my smoke root); it decides nothing. None of the four needs the user.
+
+### 13.6 Amendment 1 as it now stands
+
+Checked against my rulings (§7) and against the code: **no word of it is wrong.**
+- Point 1 is ruling (i) and is what `x2_both` computes (threshold −1 on the hit term of `behind`, all events;
+  failed / passed at 2 SE beyond / inside, undecided otherwise; the literal verdict printed, deciding nothing). The
+  quoted figure of the probe (−12.65 ± 0.91, failed under both readings) is the one in job A's S13 record.
+- Point 2, corrected: D_blind is formed directly from the two registered θ-blind arrays, both in the S1-certified
+  set, and the two interactions go through the cross-boundary function — exactly the code. The dated note about the
+  corrected wording is accurate; the decision is unchanged.
+- Point 3 is ruling (iii).
+- Two precisions that could be added, neither changing a decision: in point 1, "an undecided X2 makes the guard set
+  undecided" holds unless another applied guard has failed (the set is then failed, as §4.4 says and the code does);
+  and the preamble of PREREG announced the answers to Q1–Q6 as its first amendment — one line pointing to PLAN §35
+  item 2 would close that.
+
+### 13.7 Blindness
+
+The fix contains no constant taken from data: the changes are rule logic, order of checks, refusals and layout; the
+figure's cells and momenta are geometry and training kinematics. Both switches default to rulings made before job A
+existed (§7, committed in `577cf34`, the commit job A ran at) and confirmed afterwards without change; the user's
+preview held zero-training deltas only, which say nothing about the `behind` term of a trained arm. The worker's
+evidence is on smoke stand-ins. My own checks used constructed arrays, smoke roots, and of job A only statuses,
+hashes and the one probe figure of §13.6.
+
+### 13.8 Job B: log, stop conditions, copy-back, re-issue
+
+**Read these lines and no others** (they carry no likelihood; the pattern returned 68 lines for my smoke job B):
+`grep -n -E '^\[run_m2c|=== phase|=== finished|HARD STOP|STOPPED|DIVERGED|\[check S|\] start:| verify:| guards: |^wrote |# exit status'`
+1. start line: machine `h200-g1056-97b197a7`, guard ACTIVE, caps, git clean;
+2. `verify:` with the eight objects, "origin shipped file verified", the three records `True`, "recipes pinned",
+   **"tables verified"**;
+3. for each mask pair both `[check S10:…] passed … equal True` lines **before** the first `start:` of either arm
+   (u-grad zero `True` for the masked arm, `False` for the other);
+4. per fit `[check S9:…] passed … bit-identical True, bulk True`, `[check S12:…:before]` and `:after` (Θ2 only), the
+   `start:` line (6000 steps, batch 256, K_train 64; 625 or 3873 trainable parameters), `[check S14:…] passed`;
+5. `=== phase converge`; `_x2` pairs appear only for a pair that moved;
+6. `guards: … positive control` with X1, X2, G-bulk, G-region `failed` and both X2 readings `failed`;
+7. `=== finished` with the six phases; `# exit status 0`.
+**Do not read** the fit progress lines (`step … val …`), the `done:` and `registered: val …` lines or the report
+that the last phase prints into the log: they are report-metric means, which for a conditioned arm are not a
+proper score and which for Θ3 and for an exploit-flagged arm may appear in the monitor table only. Results are
+read from `RESULTS_m2c.md`, where the rules have been applied: checks, runs of record, headline, guards, finalist.
+**Stop conditions:** any exit status other than 0 (3 hard stop; 4 too little GPU memory, re-issue; anything else
+treated as a hard stop); a `DIVERGED` line (the job continues; that run is "awaiting diagnosis" and is not repeated);
+any deviation from points 2–6; afterwards a registry that grew other than by 14 to 24 rows of stage `m2c_theta`, a
+changed entry S1–S8, S11, S13 of `checks.json`, a changed file under `tables/` or `runs/m2c_geom`, or a clone that
+is not clean.
+**Copy-back:** as STATUS §11.4 (`runs/m2c_theta` without `tables/`, the registry, the job log). Commit this first
+issue before anything else is done with the report.
+**Re-issue of the report without fits: yes.** `report` (and `guards report`) only read registered arrays and write
+`results_m2c.json`, `RESULTS_m2c.md`, the figure files and `guards.json`; no fit, no registration, no check is
+re-measured (the worker's second issue changed `created_utc` only; my reading of the code agrees). Conditions:
+through the launcher in the clean clone; a commit that changes the report script and its tests only; the two
+readings left at the amended values; the previous issue committed first, because the files are overwritten; the
+registry unchanged by the re-issue.
+
+### 13.9 New remarks (class C) and what was only read
+
+- C9: the two precisions of §13.6.
+- C10: the d^B of an exploit-flagged arm is left out of the row list of section 2 of the report (behaviour unchanged
+  by the fix); PREREG restricts only its report-metric number. It remains in the primaries table and in the JSON; for
+  a report-only re-issue.
+- C11: the figure is built before the report files are written; a plotting failure would end the job after the fits
+  and guards without a report. The report can then be re-issued.
+- C12: the worker's smoke job B with fits (13:10 UTC) ran before the last edit of the two scripts (14:23 local time,
+  all three files in the same second); the final files ran end to end in my root `rb/m2cr13` afterwards.
+- C13: two of the new tests call the driver's `main` with a phase list while start-up is replaced and `train.fit`
+  and GPU jobs are trapped; no phase ran on the laptop and the working tree was unchanged after the suite.
+- **Only read:** the worker's switch counts (§13.3), its snapshots of files before and after job B, B5 beyond what
+  the smoke report shows, the behaviour of the real clone (the real job B has not run).
+
+This section holds no host address, port, key path or home-directory path.

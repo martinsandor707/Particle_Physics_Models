@@ -23,14 +23,20 @@ Phases (PREREG 10.1, B7): verify tables checks zero_theta zero_geom fit_theta2 f
     zero_theta  the zero-training rows of PREREG 2.4 (a) (stage m2c_theta), then S13 (the probe) - before any fit
     zero_geom   the rows of PREREG 2.4 (c) (stage m2c_geom; inputs with phi and the entry position)
     fit_theta2  T2_s0, T2c_s0, T2_s1, T2c_s1 (K = 64, deterministic; the EMA stream registered as <name>_ema): S9, S10,
-                S12 before the first optimiser step, S12 and S14 after the last
+                S12 before the first optimiser step, S12 and S14 after the last. S10 builds BOTH arms of a mask pair
+                and compares them before the first step of either. Refused (hard stop) unless checks.json records
+                S1 - S8, S11 and S13 as passed (real mode: by a real-mode run)
     fit_theta3  T3_s0, T3c_s0 (the same checks; no S12: every weight moves)
+    Job B (after job A's verify tables checks zero_theta zero_geom) starts with verify again: it is safe to repeat
+    (nothing recomputed; the tables' record must name the present frozen-objects file, geometry.py, conditioned.py
+    and origin file)
     converge    PREREG 4.1: V_a, V_b = means of the four evaluations in the last 1,000 steps and in the 1,000 before;
                 converged iff |V_a - V_b| < 0.5e-4. A non-converged T2_s / T2c_s pair is rerun once with 12,000 steps
                 (<name>_x2, nothing else changed); Theta3 is flagged only. Then the control N3 (NC3_s*: every T2 run
                 evaluated with u of another event, pi_1, and T of its own theta; no fit)
     guards      G-bulk, G-K, G-region (flagged*, flagged beside it), G-mass, X1, X2 for every comparison of the rules
-                (three-valued; PREREG 4.4) -> guards.json; the positive control Tx must be flagged (S13)
+                (three-valued; PREREG 4.4) -> guards.json; the positive control Tx must exist and be flagged (S13),
+                and both readings of X2 must agree on it (hard stop otherwise)
     report      scripts/run_m2c_report.py: the rules of PREREG 4 applied mechanically -> RESULTS_m2c.md, results_m2c.json
 
 Hard stops (PLAN section 23 item 13): a failed check S1 - S14, a failed reference, scoring, guard or file-access check
@@ -116,6 +122,12 @@ S6_EVENTS, S6_POINTS = 64, 256
 S7_EVENTS_A, S7_MEAN_A, S7_NLL_TOL = 256, 2e-3, 0.3e-4
 S13_EVENT_TOL, S13_MEAN_TOL = 1e-4, 1e-6
 CHECK_SEED = 20261203                                  # fixed seed of the check samples (S5 - S7), set before any data
+# PREREG 3: no fit before S1 - S8, S11 (before any row) and S13 (after the first two rows) passed (review B2)
+ROW_PREREQUISITES = ("S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S11")
+FIT_PREREQUISITES = ROW_PREREQUISITES + ("S13",)
+# frozen objects and bases resolve only to rows of these stages, never to a teacher-only row (review C3)
+FROZEN_STAGES = {"real": ("m2b_mlp", "m2a_dist"), "smoke": ("m2b_smoke", "m2a_smoke")}
+TEACHER_STAGE, TEACHER_CLASS = "m3_teacher", "teacher_only"
 
 
 class HardStop(RuntimeError):
@@ -128,6 +140,20 @@ class HardStop(RuntimeError):
 
 def hard_stop(check: str, msg: str):
     raise HardStop(check, msg)
+
+
+def as_hard_stop(check: str, what: str, fn: Callable, *args, **kwargs):
+    """Call ``fn``; a hash, event-number or missing-file mismatch it raises (RuntimeError, ValueError, OSError: the
+    exceptions of cond.load_tables, geometry.load_origins and the registry's array loaders) becomes a hard stop with
+    the usual line and exit 3 instead of a traceback (review B6). A HardStop or a refusal of the file-access guard is
+    passed on unchanged."""
+    from sfm import guard
+    try:
+        return fn(*args, **kwargs)
+    except (HardStop, guard.GuardRefused):
+        raise
+    except (RuntimeError, ValueError, OSError) as err:
+        hard_stop(check, f"{what}: {type(err).__name__}: {err}")
 
 
 class Ctx:
@@ -274,10 +300,34 @@ def role_model_file(role: str) -> Path:
     return runs_root() / st / name / "model.pt"
 
 
+def refuse_teacher(role: str, st: str, name: str, row: Optional[dict] = None) -> None:
+    """Review C3: a frozen object or a base of a row never resolves to a teacher-only row (stage m3_teacher, class
+    teacher_only - scripts/run_teacher_k64.py) and only to the stages of the frozen objects (real: m2b_mlp, m2a_dist;
+    smoke: m2b_smoke, m2a_smoke). Explicit refusal (hard stop), checked on the name before and on the row after it is
+    resolved."""
+    row = row or {}
+    extra = row.get("extra") or {}
+    bad = []
+    if TEACHER_STAGE in (st, row.get("stage")):
+        bad.append(f"stage {TEACHER_STAGE}")
+    if TEACHER_CLASS in (extra.get("cls"), row.get("cls")) or extra.get("teacher_only") or row.get("teacher_only"):
+        bad.append(f"class {TEACHER_CLASS}")
+    allowed = FROZEN_STAGES["smoke" if CTX.smoke else "real"]
+    if st not in allowed or (row and row.get("stage") not in allowed):
+        bad.append(f"stage {row.get('stage') or st!r} is not one of {list(allowed)}")
+    if bad:
+        hard_stop("reference", f"{role} = {st}/{name} resolves to a refused row ({'; '.join(bad)}): frozen objects and "
+                  "bases are never teacher-only rows (review C3)")
+
+
 def role_row(role: str) -> Optional[dict]:
     st, name = role_names()[role]
-    return registry.registered_row(st, name, stream_id=lib.live_stream_id(), ckpt=role_model_file(role),
-                                   need_guards=True)
+    refuse_teacher(role, st, name)
+    row = registry.registered_row(st, name, stream_id=lib.live_stream_id(), ckpt=role_model_file(role),
+                                  need_guards=True)
+    if row is not None:
+        refuse_teacher(role, st, name, row)
+    return row
 
 
 def _row_hashes(r: dict) -> dict:
@@ -317,6 +367,7 @@ def verify_frozen() -> dict:
     out = {}
     for r in ROLES:
         st, name = role_names()[r]
+        refuse_teacher(r, st, name)                       # review C3 (again on the row inside role_row)
         f = role_model_file(r)
         if not f.exists():
             hard_stop("reference", f"{r} = {st}/{name}: model file {paths.portable(f)} missing")
@@ -623,8 +674,10 @@ def origins(split: str) -> np.ndarray:
     if key not in _C:
         src = origin_source()
         _, extras = data_cpu()
-        _C[key] = geometry.load_origins(split, event_numbers=extras[split]["event_number"], cache_dir=src["cache_dir"],
-                                        check_sha=True)
+        # an origin-file hash mismatch (RuntimeError) or event numbers that differ from the cache (ValueError) is a
+        # hard stop with the usual line (review B6)
+        _C[key] = as_hard_stop("reference", f"origin file ({split})", geometry.load_origins, split,
+                               event_numbers=extras[split]["event_number"], cache_dir=src["cache_dir"], check_sha=True)
     return _C[key]
 
 
@@ -633,9 +686,19 @@ def tables(device=None) -> cond.ThetaTables:
     if key not in _C:
         if not (tables_dir() / cond.TABLES_RECORD).exists():
             hard_stop("reference", "the tables do not exist: run the phase 'tables' first")
-        t = cond.load_tables(tables_dir())
-        _C[key] = t if device is None else t.device_copy(device)
+        cpu = _C.get(("tables", "None"))
+        if cpu is None:
+            # an array that differs from tables.json (RuntimeError) or a missing file is a hard stop (review B6)
+            cpu = _C[("tables", "None")] = as_hard_stop("reference", "tables of record", cond.load_tables, tables_dir())
+        _C[key] = cpu if device is None else cpu.device_copy(device)
     return _C[key]
+
+
+def row_array_checked(row: dict, kind: str):
+    """registry.conditioned_row_array; an array whose content differs from its registry row (RuntimeError) is a hard
+    stop (review B6)."""
+    return as_hard_stop("reference", f"{row.get('stage')}/{row.get('name')}:{kind}", registry.conditioned_row_array,
+                        row, kind)
 
 
 def table_hashes(*names) -> dict:
@@ -863,6 +926,27 @@ def laptop_record_path(key: str) -> Optional[Path]:
     return Path(rec["path"])
 
 
+def verify_tables_state() -> dict:
+    """Review B4: verify is the first phase of job B and is safe to repeat on job A's state. If the tables of job A
+    exist, every array must still have the hash of tables.json (load_tables; a mismatch is a hard stop, B6) and the
+    record must name, by SHA-256, the present frozen-objects file (job A recorded it: the file does not change between
+    job A and Gate 2c, review C1), src/sfm/geometry.py, src/sfm/conditioned.py and the origin file in use. Nothing is
+    written or recomputed."""
+    if not (tables_dir() / cond.TABLES_RECORD).exists():
+        return {"tables": "not written yet (job A's phase 'tables' writes them)"}
+    t = tables()
+    prov = (t.record or {}).get("provenance") or {}
+    want = {"frozen_json_sha256": provenance.sha256_file(FROZEN_FILE),
+            "geometry_py_sha256": provenance.sha256_file(paths.SFM_DIR / "geometry.py"),
+            "conditioned_py_sha256": provenance.sha256_file(paths.SFM_DIR / "conditioned.py"),
+            "origin_file_sha256": provenance.sha256_file(origin_source()["file"])}
+    bad = {k: (str(prov.get(k))[:12], v[:12]) for k, v in want.items() if prov.get(k) != v}
+    if bad:
+        hard_stop("reference", f"the tables of record ({paths.portable(tables_dir())}) were built with other inputs than "
+                  f"the present ones (recorded, present): {bad}")
+    return {"tables": "verified", "arrays": len(t.hashes()), "record_inputs_equal": sorted(want)}
+
+
 def phase_verify() -> dict:
     check_pins()
     out = {"frozen": verify_frozen(), "shipped": verify_shipped(), "recipes_pinned": True}
@@ -870,6 +954,7 @@ def phase_verify() -> dict:
     if g != GEOMETRY_PY_SHA256:
         hard_stop("reference", f"src/sfm/geometry.py has SHA-256 {g[:12]}, the pinned one is {GEOMETRY_PY_SHA256[:12]}")
     out["geometry_py_sha256"] = g
+    out["job_a_state"] = verify_tables_state()
     want = lib.input_hashes()
     out["benchmark_files"] = {}
     for rel in ("shape-form-proton/results/particles/pion/mlp_std.pt",
@@ -884,7 +969,8 @@ def phase_verify() -> dict:
     write_json({**decisions(), "verify": out}, decisions_file())
     log(f"verify: frozen objects {[(r, v['name']) for r, v in out['frozen'].items()]}; origin "
         f"{'STAND-IN (smoke)' if out['shipped']['origin'].get('stand_in') else 'shipped file verified'}; laptop "
-        f"records {[(k, v['verified']) for k, v in out['shipped']['laptop_records'].items()]}; recipes pinned")
+        f"records {[(k, v['verified']) for k, v in out['shipped']['laptop_records'].items()]}; recipes pinned; tables "
+        f"{out['job_a_state']['tables']}")
     return out
 
 
@@ -1389,22 +1475,33 @@ def phase_checks() -> dict:
     return res
 
 
-def require_checks(keys) -> None:
-    """P1, P2, P5, P6 are void if S1 - S8 did not pass (PREREG 4.2): nothing is registered before they ran."""
+def require_checks(keys, what: str = "no row is registered before S1 - S8 and S11 ran (PREREG 3)") -> None:
+    """The checks ``keys`` must be recorded in checks.json as passed - in the real mode by a real-mode run
+    (``smoke: false``); in the smoke mode "not run on smoke data" is accepted too. Otherwise a hard stop (P1, P2, P5, P6
+    are void if S1 - S8 did not pass, PREREG 4.2; no fit before S1 - S8, S11 and S13, PREREG 3 and review B2)."""
     ch = checks()
     for k in keys:
-        st = (ch.get(k) or {}).get("status")
-        if st == "passed" or (CTX.smoke and str(st).startswith("not run on smoke data")):
-            continue
-        hard_stop(f"check {k}", f"check {k} has status {st!r}: no row is registered before S1 - S8 and S11 ran "
-                  "(PREREG 3)")
+        rec = ch.get(k) or {}
+        st = rec.get("status")
+        ok = st == "passed" or (CTX.smoke and str(st).startswith("not run on smoke data"))
+        if ok and not CTX.smoke and rec.get("smoke") is not False:
+            hard_stop(f"check {k}", f"check {k} is recorded with smoke = {rec.get('smoke')!r}, not by a real-mode run: "
+                      f"{what}")
+        if not ok:
+            hard_stop(f"check {k}", f"check {k} has status {st!r}: {what}")
+
+
+def require_fit_checks() -> None:
+    """Review B2: the fit phases (and every fit, reruns included) refuse to start unless S1 - S8, S11 and S13 are
+    recorded as passed."""
+    require_checks(FIT_PREREQUISITES, "no fit starts before S1 - S8, S11 and S13 passed (PREREG 3); nothing was fitted")
 
 
 # ----------------------------------------------------------------------------------------------------------------------
 # phases zero_theta (with S13) and zero_geom
 # ----------------------------------------------------------------------------------------------------------------------
 def phase_zero_theta() -> list:
-    require_checks(("S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S11"))
+    require_checks(ROW_PREREQUISITES)
 
     def job():
         out = []
@@ -1430,21 +1527,27 @@ def check_s13() -> dict:
         return prev
     import run_m2c_report as R
     tx, t0 = zrow("Tx_N_c0"), zrow("T0_N_c0")
-    a = registry.conditioned_row_array(tx, "bulk_zb1221")
-    b = registry.conditioned_row_array(t0, "bulk_zb1221")
+    a = row_array_checked(tx, "bulk_zb1221")
+    b = row_array_checked(t0, "bulk_zb1221")
     tc = provenance.tolerance_check(a.values, b.values, event_tol=S13_EVENT_TOL, mean_tol=S13_MEAN_TOL, top=3)
     g = R.pair_guards(R.cond_arrays(tx), R.cond_arrays(t0), trained=True)
     verdicts = {k: g[k]["verdict"] for k in ("X1", "X2", "G-bulk", "G-region")}
-    ok = bool(tc["strict_pass"]) and all(v == "failed" for v in verdicts.values())
+    x2r = R.x2_reading_verdicts(g["X2"])
+    agree = len(set(x2r.values())) == 1
+    ok = bool(tc["strict_pass"]) and all(v == "failed" for v in verdicts.values()) and agree
     return check_or_stop("S13", {"status": "passed" if ok else "failed", "criterion": "bulk within 1e-4 per event and "
-                                 "1e-6 on the mean; X1, X2, G-bulk and G-region all fail, resolved",
+                                 "1e-6 on the mean; X1, X2, G-bulk and G-region all fail, resolved; the two readings "
+                                 "of X2 (PREREG 4.4 with Amendment 1: the three-valued rule and the literal wording of "
+                                 "the table) give the same verdict",
                                  "bulk_max_abs": tc["max_abs"], "bulk_mean_diff": tc["mean_diff"],
-                                 "verdicts": verdicts, "guards": g,
-                                 "summary": f"bulk max {tc['max_abs']:.1e} mean {tc['mean_diff']:.1e}; {verdicts}"})
+                                 "verdicts": verdicts, "x2_readings": x2r, "x2_readings_agree": agree,
+                                 "x2_reading_governing": R.X2_READING, "guards": g,
+                                 "summary": f"bulk max {tc['max_abs']:.1e} mean {tc['mean_diff']:.1e}; {verdicts}; X2 "
+                                            f"readings {x2r}"})
 
 
 def phase_zero_geom() -> list:
-    require_checks(("S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S11"))
+    require_checks(ROW_PREREQUISITES)
 
     def job():
         return [score_zero(s) for s in zero_geom_specs()]
@@ -1588,6 +1691,63 @@ def model_spec_meta(s: FSpec, model) -> dict:
     return {**model.spec(), "base_role": s.base_role, "base": base_label(s.base_role), "base_weights_sha256": base_w}
 
 
+def s10_twin(s: FSpec) -> Optional[FSpec]:
+    """The other arm of the mask pair of ``s``: same kind and seed, the other mask, original or rerun alike."""
+    return next((x for x in fspec_map().values() if x.kind == s.kind and x.seed == s.seed and x.mask != s.mask
+                 and bool(x.rerun_of) == bool(s.rerun_of)), None)
+
+
+def check_s10_pair(s: FSpec, base, T, tr, aux_tr) -> dict:
+    """S10 (PREREG 3; review B1) for the mask pair of ``s``, BEFORE the first optimiser step of EITHER arm: both arms
+    are built under their (common) seed, the hashes of their initial trained weights are compared, and the gradient of
+    the weights on u is measured for each on one training batch (on a copy; exactly zero for m = 0). Both records are
+    written before a failure stops the job. A re-issue with both records passed (and compared) does not re-measure."""
+    twin = s10_twin(s)
+    if twin is None:
+        hard_stop(f"check S10:{s.name}", "no mask twin in the run list")
+    pair = (s, twin)
+    ch = checks()
+    prev = {x.name: ch.get(f"S10:{x.name}") or {} for x in pair}
+    if all(r.get("status") == "passed" and r.get("equal_to_twin") is True for r in prev.values()):
+        return prev
+    built = {}
+    for x in pair:
+        train.seed_everything(x.seed)
+        m = cond.build_model(x.kind, base, T, x.mask)
+        built[x.name] = (trained_weights_sha(m), u_weight_gradient(copy_model(m), x, tr, aux_tr))
+        del m
+    equal = built[s.name][0] == built[twin.name][0]
+    out, failed = {}, []
+    for x, o in ((s, twin), (twin, s)):
+        sha, g = built[x.name]
+        ok = equal and (x.mask == 1 or g["exactly_zero"])
+        rec = {"status": "passed" if ok else "failed", "initial_sha256": sha, "mask": x.mask, "seed": x.seed,
+               "u_gradient": g, "twin": o.name, "twin_initial_sha256": built[o.name][0], "equal_to_twin": equal,
+               "order": "both arms of the pair built and compared before the first optimiser step of either "
+                        "(PREREG 3)",
+               "summary": f"init {sha[:12]}, twin {o.name} equal {equal}, u-grad zero {g['exactly_zero']}"}
+        out[x.name] = record_check(f"S10:{x.name}", rec)
+        log(f"[check S10:{x.name}] {rec['status']} - {rec['summary']}")
+        if not ok:
+            failed.append(x.name)
+    if failed:
+        hard_stop(f"check S10:{failed[0]}", f"mask pair {s.name} / {twin.name}: {[out[n]['summary'] for n in failed]}")
+    return out
+
+
+def evaluate_ema(fn_e, s: FSpec, m_ema, tables_sha: dict, k: int, rmeta: dict, val_set, masks) -> dict:
+    """Register the EMA stream of a fit (class X, exploratory). A non-finite registry score is a hard stop with the
+    usual line and exit 3 (check S14; review B6), not a traceback."""
+    try:
+        return registry.evaluate_conditioned(
+            fn_e, f"{s.name}_ema", stage(), val_set, inputs=cond.THETA_INPUTS, base=base_label(s.base_role),
+            tables=tables_sha, k=k, model=m_ema,
+            meta={**rmeta, "cls": "X", "notes": f"EMA stream (decay {s.ema_decay}) of {s.name}; exploratory, never a "
+                                                "candidate"}, hit_masks=masks)
+    except FloatingPointError as err:
+        hard_stop("check S14", f"{s.name}_ema: non-finite registry score of the EMA stream ({err})")
+
+
 def run_fit(s: FSpec) -> dict:
     d = done_marker(s.name)
     if d is not None:
@@ -1598,6 +1758,7 @@ def run_fit(s: FSpec) -> dict:
     dv = diverged_marker(s.name)
     if dv is not None:
         return dv
+    require_fit_checks()
     start_row = zrow(s.start)
     if start_row is None:
         hard_stop("reference", f"{s.name}: its Theta0 start {s.start} is not registered (phase zero_theta first)")
@@ -1610,6 +1771,8 @@ def run_fit(s: FSpec) -> dict:
         T = tables(dev())
         base = base_model(s.base_role)
         base_w0 = provenance.weights_sha256(base.state_dict())
+        # S10 for the mask pair before the first optimiser step of either arm (review B1)
+        s10 = check_s10_pair(s, base, T, tr, aux["train"])
         paths.check_output_path(s.out_dir)
         s.out_dir.mkdir(parents=True, exist_ok=True)
         resuming = (s.out_dir / train.CHECKPOINT).exists() or (s.out_dir / train.MODEL_FILE).exists()
@@ -1617,12 +1780,15 @@ def run_fit(s: FSpec) -> dict:
         model = cond.build_model(s.kind, base, T, s.mask)
         pc = model.n_params()
         init_sha = trained_weights_sha(model)
+        if init_sha != s10[s.name].get("initial_sha256"):
+            hard_stop(f"check S10:{s.name}", f"the model built for the fit ({init_sha[:12]}) is not the one S10 checked "
+                      f"({str(s10[s.name].get('initial_sha256'))[:12]})")
         checks_rec = {"S10_initial_trained_weights_sha256": init_sha, "param_counts": pc._asdict()}
         if not resuming:
             # S9: step 0 equals the Theta0 start bit for bit (K = 64 and bulk arrays)
             sc = step0_scores(model, aux["val"])
-            reg64 = registry.conditioned_row_array(start_row, "k64").values
-            regb = registry.conditioned_row_array(start_row, "bulk_zb1221").values
+            reg64 = row_array_checked(start_row, "k64").values
+            regb = row_array_checked(start_row, "bulk_zb1221").values
             s9 = {"k64_bit_identical": _bit(sc["k64"], reg64), "bulk_bit_identical": _bit(sc["bulk_zb1221"], regb),
                   "start": s.start}
             rec9 = record_check(f"S9:{s.name}", {"status": "passed" if all(v for k, v in s9.items() if k != "start")
@@ -1631,19 +1797,7 @@ def run_fit(s: FSpec) -> dict:
                                                             f"{s9['k64_bit_identical']}, bulk {s9['bulk_bit_identical']}"})
             if rec9["status"] != "passed":
                 hard_stop("check S9", f"{s.name}: step 0 differs from {s.start}: {s9}")
-            # S10: identical initial trained weights for the two masks of a seed; zero gradient on u for m = 0
-            twin = next((x for x in fspec_map().values() if x.kind == s.kind and x.seed == s.seed and
-                         x.mask != s.mask and bool(x.rerun_of) == bool(s.rerun_of)), None)
-            g = u_weight_gradient(copy_model(model), s, tr, aux["train"])
-            prev = checks().get(f"S10:{twin.name}") if twin else None
-            s10 = {"initial_sha256": init_sha, "mask": s.mask, "u_gradient": g,
-                   "twin": twin.name if twin else None,
-                   "twin_initial_sha256": (prev or {}).get("initial_sha256"),
-                   "equal_to_twin": (None if not prev else prev.get("initial_sha256") == init_sha)}
-            ok10 = (s.mask == 1 or g["exactly_zero"]) and s10["equal_to_twin"] is not False
-            check_or_stop(f"S10:{s.name}", {"status": "passed" if ok10 else "failed", **s10,
-                                            "summary": f"init {init_sha[:12]}, twin equal {s10['equal_to_twin']}, "
-                                                       f"u-grad zero {g['exactly_zero']}"})
+            log(f"[check S9:{s.name}] passed - {rec9['summary']}")
             if s.kind == "theta2":
                 s12 = {"before": base_w0, "pinned": expected_hashes()[s.base_role]["weights_sha256"]}
                 check_or_stop(f"S12:{s.name}:before", {"status": "passed" if s12["before"] == s12["pinned"]
@@ -1681,11 +1835,8 @@ def run_fit(s: FSpec) -> dict:
             fn_e = lambda b, idx: m_ema(b.lnp, aux_val[torch.as_tensor(idx, device=dev())])   # noqa: E731
             ema_row = frow(f"{s.name}_ema")
             if ema_row is None:
-                ema_row = registry.evaluate_conditioned(
-                    fn_e, f"{s.name}_ema", stage(), val_gpu(), inputs=cond.THETA_INPUTS, base=base_label(s.base_role),
-                    tables=model.spec()["tables_sha256"], k=k, model=m_ema,
-                    meta={**rmeta, "cls": "X", "notes": f"EMA stream (decay {s.ema_decay}) of {s.name}; exploratory, "
-                                                        "never a candidate"}, hit_masks=hit_masks())
+                ema_row = evaluate_ema(fn_e, s, m_ema, model.spec()["tables_sha256"], k, rmeta, val_gpu(),
+                                       hit_masks())
             s14["ema"] = scoring_check(f"{s.name}_ema", res.history[-1].get("val_ema"), ema_row["val_mean"])
         check_or_stop(f"S14:{s.name}", {"status": "passed", **s14})
         done = {"name": s.name, "stage": stage(), "smoke": CTX.smoke, "cls": s.cls, "spec": asdict(s),
@@ -1712,10 +1863,12 @@ def copy_model(model):
 
 
 def phase_fit_theta2() -> list:
+    require_fit_checks()                                  # review B2: before anything is built or fitted
     return [run_fit(s) for s in fit_specs() if s.kind == "theta2"]
 
 
 def phase_fit_theta3() -> list:
+    require_fit_checks()
     for s in fit_specs():
         if s.kind == "theta2" and done_marker(s.name) is None and diverged_marker(s.name) is None:
             hard_stop("reference", f"fit_theta3 refused: {s.name} has not finished (the Theta2 fits run before Theta3)")
@@ -1751,18 +1904,27 @@ def phase_converge() -> dict:
         if forced and c.get("available"):
             c = {**c, "converged": False, "forced_in_the_smoke_mode": True}
         res[s.name] = c
+    rerun_pairs = []
     for s0 in (0, 1):
         a, b = f"T2_s{s0}", f"T2c_s{s0}"
         if res.get(a, {}).get("available") and res.get(b, {}).get("available") and \
                 not (res[a]["converged"] and res[b]["converged"]):
-            for n in (a, b):
-                x = x2_spec(fm[n])
+            xs = [x2_spec(fm[n]) for n in (a, b)]
+            for x in xs:
                 if (pinned().get("fits") or {}).get(x.name) != x.recipe_hash():
                     hard_stop("recipe pin", f"{x.name}: rerun recipe not pinned")
-                res[a].setdefault("reruns", []).append(x.name)
-                run_fit(x)
-            res[f"T2_s{s0}_x2"] = convergence((done_marker(f"T2_s{s0}_x2") or {}).get("history"))
-            res[f"T2c_s{s0}_x2"] = convergence((done_marker(f"T2c_s{s0}_x2") or {}).get("history"))
+            res[a]["reruns"] = [x.name for x in xs]
+            rerun_pairs.append((s0, xs))
+    if rerun_pairs:
+        # the decision that a pair is rerun is recorded BEFORE the reruns start: from then on both _x2 runs are the
+        # runs of record of that chain, whatever happens to either of them (review A2; run_m2c_report.pair_of_record)
+        require_fit_checks()
+        write_json({**decisions(), "convergence": res}, decisions_file())
+    for s0, xs in rerun_pairs:
+        for x in xs:
+            run_fit(x)
+        res[f"T2_s{s0}_x2"] = convergence((done_marker(f"T2_s{s0}_x2") or {}).get("history"))
+        res[f"T2c_s{s0}_x2"] = convergence((done_marker(f"T2c_s{s0}_x2") or {}).get("history"))
     write_json({**decisions(), "convergence": res}, decisions_file())
     phase_nc3()
     return res
@@ -1804,17 +1966,36 @@ def phase_nc3() -> list:
     return out
 
 
+PROBE_COMPARISON = "Tx_N_c0 vs T0_N_c0"
+
+
+def check_probe_guards(g: dict) -> dict:
+    """The positive control (PREREG 4.4, S13 re-checked): the comparison Tx_N_c0 vs T0_N_c0 must exist (a missing one
+    is a hard stop, review B3), X1, X2 (the governing reading), G-bulk and G-region must all be "failed", and the two
+    readings of X2 (run_m2c_report.X2_READINGS: the three-valued rule of PREREG 4.4 with Amendment 1 and the literal
+    wording of the table) must give the same verdict (a disagreement is a hard stop)."""
+    import run_m2c_report as R
+    tx = (g.get("theta") or {}).get(PROBE_COMPARISON)
+    if not tx:
+        hard_stop("guard", f"the comparison {PROBE_COMPARISON} is missing: the positive-control check of the guard code "
+                  "cannot run (PREREG 4.4; review B3)")
+    verdicts = {k: (tx.get(k) or {}).get("verdict") for k in ("X1", "X2", "G-bulk", "G-region")}
+    x2r = R.x2_reading_verdicts(tx.get("X2") or {})
+    if len(set(x2r.values())) != 1:
+        hard_stop("guard", f"the two readings of X2 disagree on the positive control {PROBE_COMPARISON}: {x2r}")
+    if not all(v == "failed" for v in verdicts.values()):
+        hard_stop("guard", f"the positive control Tx_N_c0 is not flagged by X1, X2, G-bulk and G-region: {verdicts}")
+    return {"verdicts": verdicts, "x2_readings": x2r}
+
+
 def phase_guards() -> dict:
     import run_m2c_report as R
     g = R.collect_guards()
+    probe = check_probe_guards(g)                         # before guards.json is written
     write_json({"what": "guards of every comparison of the rules (PREREG 4.4), three-valued; computed by "
                         "run_m2c_report.collect_guards", "stream_id": lib.live_stream_id(), "smoke": CTX.smoke,
-                "guards": g}, stage_dir("theta") / "guards.json")
-    tx = (g.get("theta") or {}).get("Tx_N_c0 vs T0_N_c0") or {}
-    if tx and not all((tx.get(k) or {}).get("verdict") == "failed" for k in ("X1", "X2", "G-bulk", "G-region")):
-        hard_stop("guard", f"the positive control Tx_N_c0 is not flagged by X1, X2, G-bulk and G-region: "
-                  f"{ {k: (tx.get(k) or {}).get('verdict') for k in ('X1', 'X2', 'G-bulk', 'G-region')} }")
-    log(f"guards: {sum(len(v) for v in g.values())} comparisons -> guards.json")
+                "readings": R.readings(), "positive_control": probe, "guards": g}, stage_dir("theta") / "guards.json")
+    log(f"guards: {sum(len(v) for v in g.values())} comparisons -> guards.json; positive control {probe}")
     return g
 
 
@@ -1892,12 +2073,17 @@ def _stop_line(kind: str, msg: str) -> None:
     print(paths.scrub_str(line), flush=True)
 
 
-def main(argv=None) -> int:
-    """Exit codes: 0 finished; 3 HARD STOP; 4 stopped for lack of GPU memory (resumable); else an unexpected error."""
+def hard_errors() -> tuple:
+    """The exceptions that end a job with the hard-stop line and exit 3 (the driver and the report alike)."""
     from sfm import guard
-    hard = (HardStop, registry.NoReferenceSet, registry.ReferenceSetNotLicensed, registry.ReferenceSetDisputed,
+    return (HardStop, registry.NoReferenceSet, registry.ReferenceSetNotLicensed, registry.ReferenceSetDisputed,
             registry.NotValidationSet, registry.UntaggedRow, registry.ConditionedRefused, provenance.MixedTags,
             provenance.UntaggedArray, guard.GuardRefused, FileExistsError)
+
+
+def main(argv=None) -> int:
+    """Exit codes: 0 finished; 3 HARD STOP; 4 stopped for lack of GPU memory (resumable); else an unexpected error."""
+    hard = hard_errors()
     try:
         return _main(argv)
     except hard as err:

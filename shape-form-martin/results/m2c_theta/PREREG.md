@@ -956,10 +956,13 @@ two readings agree, as they must (hit term behind the back face of the probe: �
 **2. The additivity table of §6.4: D_blind stays, as the one pre-registered exception, with an explicit θ-blind
 label** (user decision T2 a). R6 (§10.3) and §4.4 (iv) are read "except the additivity table of §6.4". In that
 table the row D_blind carries the label "θ-blind: registered arrays of the frozen object and of its K = 16 twin;
-shown only to form the interaction". It is formed from those two registered θ-blind arrays through the one
-cross-boundary function and is used for nothing but the interaction. No other table of this track holds a θ-blind
-delta, and no number of this track enters a θ-blind table. This qualifies U2 (§0; `PLAN.md` §14) for this one table
-only.
+shown only to form the interaction". It is formed directly from those two registered θ-blind arrays, both of
+which must belong to the set of bases certified by S1, and is used for nothing but the interaction; the two
+interactions themselves are formed through the one cross-boundary function. No other table of this track holds a
+θ-blind delta, and no number of this track enters a θ-blind table. This qualifies U2 (§0; `PLAN.md` §14) for this
+one table only. *(Wording corrected on 5 Dec 2026, before job B: the first version of this point said that
+D_blind is formed "through the one cross-boundary function"; that function refuses a θ-blind arm by design, so
+D_blind is formed directly, as the review describes it. The decision is unchanged.)*
 
 **3. For information (review ruling (iii); no decision needed).** S1 is applied to the four frozen objects and, in
 addition, to the K = 16 twins and to both benchmarks (ten bases in all); the outcome for the four named objects is
