@@ -495,6 +495,99 @@ def _cpu_suite(out_json: str, tmp: str) -> None:
         rep["poly0"] = "no error"
     except ValueError as err:
         rep["poly0"] = str(err)
+
+    # training K of anchor-paired refits (Gate 1, Track A, finding B1) ---------------------------------------------
+    from sfm.sr import anchor as AN
+    kp = {}
+    anchor_rec = {"k_train": 4, "fit_config": {"steps": 4000, "lr": 0.003, "lr_end": 0.0002, "batch": 64,
+                                               "k_train": 4, "fold": "iid", "k_val": 1, "eval_every": 500,
+                                               "selection": "last", "ema_decay": None, "smooth": 0.0,
+                                               "weight_decay": 0.0, "seed": 0, "name": "anchor", "clip": 5.0,
+                                               "val_seed": 12345, "val_batch": 128, "fold_rng": "dedicated",
+                                               "deterministic": False}}
+    pcfg = AN.paired_fit_config(anchor_rec, name="sr_pair", steps=6, lr=0.01, lr_end=0.001, seed=3,
+                                out_dir=str(tmp / "sr_pair"), eval_every=3)
+    kp["paired_cfg"] = {"k_train": pcfg.k_train, "batch": pcfg.batch, "steps": pcfg.steps, "seed": pcfg.seed,
+                        "name": pcfg.name, "fold": pcfg.fold, "selection": pcfg.selection}
+    for key, kw in (("override_k", {"k_train": 16}), ("override_fold", {"fold": "stratified"})):
+        try:
+            AN.paired_fit_config(anchor_rec, name="x", steps=1, lr=0.01, lr_end=0.001, **kw)
+            kp[key] = "no error"
+        except TypeError as err:
+            kp[key] = str(err)
+    fresh = lambda: R.CorrectedModel(BaseMap(), R.expression_correction(START_EQ))   # noqa: E731
+    wrong = train.FitConfig(steps=6, lr=0.01, lr_end=0.001, batch=64, k_train=1, k_val=1, eval_every=3,
+                            name="sr_wrong_k", out_dir=str(tmp / "sr_wrong_k"))
+    try:
+        R.fit_candidate(fresh(), tr, va, wrong, label="x", synthetic=True, log=None, anchor_k_train=4)
+        kp["mismatch"] = "no error"
+    except R.KMismatch as err:
+        kp["mismatch"] = str(err)
+    kp["nothing_trained_on_mismatch"] = not (tmp / "sr_wrong_k").exists()
+    ok = R.fit_candidate(fresh(), tr, va, pcfg, label="paired", synthetic=True, log=None, anchor_k_train=4)
+    kp["paired"] = {"k_pairing": ok["k_pairing"], "comparable": ok["comparable_with_anchor"],
+                    "summary": R.refit_summary(ok), "warnings": ok["warnings"]}
+    ctl = R.fit_candidate(fresh(), tr, va, wrong, label="k1 arm", synthetic=True, log=None, anchor_k_train=4,
+                          k_matched_control="C1_k1")
+    kp["matched_control"] = {"k_pairing": ctl["k_pairing"], "comparable": ctl["comparable_with_anchor"],
+                             "warnings": ctl["warnings"], "summary": R.refit_summary(ctl)}
+    os.environ[R.ENV_ALLOW] = "1"                           # as on the machine of record: the anchor's K is mandatory
+    try:
+        R.fit_candidate(fresh(), tr, va, wrong, label="x", log=None)
+        kp["real_without_anchor_k"] = "no error"
+    except R.KMismatch as err:
+        kp["real_without_anchor_k"] = str(err)
+    finally:
+        os.environ.pop(R.ENV_ALLOW, None)
+    kp["legacy_call"] = out.get("k_pairing")                # the synthetic recovery above: no anchor given
+    rep["k_pairing"] = kp
+
+    # fixed (dead) rows --------------------------------------------------------------------------------------------
+    from sfm.families.params import PolyProvider as PP
+
+    class Sh(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.names = ["mu", "dead", "w"]
+            self.provider = None
+            self.set_provider(PP(self.names, {"mu": 1, "dead": 0, "w": 0},
+                                 init={"mu": [1.0, 0.3], "dead": [13.9], "w": [0.0]}))
+
+        def set_provider(self, prov):
+            self.provider = prov
+            return self
+
+        def n_params(self):
+            return int(self.provider.n_params())
+
+        def forward(self, lnp):
+            raw = self.provider(lnp)
+            z0 = 260.0 * raw[:, 0, None, None]
+            wd = 260.0 * torch.exp(raw[:, 2, None, None] + 1e-5 * raw[:, 1, None, None])   # "dead": 1e-5 leverage
+            logit = -0.5 * ((C.ZZ[None] - z0) / wd) ** 2 - C.RR[None] / 80.0
+            return F.log_softmax(logit.reshape(len(lnp), -1), 1).reshape(len(lnp), C.N_Z, C.N_R)
+
+    def drift(fixed):
+        torch.manual_seed(0)
+        mod = Sh()
+        if fixed:
+            R.fix_rows(mod, ["dead"])
+        c0 = mod.provider.coef.detach().clone()
+        cfg_d = train.FitConfig(steps=40, lr=0.01, lr_end=0.001, batch=64, k_train=1, k_val=1, eval_every=20,
+                                name="sr_dead" + ("_fixed" if fixed else ""),
+                                out_dir=str(tmp / ("sr_dead" + ("_fixed" if fixed else ""))))
+        train.fit(mod, tr, va, cfg_d, log=None)
+        d = (mod.provider.coef.detach() - c0).abs()
+        return {"dead": float(d[1, 0]), "mu": float(d[0].max()), "k": mod.n_params(),
+                "names": list(mod.provider.names),
+                "n_fixed": mod.provider.n_fixed() if fixed else 0,
+                "wrapped": type(mod.provider).__name__}
+    rep["fixed_rows"] = {"free": drift(False), "fixed": drift(True)}
+    try:
+        R.fix_rows(Sh(), ["nope"])
+        rep["fixed_rows"]["unknown"] = "no error"
+    except KeyError as err:
+        rep["fixed_rows"]["unknown"] = str(err)
     Path(out_json).write_text(json.dumps(rep))
 
 
@@ -885,3 +978,35 @@ def test_registration_is_a_stub_and_registry_is_not_imported(suite):
     assert "stub" in suite["register"] and suite["registry_imported"] is False
     src = (MARTIN / "src" / "sfm" / "sr" / "refit.py").read_text()
     assert "import registry" not in src and "from .. import registry" not in src and "sfm.registry import" not in src
+
+
+def test_refits_compared_with_the_anchor_are_trained_at_the_anchors_k(suite):
+    """Gate 1, Track A, finding B1: the configuration of an anchor-paired refit takes its K from the anchor; another
+    K is refused before anything is trained, unless a K-matched control is named - and then the result says that it
+    is not comparable with the anchor. Outside synthetic tests the anchor's K is mandatory."""
+    r = suite["k_pairing"]
+    assert r["paired_cfg"] == {"k_train": 4, "batch": 64, "steps": 6, "seed": 3, "name": "sr_pair", "fold": "iid",
+                               "selection": "last"}
+    assert "recipe fields come from the anchor" in r["override_k"] and "cannot be set" in r["override_fold"]
+    assert "k_train = 1" in r["mismatch"] and "k_train = 4" in r["mismatch"] and r["nothing_trained_on_mismatch"]
+    p = r["paired"]
+    assert p["comparable"] is True and p["k_pairing"]["k_train"] == 4 == p["k_pairing"]["anchor_k_train"]
+    assert p["k_pairing"]["k_matched_control"] is None and "k_train=4 (anchor 4)" in p["summary"]
+    assert not any("K-matched" in w for w in p["warnings"])
+    c = r["matched_control"]
+    assert c["comparable"] is False and c["k_pairing"]["k_matched_control"] == "C1_k1"
+    assert any("comparable with its K-matched control 'C1_k1' only" in w for w in c["warnings"])
+    assert "paired with C1_k1" in c["summary"]
+    assert "anchor_k_train is required" in r["real_without_anchor_k"]
+    assert r["legacy_call"]["anchor_k_train"] is None and r["legacy_call"]["comparable_with_anchor"] is None
+
+
+def test_dead_rows_are_fixed_in_a_refit(suite):
+    """Gate 1, finding B3 / B5: a row without leverage drifts under Adam (steps of the size of the learning rate
+    from rounding-level gradients); ``refit.fix_rows`` keeps it at its value, exactly, and changes nothing else."""
+    r = suite["fixed_rows"]
+    assert r["free"]["dead"] > 1e-3                          # it does drift when left free ...
+    assert r["fixed"]["dead"] == 0.0 and r["fixed"]["mu"] > 1e-4          # ... and not when fixed; the rest still fits
+    assert r["fixed"]["k"] == r["free"]["k"] == 4 and r["fixed"]["n_fixed"] == 1
+    assert r["fixed"]["names"] == ["mu", "dead", "w"] and r["fixed"]["wrapped"] == "FixedRows"
+    assert "nope" in r["unknown"]

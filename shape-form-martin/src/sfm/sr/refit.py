@@ -35,6 +35,15 @@ Numerical hygiene (user's confirmation 1): top-level gauge terms are stripped be
 float32 correction is refused; the audit bounds the raw |f| by 16 nat and the float64 rounding error by 1e-6 nat,
 before and after the refit. ``sqa`` cannot give a NaN gradient at 0 (``operators.torch_impl``).
 
+Training K (Gate 1, Track A, finding B1; PLAN section 31). The frozen Track A finalist was trained with
+K = 64 fold points per hit, and the training K alone moves the validation NLL by about 4.8e-4 nat. Every refit
+that is compared with the anchor - the joint refit of an equation, C1, C2, any later arm - is therefore trained
+at the ANCHOR'S ``k_train``: build its configuration with ``sfm.sr.anchor.paired_fit_config(anchor_record, ...)``
+and pass ``anchor_k_train=anchor_record["k_train"]`` to ``fit_candidate``, which refuses any other ``k_train``
+unless ``k_matched_control=`` names the control that was trained at the refit's K (such a refit is then comparable
+with that control only: ``comparable_with_anchor = False`` in the result). Outside synthetic tests
+``anchor_k_train`` is mandatory. ``sfm.train.FitConfig`` itself still defaults to 16; nothing here relies on it.
+
 Controls (same schedule = the same ``FitConfig`` as the candidate, only ``name`` / ``out_dir`` differ)
     C1  ``control_c1(base)``: the baseline alone, all its constants trainable, continued with the candidate's
         schedule (what the refit alone buys; needed because the candidate's refit moves the baseline too).
@@ -82,7 +91,7 @@ __all__ = ["CorrectedModel", "expression_correction", "PolyControl", "c2_monomia
            "STAGE_TRANSLATION",
            "STAGE_AFTER",
            "SubstitutedProvider", "fit_candidate", "check_gradients", "register_refit", "refit_summary",
-           "RefitNotAllowed", "ENV_ALLOW"]
+           "RefitNotAllowed", "ENV_ALLOW", "KMismatch", "check_k_pairing", "K_PAIRING_RULE", "FixedRows", "fix_rows"]
 
 ENV_ALLOW = "SFM_SR_REFIT_ALLOWED"
 STAGE_BEFORE, STAGE_TRANSLATION, STAGE_AFTER = "before refit", "before translation", "after refit"
@@ -90,6 +99,45 @@ STAGE_BEFORE, STAGE_TRANSLATION, STAGE_AFTER = "before refit", "before translati
 
 class RefitNotAllowed(RuntimeError):
     """Refits and scores of equations are made on the machine of record (PLAN section 13, A6 revised, point 7)."""
+
+
+class KMismatch(ValueError):
+    """A refit that is to be compared with the anchor is not trained at the anchor's K (Gate 1, finding B1)."""
+
+
+K_PAIRING_RULE = ("every refit compared with the anchor is trained at the anchor's k_train, or is paired with a "
+                  "control trained at the refit's own k_train and compared with that control only (Gate 1, Track A, "
+                  "finding B1; PLAN.md section 31)")
+
+
+def check_k_pairing(k_train: int, anchor_k_train: Optional[int], k_matched_control: Optional[str] = None,
+                    *, synthetic: bool = False) -> dict:
+    """The K-pairing record of a refit, or ``KMismatch``.
+
+    k_train            the refit's own training K (``FitConfig.k_train``)
+    anchor_k_train     the anchor's training K (``anchor.load_anchor(...)[1]["k_train"]``). Mandatory unless
+                       ``synthetic`` (a refit on real data without it could silently run at the harness default).
+    k_matched_control  name of the control trained at ``k_train`` that this refit is paired with, when
+                       ``k_train != anchor_k_train``. Without it a mismatch raises.
+    Returns {"k_train", "anchor_k_train", "k_matched_control", "comparable_with_anchor", "rule"}:
+    ``comparable_with_anchor`` is True only when the two K agree; a refit paired with a K-matched control may be
+    compared with THAT control and with nothing trained at another K."""
+    k_train = int(k_train)
+    if anchor_k_train is None:
+        if not synthetic:
+            raise KMismatch("anchor_k_train is required for a refit on real data: " + K_PAIRING_RULE +
+                            ". Build the configuration with sfm.sr.anchor.paired_fit_config(anchor_record, ...).")
+        return {"k_train": k_train, "anchor_k_train": None, "k_matched_control": k_matched_control,
+                "comparable_with_anchor": None, "rule": K_PAIRING_RULE}
+    anchor_k_train = int(anchor_k_train)
+    same = k_train == anchor_k_train
+    if not same and not k_matched_control:
+        raise KMismatch(f"k_train = {k_train} but the anchor was trained at k_train = {anchor_k_train}: "
+                        + K_PAIRING_RULE + ". Use sfm.sr.anchor.paired_fit_config, or name the K-matched control "
+                        "(k_matched_control=...).")
+    return {"k_train": k_train, "anchor_k_train": anchor_k_train,
+            "k_matched_control": (str(k_matched_control) if k_matched_control else None),
+            "comparable_with_anchor": bool(same), "rule": K_PAIRING_RULE}
 
 
 def _x_of_lnp(lnp: torch.Tensor, v0: float, vs: float, mass: float) -> torch.Tensor:
@@ -422,6 +470,77 @@ class SubstitutedProvider(nn.Module):
 
     def current_exprs(self) -> Dict[str, object]:
         return {self.names[i]: m.current_expr() for i, m in zip(self.columns, self.exprs)}
+
+
+class FixedRows(nn.Module):
+    """A parameter provider whose rows ``fixed`` keep their PRESENT values in a fit: the columns are detached, so
+    their coefficients receive a gradient of exactly zero and the optimiser does not move them (Adam with a zero
+    gradient and no weight decay makes no step).
+
+    Why (Gate 1, Track A, findings B3 and B5). A raw parameter the likelihood does not depend on - the far-halo
+    radial scale ``log_Rf`` of the frozen finalist: any value above 1e5 mm gives the same map - still receives
+    rounding-level gradients, and Adam turns a tiny but steady gradient into steps of the size of the learning
+    rate (the row went from 5.2e5 mm to 1.16e6 mm in the 4,000 steps that made the finalist). Inside the grid that is
+    harmless; in the continuation to 1500 mm, on which the tail rules compare every refitted baseline with the
+    fixed reference, a drifting scale changes the radial slope by r / Rf. Rows flagged "dead" by
+    ``targets.classify_trajectory_rows`` are therefore FIXED in every refit that is compared with the anchor
+    (candidate, C1 and C2 alike: use ``fix_rows`` on each base before it is refitted).
+    ``names``, ``n_params()`` and everything else are the wrapped provider's; ``n_fixed()`` counts the
+    coefficients that no longer move (reported beside k, not subtracted from it: "104 fitted coefficients, of
+    which n fixed")."""
+
+    def __init__(self, provider: nn.Module, fixed: Sequence[str]):
+        super().__init__()
+        unknown = [n for n in fixed if n not in provider.names]
+        if unknown:
+            raise KeyError(f"provider has no parameter(s) {unknown}")
+        self.provider = provider
+        self.names = list(provider.names)
+        self.fixed = [str(n) for n in fixed]
+        keep = torch.ones(len(self.names))
+        for n in self.fixed:
+            keep[self.names.index(n)] = 0.0
+        self.register_buffer("keep", keep)
+
+    def __getattr__(self, name):                             # coef, mask, v0, vs, deg, ... of the wrapped provider
+        try:
+            return super().__getattr__(name)
+        except AttributeError:
+            return getattr(super().__getattr__("provider"), name)
+
+    def forward(self, lnp: torch.Tensor) -> torch.Tensor:
+        raw = self.provider(lnp)
+        k = self.keep.to(raw.dtype)
+        return raw * k + raw.detach() * (1.0 - k)
+
+    def n_params(self) -> int:
+        return int(self.provider.n_params()) if hasattr(self.provider, "n_params") else \
+            sum(p.numel() for p in self.provider.parameters())
+
+    def n_fixed(self) -> int:
+        mask = getattr(self.provider, "mask", None)
+        if mask is None:
+            return len(self.fixed)
+        return int(sum(float(mask[self.names.index(n)].sum()) for n in self.fixed))
+
+
+def fix_rows(model: nn.Module, names: Sequence[str]) -> nn.Module:
+    """Wrap the provider of ``model`` (a component model, or a wrapper with ``.base``) in ``FixedRows`` in place
+    and return the model. A second call extends the list. With no names nothing is changed."""
+    names = [str(n) for n in names]
+    if not names:
+        return model
+    host = model
+    while not hasattr(host, "set_provider") and hasattr(host, "base"):
+        host = host.base
+    if not hasattr(host, "set_provider"):
+        raise TypeError("fix_rows needs a model with set_provider (sfm.families) or a wrapper around one")
+    prov = host.provider
+    if isinstance(prov, FixedRows):
+        names = sorted(set(prov.fixed) | set(names))
+        prov = prov.provider
+    host.set_provider(FixedRows(prov, names).to(next(prov.parameters()).device))
+    return model
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -968,13 +1087,19 @@ def fit_candidate(model: nn.Module, train, val, config, *, label: str, synthetic
                   role: str = "candidate", finalist: bool = False, tail_criterion: Optional[Mapping] = None,
                   baseline_hash: Optional[str] = None, measured_tail: Optional[Mapping] = None,
                   pre_refit_audit: Optional[Mapping] = None, baseline_tail: Optional[Mapping] = None,
-                  tail_table_fn=None, stage2: bool = False) -> dict:
+                  tail_table_fn=None, stage2: bool = False, anchor_k_train: Optional[int] = None,
+                  k_matched_control: Optional[str] = None) -> dict:
     """Likelihood refit through the existing harness ``sfm.train.fit`` (all trainable constants, training hits, the
     metric's fold, no clamps), followed by the mandatory audit of the REFITTED equation.
 
     Allowed only on the machine of record (environment ``SFM_SR_REFIT_ALLOWED=1``) or with ``synthetic=True`` for
     synthetic showers; otherwise ``RefitNotAllowed``.
 
+    anchor_k_train, k_matched_control   TRAINING K (Gate 1, finding B1; ``check_k_pairing``): the configuration
+               must have ``k_train == anchor_k_train`` (build it with ``sfm.sr.anchor.paired_fit_config``); another
+               K is accepted only with the name of the control trained at that K, and the result then says
+               ``comparable_with_anchor = False``. ``anchor_k_train`` is mandatory unless ``synthetic``. The check
+               runs before anything is trained. Result key ``k_pairing``.
     role       "candidate": an equation; ``audit_passed`` is a gate for registration.
                "control": the governing control. For C2 that is tanh(polynomial) (``control_c2(base, k)``; user
                decision S1) - the plain polynomial is refused here. Its audit is run and returned.
@@ -1034,6 +1159,7 @@ def fit_candidate(model: nn.Module, train, val, config, *, label: str, synthetic
     from .. import train as sfm_train
 
     cfg = config if isinstance(config, sfm_train.FitConfig) else sfm_train.FitConfig.from_dict(dict(config))
+    k_pairing = check_k_pairing(cfg.k_train, anchor_k_train, k_matched_control, synthetic=synthetic)
     start = model.current_expr() if hasattr(model, "current_expr") else None
     warn: List[str] = []
     carried = [dict(r) for r in (pre_refit_audit or {}).get("stripped_gauge_terms", [])]
@@ -1046,7 +1172,8 @@ def fit_candidate(model: nn.Module, train, val, config, *, label: str, synthetic
     mon = ClipMonitor(model, cfg.clip).attach()
     try:
         res = sfm_train.fit(model, train, val, cfg, meta={"sr_label": label, "synthetic": bool(synthetic),
-                                                          "sr_role": role}, log=log, callback=mon.after_step)
+                                                          "sr_role": role, "sr_k_pairing": k_pairing},
+                            log=log, callback=mon.after_step)
     finally:
         mon.detach()
     clip_log = mon.summary()
@@ -1074,6 +1201,10 @@ def fit_candidate(model: nn.Module, train, val, config, *, label: str, synthetic
                 "constant_gradients": np.array(mon.c_grad)[pick].tolist() if n_rec else [],
                 "gradient_norm": [float(mon.total_norm[i]) if math.isfinite(mon.total_norm[i]) else None for i in pick],
                 "loss_history": [{k: h.get(k) for k in ("step", "lr", "train_nll", "val")} for h in res.history]}
+    if k_pairing["comparable_with_anchor"] is False:
+        warn.append(f"trained at k_train = {k_pairing['k_train']}, the anchor at {k_pairing['anchor_k_train']}: "
+                    f"comparable with its K-matched control {k_pairing['k_matched_control']!r} only, never with "
+                    "the anchor or with a refit at the anchor's K")
     if by_clip:
         warn.append("cusp-stalled: a constant inside an sqa argument drives persistent gradient clipping without "
                     "net movement (see clip_log)")
@@ -1095,6 +1226,8 @@ def fit_candidate(model: nn.Module, train, val, config, *, label: str, synthetic
            "cusp_stalled_by_hover": by_hover, "cusp_hover": hover,
            "cusp_hover_suspect": None if hover is None else by_hover,
            "requires_fable_review": bool(review), "fable_review_reasons": review, "review_material": material,
+           "k_pairing": k_pairing, "k_train": k_pairing["k_train"],
+           "comparable_with_anchor": k_pairing["comparable_with_anchor"],
            "warnings": warn, "registered": False}
     refit = model.current_expr() if hasattr(model, "current_expr") else None
     if refit is not None:
@@ -1126,7 +1259,12 @@ def fit_candidate(model: nn.Module, train, val, config, *, label: str, synthetic
 
 def refit_summary(out: Mapping) -> str:
     f, v = out["fit"], out.get("audit_verdict")
-    txt = (f"{out['label']}: k={out['k']} steps={f['step']} skipped={f['skipped_loss'] + f['skipped_grad']} "
+    kp = out.get("k_pairing") or {}
+    ktxt = ""
+    if kp:
+        ktxt = f"k_train={kp.get('k_train')} (anchor {kp.get('anchor_k_train')}"
+        ktxt += f", paired with {kp['k_matched_control']}) " if kp.get("k_matched_control") else ") "
+    txt = (f"{out['label']}: {ktxt}k={out['k']} steps={f['step']} skipped={f['skipped_loss'] + f['skipped_grad']} "
            f"audit_refit={'n/a' if out['audit_passed'] is None else ('PASS' if out['audit_passed'] else 'REJECT')}")
     if v is not None:
         up = v["H_upper"]
@@ -1168,6 +1306,10 @@ def register_refit(*args, **kwargs):
         ``sfm.metric.deterministic()``, validation split) and write one registry row with the machine tag, the
         hash of the equation (``translate.expr_hash``), k, C, the search seed and tier, and the audit report;
       * pair the per-event array only against benchmark arrays of the same machine and fold points;
+      * TRAINING K (Gate 1, finding B1): refuse a row whose ``k_pairing["comparable_with_anchor"]`` is not True
+        in any table or delta that has the anchor, or a refit at the anchor's K, on the other side; store
+        ``k_pairing`` with the row. Candidate, C1 and C2 of one comparison come from one
+        ``sfm.sr.anchor.paired_fit_config`` call each, with the same schedule;
       * do the same for the controls C1 and C2 of the same schedule, so that Delta(SR) - Delta(C2) is a paired
         quantity; count every audited front member sent to the H200 for the winner's-curse correction;
       * write ``search.record_val_nll_check(seed_dir, ...)`` for the plateau rule from these H200 numbers only.

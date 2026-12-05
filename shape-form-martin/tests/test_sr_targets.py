@@ -162,6 +162,108 @@ def test_seed_null_has_the_noise_of_the_full_teacher():
         TG.build_residual_target(**inp, halves=([0, 1], [1, 2]))
 
 
+def test_teacher_definitions():
+    """STATUS section 17a: every teacher is a list of member runs with their training K; a teacher whose members
+    are not independent seeds names an independent noise ensemble and the number of seeds it averages."""
+    pair = TG.resolve_teacher("k64_pair")
+    assert pair["members"] == ["m2b_mlp/B2b_s0_x2", "m2b_mlp/B2b_s1"] and pair["k_train"] == 64
+    assert pair["noise"] == ["m2b_mlp/E5_s2"] and pair["m_eff"] == 1.0
+    ens = TG.resolve_teacher("k16_ens5")
+    assert ens["members"] == ["m2b_mlp/E5_s2"] and ens["k_train"] == 16 and ens["noise"] is None and ens["m_eff"] is None
+    assert TG.resolve_teacher("k64_single")["members"] == ["m2b_mlp/B2b_s0_x2"]
+    new = TG.resolve_teacher("k64_ens5")
+    assert new["members"] == ["m3_teacher/T64_ens5"] and new["k_train"] == 64 and new["k_effective"] == 64
+    assert new["noise"] is None and new["m_eff"] is None and new["shift"] is None and "T64_ens5" in new["doc"]
+    custom = TG.resolve_teacher({"name": "mine", "members": ["a/b", "a/c"], "k_train": 64})
+    assert custom["noise"] is None and custom["name"] == "mine" and custom["shift"] is None
+    assert custom["k_effective"] == 64 == pair["k_effective"] and ens["k_effective"] == 16
+    moved = TG.resolve_teacher("k16_ens5_to_k64")                # five seeds, recipe field transferred
+    assert moved["members"] == ["m2b_mlp/E5_s2"] and moved["k_train"] == 16 and moved["shift_to_k"] == 64
+    assert moved["k_effective"] == 64 and len(moved["shift"]) == 2 and moved["shift"][0][0] == "m2b_mlp/B2b_s0_x2"
+    for bad in ({"members": ["a/b"], "k_train": 16, "shift": [["a/c", "a/d"]]},                   # no shift_to_k
+                {"members": ["a/b"], "k_train": 16, "shift": [["a/c", "a/d"]], "shift_to_k": 16},  # no change of K
+                {"members": ["a/b"], "k_train": 16, "shift": [["a/b", "a/d"]], "shift_to_k": 64}):  # a member
+        with pytest.raises(ValueError):
+            TG.resolve_teacher(bad)
+    for bad in ({"members": [], "k_train": 64}, {"members": ["a/b"], "k_train": 0},
+                {"members": ["a/b"], "k_train": 64, "noise": "a/n"},                 # noise without m_eff
+                {"members": ["a/b"], "k_train": 64, "m_eff": 1.0},                   # m_eff without noise
+                {"members": ["a/b"], "k_train": 64, "noise": ["a/b"], "m_eff": 1.0},  # not independent
+                {"members": ["a/b", "a/b"], "k_train": 64}, {"members": ["a/b"], "k_train": 64, "name": "x y"}):
+        with pytest.raises(ValueError):
+            TG.resolve_teacher(bad)
+    with pytest.raises(KeyError):
+        TG.resolve_teacher("no_such_teacher")
+    with pytest.raises(KeyError):
+        TG.resolve_teacher({"members": ["a/b"], "k_train": 64, "typo": 1})
+    assert TG.teacher_noise_halves(5) == ([0, 1, 2], [3, 4]) and TG.teacher_noise_halves(2) == ([0], [1])
+    with pytest.raises(ValueError):
+        TG.teacher_noise_halves(1)
+    assert TG.seed_null_kappa(1.0, 3, 2) == pytest.approx(math.sqrt(1.0 / (1 / 3 + 1 / 2)))
+
+
+def test_noise_ensemble_supplies_mask_and_seed_null_of_a_single_seed_teacher():
+    """A teacher that is ONE independent seed (a single network, or fine-tunes of one start): the seed-variance mask
+    and the seed-null come from an independent ensemble, scaled to the noise of one seed."""
+    sig = 0.04
+    inp = synthetic(m=1, noise=sig, seed=11)                 # one noisy teacher map
+    noise = synthetic(m=6, noise=sig, seed=12)["log_rho_teacher"]
+    t = TG.build_residual_target(**inp, n_per_slice=10 ** 6, max_se=1.0, noise_log_rho=noise, noise_m_eff=1.0,
+                                 halves=TG.teacher_noise_halves(6), seed=2)
+    meta = json.loads(str(t["meta_json"]))
+    assert meta["single_teacher"] and meta["se_mask_applied"]
+    assert meta["noise_model"]["source"] == "independent noise ensemble" and meta["noise_model"]["n_members"] == 6
+    assert meta["noise_model"]["independent_seeds_averaged_by_the_teacher"] == 1.0
+    assert meta["seed_null_kappa"] == pytest.approx(TG.seed_null_kappa(1.0, 3, 3))
+    X, y, yn, w = t["X"], t["y"], t["y_null"], t["weights"]
+    sd = lambda v: math.sqrt(O.gauge_loss_numpy(v, np.zeros_like(v), w, X[:, 2]))   # noqa: E731
+    assert sd(y - delta_true(X[:, 0], X[:, 1], X[:, 2])) == pytest.approx(sig, rel=0.25)   # the teacher's own noise
+    assert sd(yn) == pytest.approx(sig, rel=0.25)            # the seed-null has the noise of ONE seed, no signal
+    assert np.mean(t["seed_se"]) == pytest.approx(0.95 * sig, rel=0.1)       # sd of six noise members / sqrt(1)
+    assert np.all(t["seed_se"] > 0) and np.all(t["seed_se"] < 2.5 * sig)
+    assert np.all(t["member_sd"] == 0)                       # one teacher map: no spread of its own
+    s = TG.residual_summary(t)
+    assert s["seed_null_over_null"] == pytest.approx(sd(yn) ** 2 / TG.null_loss(t), rel=1e-9)
+    assert s["null_loss"] == pytest.approx(TG.null_loss(t)) and len(s["slices"]) == NS
+    assert s["kl_equivalent_e4"] == pytest.approx(1e4 * TG.null_loss(t) / 2)
+    # the mask: a threshold between the cells' seed SE removes cells, and the counts say how many
+    cut = float(np.median(t["seed_se"]))
+    t2 = TG.build_residual_target(**inp, n_per_slice=10 ** 6, max_se=cut, noise_log_rho=noise, noise_m_eff=1.0)
+    assert len(t2["y"]) < len(t["y"]) and np.all(t2["seed_se"] <= cut)
+    c = json.loads(str(t2["meta_json"]))["counts"]["per_slice"][0]
+    assert c["cells_removed_by_seed_mask"] > 0 and 0 < c["energy_share_removed_by_seed_mask"] < 1
+    assert c["cells_before_seed_mask"] - c["cells_removed_by_seed_mask"] == c["masked_cells"]
+    # with m_eff = 4 the same noise ensemble passes a 4 times smaller variance: fewer cells are removed
+    t4 = TG.build_residual_target(**inp, n_per_slice=10 ** 6, max_se=cut, noise_log_rho=noise, noise_m_eff=4.0)
+    assert len(t4["y"]) > len(t2["y"])
+    with pytest.raises(ValueError, match="together"):
+        TG.build_residual_target(**inp, noise_log_rho=noise)
+    with pytest.raises(ValueError, match="noise members"):
+        TG.build_residual_target(**inp, max_se=1.0, noise_log_rho=noise, noise_m_eff=1.0, halves=([0, 1], [6]))
+    with pytest.raises(ValueError, match="Mn >= 2"):
+        TG.build_residual_target(**inp, noise_log_rho=noise[:1], noise_m_eff=1.0)
+    # an ensemble teacher without a noise ensemble behaves as before (its own members)
+    own = TG.build_residual_target(**synthetic(m=6, noise=sig, seed=13), n_per_slice=50, max_se=1.0)
+    m_own = json.loads(str(own["meta_json"]))["noise_model"]
+    assert m_own["source"] == "the teacher's own members" and m_own["independent_seeds_averaged_by_the_teacher"] == 6.0
+    assert np.all(own["member_sd"] > 0) and np.allclose(own["seed_se"], own["member_sd"] / math.sqrt(6))
+
+
+def test_map_statistics_and_population_mask():
+    inp = synthetic(m=2)
+    mask = TG.population_mask(inp["energy_w"], inp["n_hits"], Z, R, inp["a_bar"])
+    assert mask.shape == (NS, NZ, NR) and not mask[:, 0].any() and not mask[:, :, -1].any()
+    assert not mask[:, Z >= 1150.0].any() and np.all(inp["n_hits"][mask] >= 30) and mask.sum() > 100
+    u = TG.folded_log_ratio(inp["log_rho_teacher"][0], inp["log_rho_base"])
+    assert u.shape == (NS, NZ * NR)
+    zz, rr = np.meshgrid(Z, R, indexing="ij")
+    assert np.allclose(u[1].reshape(NZ, NR), delta_true(zz / 260, rr / 21.9, O.x_of_p(P[1])), atol=1e-12)
+    st = TG.map_statistics(u, 2.0 * u + 7.0, inp["energy_w"], mask)      # slice-centred: the constant drops out
+    assert st["var_v"] == pytest.approx(4 * st["var_u"]) and st["cov"] == pytest.approx(2 * st["var_u"])
+    assert st["correlation"] == pytest.approx(1.0) and st["u_e4"] == pytest.approx(1e4 * st["var_u"] / 2)
+    assert len(st["per_slice"]) == NS and all(r["cells"] == int(mask[s].sum()) for s, r in enumerate(st["per_slice"]))
+
+
 def test_response_smoothing_and_tilted_centroid():
     inp = synthetic(m=1)
     C = NZ * NR
@@ -313,6 +415,117 @@ def test_trajectory_target():
         TG.build_trajectory_target(tw["x"], vals, tw["n"], tw["fisher"] * np.array([1, 0, 1]), ["a", "b", "c"])
 
 
+def test_no_trajectory_point_below_the_lower_momentum_cut():
+    """Gate 1, Track A, finding B3: momenta below about 0.2 GeV are not weighted as if the trajectories were
+    determined there - no point and no weight below the cut, and the event fractions say what share is covered."""
+    assert TG.TRAJECTORY_P_CUT == 0.2
+    x_cut = float(O.x_of_p(TG.TRAJECTORY_P_CUT))
+    assert -0.60 < x_cut < -0.57 and O.TRAIN_X_RANGE[0] < x_cut
+    rng = np.random.default_rng(3)
+    x_ev = np.concatenate([rng.uniform(x_cut, 1.0, 5000), rng.uniform(-1.0, x_cut, 40)])    # 40 events below
+    F_ev = np.column_stack([np.where(x_ev < x_cut, 500.0, 1.0), np.ones(len(x_ev))])        # "informative" below
+    tb = TG.trajectory_bins(x_ev, 25, x_min=x_cut)
+    assert tb["n_below_cut"] == 40 and (tb["bin"] == -1).sum() == 40 and tb["x"].min() >= x_cut
+    assert tb["n"].sum() == pytest.approx(5000 / 5040) and np.all(np.diff(tb["x"]) > 0)
+    tw = TG.trajectory_weights(x_ev, F_ev, 25, x_min=x_cut)
+    assert np.allclose(tw["fisher"], 1.0) and tw["n_below_cut"] == 40      # the large values below the cut are not in
+    free = TG.trajectory_weights(x_ev, F_ev, 25)
+    assert free["fisher"][0, 0] > 5.0 and free["n"].sum() == pytest.approx(1.0)      # without the cut they dominate
+    assert free["bin"].min() == 0 and free["x"][0] < tw["x"][0] and free["n_below_cut"] == 0
+    vals = np.column_stack([tw["x"], tw["x"] ** 2])
+    t = TG.build_trajectory_target(tw["x"], vals, tw["n"], tw["fisher"], ["a", "b"], x_min=x_cut)
+    meta = json.loads(str(t["meta_json"]))
+    assert meta["x_min"] == pytest.approx(x_cut) and meta["event_fraction_covered"] == pytest.approx(5000 / 5040)
+    assert t["X"].min() >= x_cut
+    low = np.concatenate([[x_cut - 0.1], tw["x"][1:]])       # a point below the cut is refused
+    with pytest.raises(ValueError, match="lower cut"):
+        TG.build_trajectory_target(low, vals, tw["n"], tw["fisher"], ["a", "b"], x_min=x_cut)
+    with pytest.raises(ValueError, match="fewer events"):
+        TG.trajectory_bins(x_ev[:10], 25)
+
+
+def _row_problem(seed=0):
+    """Six raw rows with a known information structure at G points:
+    a   degree 2, its own direction, strongly informative                 -> searched
+    b,c degree 2 each, the likelihood sees only b + 2 c                   -> a ridge: one identified combination
+    d   degree 1, its momentum dependence is worth far less than the limit -> kept as its polynomial
+    e   degree 0, no information at all (dead)                              -> constant, flagged dead
+    f   degree 0, informative                                               -> constant, not flagged"""
+    rng = np.random.default_rng(seed)
+    G = 30
+    x = np.sort(rng.uniform(-0.55, 1.0, G))
+    n = np.full(G, 1.0 / G)
+    names = ["a", "b", "c", "d", "e", "log_f"]
+    deg = [2, 2, 2, 1, 0, 0]
+    coef = np.array([[0.5, 1.0, -0.6], [0.2, 0.7, 0.3], [-0.1, 0.4, -0.2], [1.0, 0.002, 0.0], [13.9, 0, 0],
+                     [2.0, 0, 0]])
+    F = np.zeros((G, 6, 6))
+    for g in range(G):
+        F[g, 0, 0] = 4e-3 * (1.5 + x[g])
+        v = np.array([1.0, 2.0])                               # only b + 2 c is seen
+        F[g, 1:3, 1:3] = 3e-3 * np.outer(v, v)
+        F[g, 3, 3] = 2e-3
+        F[g, 5, 5] = 1e-2
+        F[g, 0, 3] = F[g, 3, 0] = 5e-4                         # a mild correlation between a and d
+    return names, deg, coef, x, n, F
+
+
+def test_trajectory_row_classification():
+    """Gate 1, Track A, finding B3: which rows are searched is decided from the anchor and the training events
+    alone, by second-order costs from the full expected Hessian in coefficient space."""
+    names, deg, coef, x, n, F = _row_problem()
+    A, index = TG.coefficient_fisher(x, n, F, deg)
+    assert len(index) == 3 + 3 + 3 + 2 + 1 + 1 and index[0] == (0, 0) and index[-1] == (5, 0)
+    assert np.allclose(A, A.T)
+    rng = np.random.default_rng(1)
+    dc = rng.normal(size=len(index)) * 0.1                     # a coefficient change: c^T A c = sum n Delta^T F Delta
+    D = np.zeros((len(x), 6))
+    for (j, a_), v in zip(index, dc):
+        D[:, j] += v * x ** a_
+    assert dc @ A @ dc == pytest.approx(np.einsum("g,gj,gjk,gk->", n, D, F, D), rel=1e-10)
+    rep = coef.copy()
+    rep[1] += [0.05, 0.02, 0.0]                                # the replication seed slid along the ridge b + 2 c
+    rep[2] -= [0.025, 0.01, 0.0]
+    t = TG.classify_trajectory_rows(names, deg, coef, x, n, F, replica_coef=rep)
+    assert t["searched"] == ["a"] and t["kept_polynomial"] == ["b", "c", "d"] and t["constant"] == ["e", "log_f"]
+    assert t["dead"] == ["e"] and t["nearly_flat"] == [] and t["n_coefficients"] == 13
+    assert t["weakly_identified"] == [] and t["rule"] == TG.ROW_RULE
+    r = t["rows"]
+    assert r["a"]["class"] == "searched" and r["a"]["reasons"] == [] and r["a"]["flags"] == []
+    assert 0 < r["a"]["flatten_cost_profile_e4"] <= r["a"]["flatten_cost_diag_e4"] * (1 + 1e-9)
+    assert r["a"]["flatten_cost_diag_e4"] > t["rule"]["min_flatten_cost_e4"]
+    for k, partner in (("b", "c"), ("c", "b")):               # the ridge: each row looks informative on the diagonal
+        assert r[k]["flatten_cost_diag_e4"] > 0.2 and r[k]["ridge_partner"] == partner
+        assert r[k]["ridge_correlation"] == pytest.approx(1.0) and r[k]["independent_fraction"] < 1e-6
+        assert r[k]["flatten_cost_profile_e4"] < 1e-6 and any("ridge with" in s for s in r[k]["reasons"])
+        assert "fitted polynomial" in r[k]["representation"]
+    assert r["b"]["seed_cost_diag_e4"] > 1e-3 and r["a"]["seed_cost_diag_e4"] == 0.0   # the diagonal weights charge
+    assert r["d"]["class"] == "kept_polynomial" and any("not resolved" in s for s in r["d"]["reasons"])
+    assert r["d"]["flatten_cost_diag_e4"] < 0.2 and abs(r["d"]["ridge_correlation"]) < 0.5
+    assert r["e"]["class"] == "constant" and r["e"]["cost_of_10pct_e4"] == 0.0 and "FIXED" in r["e"]["representation"]
+    step = math.log(1.1)                                       # log_ parameter: 10 % of the natural value
+    assert r["log_f"]["raw_step_of_10pct"] == pytest.approx(step)
+    assert r["log_f"]["cost_of_10pct_e4"] == pytest.approx(0.5 * 1e-2 * step ** 2 * 1e4) and r["log_f"]["flags"] == []
+    assert r["a"]["independent_fraction"] > 0.9
+    txt = TG.format_row_table(t)
+    assert "searched: 1 ['a']" in txt and "dead constants: ['e']" in txt
+    assert len(txt.splitlines()) == 2 + 6 + 1
+    # the rule is an argument: with a correlation limit above 1 and no cost limit every degree >= 1 row is searched
+    loose = TG.classify_trajectory_rows(names, deg, coef, x, n, F, rule={"ridge_correlation": 1.5,
+                                                                          "min_flatten_cost_e4": -1.0})
+    assert loose["searched"] == ["a", "b", "c", "d"]
+    # ... and then the ridge rows carry the flag: determined given the others, not identified on their own
+    assert set(loose["weakly_identified"]) >= {"b", "c"} and "a" not in loose["weakly_identified"]
+    assert loose["rows"]["b"]["flags"] == ["weakly_identified"]
+    # the strict rule also requires the profile cost: the ridge rows fall out even without the pair rule
+    strict = TG.classify_trajectory_rows(names, deg, coef, x, n, F,
+                                         rule=dict(TG.ROW_RULE_STRICT, ridge_correlation=1.5))
+    assert strict["searched"] == ["a"] and any("not identified" in s for s in strict["rows"]["b"]["reasons"])
+    assert TG.ROW_RULE_STRICT["min_profile_flatten_cost_e4"] == 0.2 and TG.ROW_RULE["min_profile_flatten_cost_e4"] is None
+    with pytest.raises(ValueError):
+        TG.classify_trajectory_rows(names, deg, coef, x, n, F[:, :5, :5])
+
+
 def test_trajectory_file_is_what_the_runner_reads(tmp_path):
     x = np.linspace(-1, 1, 20)
     t = TG.build_trajectory_target(x, np.column_stack([x, x ** 2]), np.full(20, 0.05), np.ones((20, 2)), ["a", "b"])
@@ -375,8 +588,43 @@ def _cpu_suite(out_json: str) -> None:
         nll = torch.zeros(len(b.lnp)).index_add_(0, b.ev, -b.w * ll)
         ref = C.event_nll(toy, b, sh.box, 16, g2)[0]
         rep["hit_loglik_diff"] = float((nll - ref).abs().max())
+    est1 = TG.estimate_response(sh, sid, 3, K=8, seed=1, merge_every=1)              # merging does not change it
+    rep["response"]["merge_invariant"] = bool(all(abs(a_ - b_).max() < 1e-12 for a_, b_ in zip(est["R"], est1["R"])))
+    rep["response"]["K"] = est["K"]
+    rep["response"]["default_K"] = TG.estimate_response.__defaults__[0]
     data = sample_showers(toy, 300, 200, 7)
     fs = TG.fisher_scores(toy, data, [0, 1], eps=1e-3, K=1, seed=0)
+    try:
+        TG.fisher_scores(toy, data, [0, 1])
+        rep["fisher_needs_K"] = "no error"
+    except TypeError as err:
+        rep["fisher_needs_K"] = str(err)
+    xb = TG.trajectory_bins(O.x_of_p(data.ev["p"].numpy().astype(np.float64)), 6)
+    fb = TG.fisher_scores(toy, data, [0, 1], eps=1e-3, K=1, seed=0, bin_of_event=xb["bin"], n_bins=6)
+    f32 = TG.fisher_scores(toy, data, [0, 1], eps=1e-3, K=1, seed=0, double=False)
+    diag_binned = np.stack([np.diag(m) for m in fb["fisher_binned"]])
+    diag_events = np.stack([fb["fisher"][xb["bin"] == g].sum(0) for g in range(6)])
+    rep["fisher_binned"] = {"diag_matches_events": float(np.abs(diag_binned - diag_events).max() / diag_events.max()),
+                            "symmetric": bool(np.allclose(fb["fisher_binned"], fb["fisher_binned"].transpose(0, 2, 1))),
+                            "bin_events": fb["bin_events"].tolist(), "K": fb["K"],
+                            "cross_nonzero": float(np.abs(fb["fisher_binned"][:, 0, 1]).max()),
+                            "float32_vs_float64": float(np.abs(f32["fisher"].mean(0) / fs["fisher"].mean(0) - 1).max()),
+                            "dtype_restored": str(next(toy.parameters()).dtype)}
+    # the anchor as a named parameter: the hash is compared before anything is unpickled
+    from sfm.sr import anchor as AN
+    fake = Path(out_json).parent / "runs" / "stage" / "name"
+    fake.mkdir(parents=True)
+    (fake / "model.pt").write_bytes(b"not a checkpoint")
+    try:
+        AN.load_anchor(AN.AnchorRef("stage/name", "0" * 64), runs_dir=fake.parents[1], device="cpu")
+        rep["anchor_mismatch"] = "no error"
+    except AN.AnchorMismatch as err:
+        rep["anchor_mismatch"] = str(err)
+    try:
+        AN.load_anchor(AN.AnchorRef("stage/other", "0" * 64), runs_dir=fake.parents[1], device="cpu")
+        rep["anchor_missing"] = "no error"
+    except FileNotFoundError as err:
+        rep["anchor_missing"] = str(err)
 
     def mean_nll(col, shift):
         prov = toy.provider
@@ -424,3 +672,46 @@ def test_fisher_scores_match_the_curvature_of_the_loss(suite):
     for f, h, s in zip(r["mean"], r["hessian"], r["score_sq"]):
         assert f == pytest.approx(h, rel=0.15), r           # expected Hessian = curvature of the mean NLL
         assert s < 0.1 * f                                  # the squared event score is 1/hits of it
+
+
+def test_response_estimate_is_memory_bounded_and_independent_of_merging(suite):
+    r = suite["response"]
+    assert r["merge_invariant"] and r["K"] == 8 and r["default_K"] == 64
+
+
+def test_fisher_needs_the_anchors_k_and_gives_the_full_binned_matrices(suite):
+    """Gate 1, finding B1: no default K. The binned full matrices carry the cross terms; their diagonals are the
+    per-event diagonals; the float64 copy leaves the model as it was."""
+    assert "K" in suite["fisher_needs_K"]
+    r = suite["fisher_binned"]
+    assert r["diag_matches_events"] < 1e-9 and r["symmetric"] and sum(r["bin_events"]) == 300 and r["K"] == 1
+    assert r["cross_nonzero"] > 0 and r["float32_vs_float64"] < 0.05 and r["dtype_restored"] == "torch.float32"
+
+
+def test_anchor_is_a_named_parameter_with_a_checked_hash(suite):
+    from sfm.sr import anchor as AN
+    ref = AN.default_anchor()
+    assert ref.run == "m2a_dist/A11k_s0" and ref.sha256.startswith("e0b97597") and len(ref.sha256) == 64
+    assert ref.name == "A11k_s0" and ref.stage == "m2a_dist" and ref.label() == "m2a_dist/A11k_s0@e0b97597155a"
+    other = AN.AnchorRef("m2a_dist/A0k_s0", "AB" * 32)                       # any run can be the anchor
+    assert other.sha256 == "ab" * 32
+    for run, sha in (("A11k_s0", "0" * 64), ("repo:m2a_dist/A11k_s0", "0" * 64), ("m2a_dist/A11k_s0", "e0b97597"),
+                     ("m2a_dist/A11k_s0", "g" * 64), ("a/b/c", "0" * 64)):
+        with pytest.raises(ValueError):
+            AN.AnchorRef(run, sha)
+    assert "k_train" in AN.RECIPE_KEYS and "steps" in AN.SCHEDULE_KEYS and not set(AN.RECIPE_KEYS) & set(AN.SCHEDULE_KEYS)
+    assert "expected 0000000000000000" in suite["anchor_mismatch"] and "refusing" in suite["anchor_mismatch"]
+    assert "no checkpoint" in suite["anchor_missing"]
+    with pytest.raises(ValueError):
+        AN.machine_runs_dir("x/y")
+    src = (MARTIN / "src" / "sfm" / "sr")
+    for mod in ("targets.py", "refit.py"):                                    # nothing is tied to one run
+        assert "A11k" not in (src / mod).read_text()
+
+
+def test_anchor_module_imports_no_torch():
+    code = ("import sys; sys.path.insert(0, %r); import sfm.sr.anchor as AN; AN.default_anchor(); "
+            "bad = [m for m in ('torch', 'pysr', 'juliacall') if m in sys.modules]; assert not bad, bad"
+            % str(MARTIN / "src"))
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr

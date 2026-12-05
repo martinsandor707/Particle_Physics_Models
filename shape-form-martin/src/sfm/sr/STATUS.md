@@ -9,6 +9,11 @@ depth rule anchored to the fixed reference, Stage-2 check, cusp-stall flag); **s
 4–7 (anchor confirmed, C1 test, rising stretches enforced instead of sign changes, cusp flag as a review trigger) and
 is in force where it differs from sections 12–15**; section 10 holds
 the interfaces for the runner. Where sections 12 and 13 differ, 13 is in force. **Numbers are measured only where they say so.**
+**Section 17 (3 Dec 2026) makes the stage ready for the one-seed pilot on real targets:** the teacher of target (iii)
+(a decision for the user), the rows and weights of target (i), the training K of everything compared with the anchor
+(Gate 1, findings B1 and B3), the target-export command with its dry run, and the pilot's command line and evidence
+list. It is in force where it differs from sections 5, 6, 10 and 11; the test count of this section's table (301) is
+317 with it. No search was started.
 
 ## 1. Status per module
 
@@ -965,3 +970,493 @@ Checked on the laptop with the read-only checkpoint (tests skip if it is absent)
   (true for `build_variant(..., grid=)`); the acceptance template exists on the standard grid only, so the tail
   record is of the density before it; the attribution names (`track`, `end`, `shower`, …) are those of the component
   model; `LastRing.provider` of a Track A wrapper is still unverified.
+
+## 17. Ready for the one-seed pilot on real targets (3 Dec 2026): design decisions, the changes Gate 1 asks for, the target export
+
+**No PySR or Julia search was started, no target of record was built, no registry row was written, nothing ran in
+the clone of record.** The numbers of this section come from two sources and are labelled each time:
+*dry run* = `scripts/sr_targets.py --dry-run` on the laptop CPU (4 threads, 4 GB hard cap, no GPU, output in the
+session's scratch folder) on the real inputs - the frozen anchor `A11k_s0`, the networks of record, all 69,783
+training events for target (iii), a seeded subsample of 6,000 training events for the Fisher matrices of target (i);
+design evidence, never a number of record. *Test copy* = end-to-end runs of the same script on the GPU of the
+machine of record class, in the test copy, on stand-in inputs (timing and code path only). Every decision below was
+fixed without any search outcome; where a threshold was touched after a number had been seen, it says so.
+Where this section differs from sections 5, 6, 10 and 11 it is in force.
+
+**For the user to decide:** the teacher of target (iii) (17.1); and, if the lowest-momentum headroom matters for S1,
+the slicing (17.5, item 7). Everything else is built in and can be changed by one argument.
+
+### 17.1 (a) Teacher of target (iii)
+
+**Measured** (dry run; energy-weighted, slice-centred variances of the folded log ratio over the masked cells of the
+twelve slices - the population the target is sampled from, no seed mask; "size" = 1e4 x variance / 2, the units of the
+NLL tables if the loss is 2 KL; map statistics, no likelihood):
+
+| Field | Variance | Size | Projection on the recipe field |
+|---|---|---|---|
+| residual of `k64_pair` (mean of `B2b_s0_x2`, `B2b_s1`) against the anchor | 2.77e-3 | 13.9 | +0.19 |
+| residual of `k64_single` (`B2b_s0_x2`) | 2.81e-3 | 14.1 | +0.18 |
+| residual of `k16_ens5` (the five K = 16 members, the plan's literal teacher) | 2.90e-3 | 14.5 | **-0.86** (correlation -0.38) |
+| residual of `k16_ens5_to_k64` (the five members with the recipe field added) | 2.54e-3 | 12.7 | +0.18 |
+| **recipe field**: mean over the two pairs of ln R rho(`B2b`) - ln R rho(`B2a`) (same start, seed and schedule; only the training K differs) | 5.6e-4 | 2.8 | 1 |
+| `k16_ens5` minus `k64_pair` | 1.06e-3 | 5.3 | -1.06 (correlation -0.77) |
+| `k16_ens5_to_k64` minus `k64_pair` | 4.4e-4 | 2.2 | -0.02 |
+| seed noise of ONE independent network (from the five K = 16 members) | 4.3e-4 | 2.1 | - |
+| seed noise of the mean of five | 0.85e-4 | 0.4 | - |
+| difference of the two K = 64 networks (they share their start `mlp_std`: fine-tune noise only) | 0.4e-4 | - | - |
+
+1. **The cell-box smoothing does not remove the training-K mismatch.** The recipe field is what is left AFTER the
+   fold: 20 % of the size of the residual itself, and the same field in both pairs (correlation 0.991, although one
+   pair has 12,000 steps and the other 6,000). This is the same statement as the gate's: the K effect is 4.4 to 4.6
+   on the metric, which folds too.
+2. **What a K = 16 teacher would make the search "find".** The residual of the K = 16 ensemble against the K = 64
+   anchor contains the recipe field with coefficient -0.86: 14 % of its variance asks the equation to undo the
+   sharpening that K = 64 training gave the anchor (less density within about 30 mm of the axis and in the wall
+   upstream of the origin, more at 30 to 100 mm). It is smooth and reproducible, so a search would fit it, and a
+   refit at `k_train = 64` would then work against it. This is the recipe, not the shower.
+3. **Seed noise.** One independent network carries 4.3e-4, 15 % of the residual's variance (10 % of the sampled
+   target once the seed mask is applied: seed-null / null = 0.096). The two K = 64 networks are both fine-tunes of
+   `mlp_std`: their mean is ONE stage-1 seed, and their own difference (0.4e-4) shows a tenth of the true seed noise.
+   An ensemble of five has 3 %. PLAN 2, finding 4, and the audit's D9 (about half of the networks' ringing is not
+   reproducible between networks) are about this noise.
+4. **The recipe field transfers.** Adding it to the K = 16 ensemble gives a map whose difference from the K = 64 pair
+   (4.4e-4) is the seed noise of one network plus that of five (5.1e-4 expected) and carries no recipe term
+   (projection -0.02). Within what the maps can show, "K = 16 ensemble + recipe field" is the K = 64 pair with four
+   fifths of its seed noise removed.
+
+**Options** (`--teacher <name>`; `targets.TEACHER_PRESETS`; a custom definition is `--teacher @file.json`):
+
+| Teacher | Training K | Independent seeds | Sampled target (dry run): rows, null loss, seed-null / null | Seed-variance mask | Verdict |
+|---|---|---|---|---|---|
+| `k16_ens5` | 16 (mismatch) | 5 | 7,800; 2.80e-3; 0.022 | sd of its five members / sqrt(5) <= 0.05 nat | **rejected**: 14 % of the target is the recipe difference (point 2). The script still builds it, prints `TRAINING-K MISMATCH` and writes `teacher_k_matches_anchor: false` |
+| `k64_single` | 64 | 1 | not built | as `k64_pair` | rejected: nothing over `k64_pair` |
+| `k64_pair` | 64 | 1 (two fine-tunes of one start) | 7,670; 2.38e-3; 0.096 | its own members cannot supply it: sd of the five independent K = 16 members, taken as the SE of ONE seed, <= 0.05 nat (removes 604 and 758 cells, 17 % and 7 % of the energy share, in the two lowest slices; under 1.3 % above); seed-null = halves (3, 2) of those five, scaled to one seed (kappa 1.095) | real maps only, recipe-matched, no new run; but the target carries the full noise of one stage-1 seed, `mlp_std`'s own ringing included, and neither the mask nor the seed-null can see what is specific to `mlp_std` |
+| `k16_ens5_to_k64` | 16, shifted to 64 by the recipe field | 5 | 7,800; 2.47e-3; 0.025 | sd of its five members / sqrt(5) (removes 233 and 27 cells, 2.4 % and 0.1 %) | recipe-matched to first order with the noise of five seeds, no new run; **a constructed map** (no network has it) resting on the additivity of the recipe field, which point 4 supports and cannot prove |
+| `k64_ens5` | 64 | 5 | cannot be built | sd of its five members / sqrt(5) | five NEW runs: the K = 64 continuations of `s2_seed11..15` (the recipe of `B2b`, one changed field), about a minute each on the machine of record. Buys what `k16_ens5_to_k64` assumes: five independent K = 64 maps, a seed-variance mask and a seed-null from the teacher's own members, no transferred field |
+
+**Recommendation - this needs the user's decision** (it replaces the plan's "teacher = ensemble-mean map" of the
+K = 16 ensemble, and one option needs new training):
+1. Not the K = 16 ensemble as it is.
+2. If five short teacher-only runs are acceptable: `k64_ens5`. They would be labelled teacher-only, unregistered as
+   candidates and outside the winner's-curse set (they would add five networks of the finalist's class to the
+   machine's records; how they are kept out of every selection is for the user and Gate 2c).
+3. Without new runs: **`k16_ens5_to_k64`** for S1 / S2, because the seed noise of a single stage-1 seed is four times
+   larger in the target and is exactly the non-reproducible structure Stage 2 could copy; `k64_pair` as the
+   cross-check target (a front member that fits one and not the other is fitting seed noise or the transfer).
+4. The pilot tests mechanics and can run on either; the export default is `k64_pair` (no assumption, no new run) and
+   the other is one argument (`--teacher k16_ens5_to_k64`, 45 s more of the same job).
+- Not verified: the seed noise of K = 64-trained members is taken to be that of K = 16-trained ones; the comparison
+  is on the masked cells of twelve slices at the slice momenta, not on events; no teacher's likelihood was computed.
+
+### 17.2 (b) Trajectory targets (target (i)): rows, weights, lower cut
+
+**Rule** (`targets.classify_trajectory_rows`, `ROW_RULE`; all costs second order from the expected Hessian of the
+energy-weighted pseudo-likelihood at the anchor's training K = 64, in 1e-4 nat per event, training events with
+p >= 0.2 GeV; float64 derivatives):
+- a row of polynomial degree 0 is a **constant**: never a trajectory, kept as its fitted constant. Flag *dead* if a
+  10 % change costs less than 1e-6 (1e-10 nat: the likelihood does not depend on it), *nearly flat* below 0.2;
+- a row of degree >= 1 is **searched** iff (i) replacing it by its best constant, everything else fixed, costs at
+  least 0.2 (the measure the search loss itself uses, and the 0.2 of the registered A11p screen), and (ii) its
+  pointwise Fisher correlation with every other momentum-dependent row, sum n F_jk / sum n sqrt(F_jj F_kk), stays
+  below 0.95 in size (at 0.95 the pair shares 90 % of each row's information: one identified combination);
+- other rows of degree >= 1 are **kept as their fitted polynomial**, unchanged in form and trainable in the joint
+  refit like every baseline coefficient;
+- a searched row whose momentum dependence costs less than 0.2 to remove when ALL other coefficients re-adjust
+  (Schur complement in coefficient space) is flagged *weakly identified*: determined given the other rows, but
+  tradeable against them - a formula found for it is a parametrisation, not a measured law. `--row-rule strict`
+  (`ROW_RULE_STRICT`) drops these rows as well.
+
+**Evidence and result** (dry run, anchor `A11k_s0`, replication `A11k_s1`, 6,000 training events, 40 points; the list
+of record is the one the export computes on the machine of record from all events - rows within a factor of two of
+a threshold may change class there):
+
+| Row | Degree | Flatten cost, others fixed | ... others re-adjusting | Strongest partner (correlation) | Seed difference / own variation | Class |
+|---|---|---|---|---|---|---|
+| `zs` | 3 | 6.0 | 0.37 | `kappa` (+0.66) | 0.003 | searched |
+| `log_w1` | 3 | 2.9 | 0.37 | `zs` (-0.48) | 0.019 | searched |
+| `log_ell` | 3 | 4.1 | 0.013 | `kappa` (**+0.998**) | 0.019 | kept: ridge |
+| `log_w2` | 3 | 74.6 | 0.78 | `kappa` (**+0.983**) | 0.009 | kept: ridge |
+| `kappa` | 3 | 0.14 | 0.0008 | `log_ell` (**+0.998**) | 0.117 | kept: ridge, and not resolved |
+| `log_sig` | 3 | 3.2 | 0.29 | `s_sig` (+0.84) | 0.009 | searched |
+| `s_sig` | 2 | 3.4 | 0.39 | `log_sig` (+0.84) | 0.007 | searched |
+| `log_R` | 3 | 3.2 | 0.28 | `s_R` (+0.80) | 0.047 | searched |
+| `s_R` | 2 | 38.6 | 4.3 | `log_R` (+0.80) | 0.004 | searched |
+| `s_lam` | 2 | 0.54 | 0.08 | `logit_far` (+0.71) | 0.044 | searched, weakly identified |
+| `logit_1` | 3 | 4.4 | 0.25 | `s_1` (+0.83) | 0.005 | searched |
+| `s_1` | 2 | 0.05 | 0.005 | `logit_1` (+0.83) | 0.005 | kept: not resolved |
+| `logit_2` | 3 | 0.11 | 0.003 | `s_2` (+0.94) | 0.038 | kept: not resolved |
+| `s_2` | 2 | 1.4 | 0.05 | `logit_2` (+0.94) | 0.016 | searched, weakly identified (correlation 0.941: next to the limit) |
+| `logit_sp` | 3 | 34.6 | 7.5 | `log_sp_sr` (-0.31) | 0.001 | searched |
+| `sp_z` | 2 | 0.90 | 0.009 | `log_sp_sz` (**+0.998**) | 0.032 | kept: ridge |
+| `log_sp_sz` | 2 | 0.05 | 0.013 | `sp_z` (**+0.998**) | 0.125 | kept: ridge, and not resolved |
+| `log_sp_sr` | 2 | 0.34 | 0.28 | `logit_sp` (-0.31) | 0.155 | searched |
+| `logit_tr` | 3 | 35.9 | 3.0 | `logit_th` (-0.85) | 0.005 | searched |
+| `logit_far` | 3 | 0.03 | 0.008 | `s_lam` (+0.71) | 0.085 | kept: not resolved |
+| `logit_end` | 3 | 0.06 | 0.05 | `log_ell` (+0.62) | 0.014 | kept: not resolved |
+| `logit_th` | 3 | 2.5 | 0.49 | `logit_tr` (-0.85) | 0.008 | searched |
+
+- **Searched: 13 rows** - `zs`, `log_w1`, `log_sig`, `s_sig`, `log_R`, `s_R`, `s_lam`, `logit_1`, `s_2`, `logit_sp`,
+  `log_sp_sr`, `logit_tr`, `logit_th`. **Kept as fitted polynomials: 9 rows** - the spike pair `sp_z` / `log_sp_sz`
+  (the gate's finding, confirmed: correlation +0.998), the plateau ridge `log_ell` / `kappa` / `log_w2` (not in the
+  gate's list of rows; section B of the gate names it as "the documented ridge"; as strong as the spike pair), and
+  `s_1`, `logit_2`, `logit_far`, `logit_end` (their whole momentum dependence is worth 0.03 to 0.11). The strict rule
+  would search 11 (without `s_lam`, `s_2`); six of those eleven lie within a factor of two of its threshold, which is
+  why it is not the default.
+- **Constants: 22 rows, none searched.** Dead: **`log_Rf`** (7.7e-10 for a 10 % change; the next smallest is 1.4e-3).
+  Nearly flat (below 0.2): `q_sig` 0.018, `q_1` 0.003, `R0` 0.12, `log_wR` 0.044, `log_d1` 0.12, `log_Lf` 0.001,
+  `log_sez` 0.004, `log_ser` 0.013, `log_lh` 0.12. Against the gate's list: `log_Rf`, `log_Lf`, `q_1`, `q_sig`, `R0`
+  agree; `zt0` does not (0.51 here: its 10 % change costs 0.5e-4 nat on the folded training likelihood - the gate
+  judged the unfolded map on a grid of momenta); five more are flat by this measure. Nothing depends on the
+  difference: all of them are constants either way. The two scalars of the detector-frame halo are not provider
+  rows and are not in the table.
+- **The two seeds agree far better than any threshold** (largest diagonal cost of the seed difference 0.008): as the
+  gate says, they share their start, so a flat direction drifts alike. The seed columns confirm nothing beyond that;
+  the ridges are seen in the Fisher matrices, not in the seeds.
+- **Representation in the final formula.** Searched row: its equation replaces its polynomial
+  (`refit.SubstitutedProvider`). Kept row: its fitted polynomial. Constant: its fitted value. Dead constant: its
+  fitted value, **fixed in every refit that is compared with the anchor** (`refit.fix_rows(base, ["log_Rf"])` on the
+  base of the candidate, of C1 and of C2 alike; the list is `targets.json -> trajectory.fixed_rows_...`). Reason: a
+  row without leverage drifts under Adam by about the learning rate per step (it went from 5.2e5 to 1.16e6 mm on
+  the way to the finalist); inside the grid that changes nothing, but in the continuation to 1500 mm the radial
+  slope changes by r / Rf, and the tail rules compare every refitted baseline with the fixed reference at 1e-3.
+  In counts of constants (finding B5) it is reported as "104 fitted coefficients, of which 1 dead and fixed".
+- **Weights and lower cut.** Points: 40 event quantiles of x among the training events with p >= 0.2 GeV
+  (`TRAJECTORY_P_CUT`; x = -0.584); weight = event fraction x Fisher diagonal at K = 64, normalised to mean 1 per
+  output (`nat_factor` restores nats). The 58 training events below the cut (3 of the 6,000 used here) get no point
+  and no weight. What that removes: for most rows under 2 % of the diagonal information, but 76 %, 58 % and 44 % for
+  `log_sez`, `logit_end`, `log_ser` - the end-blob rows are "informed" almost only by a handful of events below
+  0.2 GeV, the gate's point. The lowest point lies at x = -0.27 (0.41 GeV): between the cut and that point, and
+  below the cut, a found formula is an extrapolation and is treated as one - `audit.audit_trajectory` bounds it on
+  [-4.2, 1.4], the joint refit sees those events, and the report compares it there with the anchor's polynomial
+  without calling either measured.
+- **Disclosed.** The first version of the rule required the re-adjusting cost (the strict rule). It was replaced by
+  the rule above after a 256-event preview of the table, for the reason given (the search loss is the diagonal
+  measure; the strict threshold cuts through a cluster of rows); the dead threshold was lowered from 0.01 to 1e-6 at
+  the same time so that only `log_Rf` is fixed. No search outcome existed.
+- Not verified: the full-statistics table (machine of record); the quadratic approximation for displacements as
+  large as a whole trajectory; cross terms between rows in the search loss (the weights are diagonal, as the plan
+  says; the joint refit decides).
+
+### 17.3 (c) K = 64 everywhere it matters
+
+The anchor's training K is read from its checkpoint (`anchor.load_anchor(...)[1]["k_train"]`; 64 for `A11k_s0`) and is
+never typed in by hand.
+
+| Where | Before | Now |
+|---|---|---|
+| configuration of a refit that is compared with the anchor (joint refit of an equation, C1, C2, later arms) | `FitConfig` from the caller, default `k_train = 16` | `anchor.paired_fit_config(anchor_record, name=, steps=, lr=, lr_end=, seed=)`: the anchor's own recipe (`RECIPE_KEYS`: `k_train`, fold scheme, batch, `k_val`, selection, clip, smooth, weight decay, fold generator) with the caller's schedule (`SCHEDULE_KEYS`). A recipe field cannot be overridden there (`TypeError`) |
+| `refit.fit_candidate` | accepted any configuration | `anchor_k_train=` is mandatory on real data; `cfg.k_train != anchor_k_train` raises `KMismatch` **before anything is trained**, unless `k_matched_control="<name>"` names the control trained at the refit's K - the result then has `comparable_with_anchor = False` and a warning. Result keys `k_pairing`, `k_train`, `comparable_with_anchor`; the summary line prints `k_train=64 (anchor 64)` |
+| C1 (`control_c1`), C2 (`control_c2`, tanh(polynomial)) | same schedule as the candidate by convention | fitted through the same `fit_candidate` call with the same `paired_fit_config`: the K check covers them |
+| Fisher weights of target (i) | `fisher_scores(K=16)` by default | `K` has no default (`TypeError` without it); the export passes the anchor's `k_train` and records `K_fisher` |
+| `FitConfig` itself | default 16 | unchanged (not this stage's file); nothing in `sfm.sr` relies on the default |
+
+**The maps of target (iii).** K does not enter their construction. The target is `ln(R rho_T) - ln(R rho_B)` with the
+linear response `R` (the probability that a point of the cell box of a hit centred in c' falls in cell c). `R rho` is
+the K -> infinity limit of the metric's per-hit mean; no logarithm of a K-point mean is taken, so there is no Jensen
+term. The number of fold points used to estimate `R` (`estimate_response(K=64)`, 1.24e9 points for the training split)
+only sets its Monte Carlo noise, and that noise is common to teacher and baseline (both are folded with the same
+estimated rows), so it enters the log ratio in second order only. What does carry a K is each map itself: the K it was
+**trained** with. A K = 16-trained map is smoother below the cell size than a K = 64-trained one, and the fold does not
+remove that difference - it is exactly what the metric measures (section 17.1). The residual is then turned into a
+likelihood only by the refit, at `k_train` = the anchor's.
+
+**Not changed, to know:** `refit.check_gradients(K=16)` keeps its default (a finiteness check, K is immaterial);
+`sfm.train.FitConfig` is not in this stage's write set.
+
+### 17.4 (d) The cap on what target (iii) can gain - what may be said before any search
+
+1. Target (iii) moves the anchor towards the teacher. Its ceiling is the distance from the anchor to the teacher on
+   the report metric: `A11k_s0` is +16.3 +- 3.0 above `mlp_std` (trained at K = 16) and about +19.8 above the
+   K = 64 network `B2b_s0_x2` (difference of the two validation means, 18.119713 - 18.117733; the paired value is
+   not in any table yet). Of this, the folded and masked map difference that the search actually sees is 12 to 14
+   in the same units if the loss is read as 2 KL (table of 17.1; another estimator, quoted for scale only). The
+   rest is in masked cells, in momenta that twelve slices do not resolve, and in the difference between a
+   hit-averaged fold and a per-hit likelihood.
+2. Nothing beyond the teacher can be gained by an equation fitted to the teacher, and none is claimed. D7 (a free
+   128 x 32 map with six momentum knots could gain at least 7.2 +- 3.1 over the MLP in the population limit, 86 % of
+   it at 4 GeV and below, about 1.7 of it realisable from 69,783 events) and B-ceil (-0.81 +- 0.42 with 28,417
+   weights on top of `mlp_std`) describe headroom BEYOND the network.
+3. B-ceil is not the cap of this stage and is not quoted as one without two sentences: it is a ceiling for
+   corrections of the network under K = 16 training (`B2b`, one map of 3,841 weights trained at K = 64, gains
+   -3.50 +- 1.62 and -3.92 +- 1.40, more than that "ceiling"); and target (iii) corrects the closed form, which
+   starts 16 to 20 further away.
+4. The bound of 1 nat on the half-swing is not binding for the target: the largest |y| in the sampled rows is
+   0.46 nat (`k64_pair`; 1.17 nat in a single row of `k16_ens5_to_k64`), the weighted rms 0.04 to 0.07 nat per slice.
+5. The noise floor is known before the search: seed-null / null = 0.096 (`k64_pair`) or 0.025
+   (`k16_ens5_to_k64`). A front that lowers the loss by less than this fraction has shown nothing; control C3 runs
+   the same search on `residual_null.npz`.
+6. The report may say: the upper bound (point 1); that no gain beyond the best network is possible by construction;
+   D7 and B-ceil with the sentences of point 3; the expectation of PLAN 1 ("likely worth <= 5") and of AUDIT row 12
+   ("<= 2", written for a residual on the K = 16 pair); that only Delta(SR) - Delta(C2) at `k_train = 64` on the
+   machine of record measures a gain. It may not say "the cap is 0.8" or "the cap is 7.2", nor state any expected
+   gain as a result.
+### 17.5 (e) Gate 2-pilot checklist: what cannot be met as specified, and the proposal
+
+| # | Item (PLAN 7 / 17.5 / 31) | Problem | Proposal |
+|---|---|---|---|
+| 1 | "the audit verdict of C2" | the verdict that matters is that of the FITTED control. A fit is a likelihood refit on the machine of record (A6 revised, point 7); the pilot is a laptop search, and `refit.register_refit` is still a stub - no refit of record can run yet | at the pilot: the verdict BY FORM (`sr_pilot.py audit`: tanh(polynomial) at its zero start and at coefficients of size 10, for the k of every front member - certified, H <= 1, for any coefficients). The fitted verdict comes with the first refit batch on the machine of record (Gate 2a). The refit driver for that machine is not written |
+| 2 | "convergence per complexity tier (fixes the per-seed time inside 30-45 min)" | the loss part of the plateau rule needs four chunks; the plan's chunks are about 5 minutes and the pilot 15-20 minutes. The second part of the rule (refitted validation NLL) needs the machine of record | four chunks of 3.75 minutes = 15 minutes: exactly one plateau evaluation. If the tier bests still move by more than 1 % in the last chunk, the per-seed time of S1 is set to the upper end (45 minutes); the pilot seed can be extended later (same populations) instead of being repeated |
+| 3 | "kill-and-resume" inside one seed of 15-20 minutes | a kill loses the chunk in flight | one deliberate SIGKILL 75 s into the third chunk: about 1.5 minutes of search lost, wall time about 19 minutes for 15 minutes of search |
+| 4 | "for target (i) ... a short multi-output smoke test" | it is a second search start on the laptop: it needs the user's permission like the pilot itself | a 2-minute run on the real `trajectory.npz` (spec from `sr_pilot.py make-spec --trajectory`), asked for in the same permission: 17 minutes of search, about 22 minutes of wall time, 20 threads |
+| 5 | "low seed variance" mask (PLAN 7) | a teacher made of one stage-1 seed has no seed variance of its own | section 17.1: the mask and the seed-null come from the five independent K = 16 members, scaled to one seed |
+| 6 | "~650 cells per slice" | the lowest slice has fewer cells than that after the masks | all of them are taken (inclusion probability 1); n and n_eff per slice are in `targets.json` |
+| 7 | "twelve momentum slices at event quantiles" | the sample is flat in p, so eleven slices lie above 1.7 GeV and one covers 0.09-1.74 GeV (x from -1.0 to +0.21). The target does not constrain the x-dependence of an equation below x = 0, where the audit found most of the headroom (AUDIT rows 12, 13) | kept as registered for the pilot (it tests mechanics). For S1 the user may want slices at quantiles of x, or the lowest slice split in three; that changes a registered number and is the user's decision (not implemented beyond `--n-slices`) |
+| 8 | "O(1) inputs" | `rh = r / 21.9 mm` reaches about 30 in the rows of the tail (the plan's own scale) | scale kept (changing it changes what the constants and the argument-size limits mean); the evidence index reports the ranges |
+| 9 | tail rules: "the unmodified refitted baseline ... for r from 200 to 1500 mm" (S4) | the anchor's density beyond 700 mm is a continuation; its detector-frame halo exists on the grid only and has its own acceptance | the reference record is the anchor's core (five components, before the acceptance template) continued to 1500 mm; the continuation differs from the grid map by at most 4e-5 in ln P on the shared rings (the shower's three radial terms are normalised on the disc term by term), 25 times below the slope tolerance - `--tail-match-tol 1e-4`, recorded in the record's note. A grid-only diagnostic of the full map (template and detector-frame halo included) is written beside it (`targets.json -> tail.full_map_diagnostic`). Whether the detector-frame halo should be inside the reference is a question for Gate 2 |
+| 10 | Gate 1, B1: "checked at Gate 2-pilot" | no refit exists at the pilot | the check is on the code and the metadata: `targets.json` (`anchor.k_train`, `trajectory.K_fisher`, `teacher.k_effective`), the tests of `check_k_pairing` / `paired_fit_config`, and this section |
+| 11 | laptop limit of 4 GB per process | the memory of a 20-thread search on 7,670 rows is not known | the search starts under the 4 GB cap in its own systemd scope; if the cap kills it the run is resumable and the user is asked, the cap is not raised silently. The peak is read from the scope before it ends |
+### 17.6 The target export: command for the machine of record, what it reads and writes, dry runs
+
+**Command** (clone root, clean clone at the commit that holds this code; NOT RUN in the clone of record by this
+worker):
+
+```
+SFM_OUT_ROOT=<out> SFM_USER_CACHE=<cache> shape-form-martin/scripts/launch.sh sr_targets \
+    .venv/bin/python -B shape-form-martin/scripts/sr_targets.py --name pilot_v1 --teacher k64_pair --compare-teachers \
+    --anchor-run m2a_dist/A11k_s0 \
+    --anchor-sha256 e0b97597155ae6d0cb93097cd8bcf4a270cf56007919fb2d968c9f03ebb6db65
+```
+
+One run per teacher (`--teacher k16_ens5_to_k64 --name pilot_v1_k16to64`, ... ; `--compare-teachers` once is enough).
+Another anchor is `--anchor-run <stage>/<name> --anchor-sha256 <64 hex digits>` and nothing else.
+
+**Conventions it runs under** (checked by `sfm.machine.startup`, the same call as every campaign driver): CUDA or a
+hard failure; TF32 off; output root outside the clone and the file-access guard active, or it refuses to start;
+clean clone; GPU-memory cap 10 GB and 4 CPU threads from the launcher's environment; one GPU job at a time
+(`sfm.gpulock`, then `machine.check_free_memory`). It refuses a records machine other than the live one, an existing
+non-empty export directory, and the dry-run options. It imports no `sfm.registry` and writes no registry row.
+
+**Reads** (R = `<out>/shape-form-martin/results/machines/<machine id>`):
+
+| File | Why |
+|---|---|
+| `R/runs/m2a_dist/A11k_s0/model.pt` | the anchor; SHA-256 compared with `--anchor-sha256` before it is unpickled |
+| `R/runs/m2a_dist/templates/train_theta.npy` | angle nodes of the anchor's detector-frame halo (the factory needs them to rebuild the model) |
+| `R/runs/m2a_dist/A11k_s1/model.pt` | replication seed, for the seed columns of the row table only (default anchor only; `--no-replica` skips it) |
+| `R/runs/m2b_mlp/B2b_s0_x2/model.pt`, `R/runs/m2b_mlp/B2b_s1/model.pt` | teacher `k64_pair` |
+| `R/runs/m2b_mlp/E5_s2/model.pt`, `R/runs/m2b_mlp/s2_seed13/model.pt`, `.../s2_seed14/...`, `.../s2_seed15/...` | noise ensemble: the member list and the member hashes recorded by the ensemble, then the three members trained on this machine |
+| `R/runs/m2b_mlp/B2a_s0_x2/model.pt`, `R/runs/m2b_mlp/B2a_s1/model.pt` | only with `--compare-teachers` or a teacher with a shift: the K = 16 twins of the two K = 64 networks |
+| clone: `shape-form-martin/results/m2b_mlp/s2_seed11/model.pt`, `.../s2_seed12/model.pt`, `.../s1_seed11..15/model.pt` | the two laptop-trained ensemble members, and the stage-1 files their `from_run` factory names (architecture only; the weights come from the member files) |
+| clone: `shape-form-martin/cache/pion_s1_trainval.pt` | the training split (the file also holds the validation split, which is not unpacked) |
+| clone, through `sfm.legacy` and the model factories (the same calls as the Track A and Track B drivers): the benchmark files under `shape-form-proton/results/particles/pion/` (`new3_std_n3.pt`, `abar.pt`, `mlp_std.pt` and what the adapter reads with them) | legacy core and stored template for the component factory; start weights of the `field_mlp_std` factory |
+
+**Writes**, all below the output root:
+
+| File | Content |
+|---|---|
+| `R/runs/m3_sr/targets/<name>/residual.npz`, `residual_null.npz` | target (iii) and its seed-null (same rows and weights) |
+| `.../trajectory.npz`, `fisher.npz` | target (i) for the searched rows; the binned full Fisher matrices behind the row table |
+| `.../tail_criterion.json` | the anchor's tail-slope reference record (about 1.8 MB), bound to the anchor's hash |
+| `.../teacher_comparison.json` | with `--compare-teachers`: the map statistics of section 17.1 |
+| `.../targets.json`, `DONE.json` | metadata (hashes of every input and output, anchor record with `k_train`, teacher definition and K check, slices, masks and counts, n_eff per slice, row table, S4 verification, rising locations, machine tag, caps, guard state, git state, timings, peak memory); done marker with the hash of `targets.json` |
+| `<out>/jobs/sr_targets_<UTC>.{log,pid,job,exit}` | launcher files |
+| `<out>/guard/guard.log` | one line appended ("pyarrow ... import of a Parquet reader while the guard is active": the line every campaign job leaves; no Parquet file is opened) |
+
+**Inside the clone it writes one thing:** the GPU lock file of `sfm.gpulock` in the git-ignored `cache/` folder, as
+every campaign job does (`SFM_GPU_LOCK` moves it). `git status` stays empty.
+
+**Duration and memory.** Measured on the machine of record class in the TEST COPY with stand-in inputs that give the
+same amount of work (an untrained component model with exact cell integration as anchor, `k_train` 64; all 69,783
+training events; 43 rows; `scripts/sr_smoke_inputs.py`; job `sr_targets_smoke`, slot `ra`, twice on 3 Dec 2026, the
+second time with the final code): **186 s and 188 s in total** - response at K = 64 4.8 s, Fisher matrices at
+K = 64 180 s and 181 s, everything else under 2 s; **peak GPU memory 0.81 GB**
+(cap 10 GB), **peak host memory 1.84 GB**; guard active, one guard-log line (the pyarrow import), exit status 0,
+launcher conventions as above. Expected for the real inputs: 3 to 5 minutes (44 rows, the detector-frame halo, the
+replication seed and the teacher comparison add seconds). Nothing of that test copy run is a result.
+
+**What to read in the log of the real run:** `[sr_targets] machine <id>; device cuda; caps {'gpu_mem_cap_gb': 10.0,
+'cpu_threads': 4, ...}; ...; dry run: False` - `anchor m2a_dist/A11k_s0@e0b97597155a: component, k = 104, trained at
+K = 64` - `teacher k64_pair: 2 member(s) trained at K = 64; noise ensemble: 5 member(s)` WITHOUT the words
+`TRAINING-K MISMATCH` - `training split: 69783 of 69783 events, 19423809 hits on cuda` - the n_eff table (twelve
+slices) - `target (iii): ... rows; null loss ...; seed-null / null = ...` (laptop dry run with other fold points:
+7,670 rows, 2.38e-3, 0.096; expect the same within a few per cent) - the row table and `target (i): N searched rows of
+22 momentum-dependent rows` - `tail record: radial rule in force 'monotone_and_no_flattening' (anchor satisfies <= -2:
+False, largest slope -0.91...)` - `done: <out>/... ` - `# exit status 0`. Afterwards: `targets.json` has
+`"registry_rows_written": 0`, `"splits_loaded": ["train"]`, `"file_access_guard_active": true`,
+`"dry_run": false`; the registry file of the machine has as many lines as before.
+
+**Dry run on the real inputs** (laptop CPU; `--dry-run --records-machine <machine id> --records-in repo
+--fisher-events 6000 --compare-teachers`; all 69,783 training events for the response at K = 64 and target (iii)):
+1,045 s in total - response 59 s, Fisher matrices 984 s for 6,000 events (all events would take about three hours
+on the laptop: the full table belongs to the machine of record), everything else under 2 s; peak memory 1.72 GB.
+Three further runs with the final code reused those Fisher matrices (`--reuse-fisher`, 45 s each).
+
+Target (iii), teacher `k64_pair` (7,670 rows, null loss 2.38e-3, seed-null / null 0.096):
+
+| Slice | p range / GeV (median; x) | Events | Cells after the other masks | Removed by the seed mask (energy share) | Rows | n_eff | Null loss | Largest \|y\| | Seed-null / null |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | 0.090 - 1.720 (0.902; +0.021) | 5,816 | 1,124 | 604 (16.9 %) | 520 (all) | **57** | 3.5e-3 | 0.23 | 0.130 |
+| 1 | 1.720 - 3.374 (2.548; +0.364) | 5,815 | 2,323 | 758 (7.1 %) | 650 of 1,565 | 379 | 4.6e-3 | 0.38 | 0.089 |
+| 2 | 3.375 - 5.038 (4.206; +0.522) | 5,815 | 2,674 | 256 (1.3 %) | 650 of 2,418 | 440 | 3.2e-3 | 0.37 | 0.092 |
+| 3 - 11 | 5.04 - 20.0 (x +0.63 ... +0.99) | 5,815 each | 2,737 - 2,876 | 140 - 217 (0.3 - 0.7 %) | 650 of 2,540 - 2,705 | 455 - 489 | 1.5e-3 - 2.5e-3 | <= 0.46 | 0.077 - 0.118 |
+
+With `k16_ens5_to_k64`: 7,800 rows (650 in every slice), n_eff 77 in slice 0 and 393 to 485 above, null loss 2.47e-3,
+seed-null / null 0.025. Inputs of the target: zt from -0.44 to 4.43, rh from 0.48 to 30.0, **x from +0.02 to +0.99
+only** (the slice momenta; 17.5, item 7); weighted rms of y 0.04 to 0.07 nat per slice.
+
+Tail-slope reference record of the anchor (its core before the acceptance template, continued to 1500 mm;
+`reference_kind = "track_a_finalist"`, bound to the hash `e0b97597...`):
+
+| p / GeV | 0.05 | 0.1 | 1 | 5 | 20 | 30 | 50 |
+|---|---|---|---|---|---|---|---|
+| largest d ln rho / d ln r, r from 183 to 1477 mm | -1.00 | -1.00 | **-0.91** | -1.35 | -1.54 | -1.61 | -0.97 |
+| z_90 / mm | 116 | 90 | 387 | 674 | 858 | 911 | 952 |
+| largest depth slope beyond z_90, nat per 100 mm | -0.08 | -0.08 | **+0.36** | **+0.49** | +0.05 | +0.10 | +0.09 |
+| cells where the anchor rises (share of the cells beyond z_90) | 0 | 0 | 24 (0.5 %) | 11 (0.3 %) | 422 (17 %) | 768 (33 %) | 834 (39 %) |
+| where: z' / mm; r / mm | - | - | 709-760; 1-251 | 1431-1444; 74-276 | 863-1315; 734-1477 | 915-1444; 575-1477 | 954-1444; 541-1477 |
+| component whose removal removes the rise | - | - | track (range 755 mm) | end blob | shower | shower | shower |
+| energy in those cells: inside the grid; in the continuation | - | - | 1.3e-3; 0 | 1.8e-4; 0 | 0; 2.6e-3 | 5.9e-4; 4.2e-3 | 1.0e-3; 2.5e-3 |
+| rising stretches (over the depth profiles) | 0 | 0 | 15 | 11 | 23 | 28 | 29 |
+
+- **Verification of decision S4: the unmodified anchor does NOT satisfy "radial log-log slope <= -2 from 200 to
+  1500 mm"** - largest slope -0.91 (1 GeV, z' = 1160 mm, r = 193 mm), 33 % of the points above -2 - and it is
+  monotone, so by S4 the radial rule in force is `monotone_and_no_flattening`. (Dry run in float64 on the CPU; the
+  record of record is written by the export on the machine of record, same code.)
+- **The anchor's depth slope is positive beyond z_90 in 2,059 cells** (legacy preview: 840), by the same three
+  mechanisms as in section 14: the track's Bragg factor before the range end at 1 GeV, the end blob in the last
+  depth row at 5 GeV, the widening shower beyond about 550 mm at 20 to 50 GeV (mostly in the continuation). Every
+  cell is listed in `tail_criterion.json -> depth.rising_cells` with the attribution per momentum in
+  `depth.rising_regions`.
+- Beside the record, for the full map on the grid (template and detector-frame halo included, cells with template
+  > 0.05): the detector-frame halo holds 3.5 to 6.3 % of the mass at r >= 200 mm (1.37 % overall); the radial slope
+  there reaches +1.1 to +1.9 at 1 to 50 GeV where the template acts upstream of the origin (the gate's remark on
+  z' < -26 mm); 0 to 26 rising depth cells beyond z_90 per momentum. Not part of any rule.
+
+### 17.7 The pilot: command lines and the evidence list for Gate 2-pilot (NOT RUN; needs the user's permission)
+
+**What is asked of the user:** 20 Julia threads on the laptop for 17 minutes of search (15 minutes pilot on target
+(iii), one seed, and the 2-minute multi-output acceptance test on target (i)), about 22 minutes of wall time including
+one deliberate kill and the compilation at each process start. Everything else below starts no Julia.
+
+`T` = the export of record copied back to the laptop
+(`shape-form-martin/results/machines/<machine id>/runs/m3_sr/targets/<name>`), `SEED` =
+`shape-form-martin/results/m3_sr/P_pilot/residual_<teacher>/seed0`. From the repository root:
+
+```
+# 0. specs (no Julia): checks the hashes, the anchor, the teacher's K, n_eff; relative paths only
+uv run python -B shape-form-martin/scripts/sr_pilot.py make-spec --targets $T --out shape-form-martin/configs/m3_sr/pilot_residual.toml
+uv run python -B shape-form-martin/scripts/sr_pilot.py make-spec --targets $T --out shape-form-martin/configs/m3_sr/pilot_trajectory_smoke.toml --trajectory
+
+# 1. THE SEARCH - only with the user's explicit permission at that time (PLAN 34). 15 min = 4 chunks of 3.75 min, seed 0.
+systemd-run --user --scope --unit=sr-pilot-a -p MemoryMax=4G -p MemorySwapMax=0 \
+    uv run python -B shape-form-martin/scripts/sr_run.py shape-form-martin/configs/m3_sr/pilot_residual.toml &
+#    kill-and-resume: when progress.json says chunks_completed = 2, wait 75 s, then
+systemctl --user kill -s KILL sr-pilot-a.scope
+#    the same command again (another unit name) restores the end of chunk 1 and runs to the full budget
+systemd-run --user --scope --unit=sr-pilot-b -p MemoryMax=4G -p MemorySwapMax=0 \
+    uv run python -B shape-form-martin/scripts/sr_run.py shape-form-martin/configs/m3_sr/pilot_residual.toml
+#    peak memory, read while the scope exists:  systemctl --user show sr-pilot-b.scope -p MemoryPeak
+
+# 2. multi-output acceptance test on the real trajectory target (2 min, same permission)
+systemd-run --user --scope --unit=sr-pilot-t -p MemoryMax=4G -p MemorySwapMax=0 \
+    uv run python -B shape-form-martin/scripts/sr_run.py shape-form-martin/configs/m3_sr/pilot_trajectory_smoke.toml
+
+# 3. post-processing, audit, evidence index (no Julia; torch on the CPU only)
+CUDA_VISIBLE_DEVICES="" uv run python -B shape-form-martin/scripts/sr_post.py shape-form-martin/configs/m3_sr/pilot_residual.toml --float32
+CUDA_VISIBLE_DEVICES="" uv run python -B shape-form-martin/scripts/sr_post.py shape-form-martin/configs/m3_sr/pilot_trajectory_smoke.toml --float32
+CUDA_VISIBLE_DEVICES="" uv run python -B shape-form-martin/scripts/sr_pilot.py audit --seed-dir $SEED
+uv run python -B shape-form-martin/scripts/sr_pilot.py evidence --seed-dir $SEED --targets $T
+uv run python -B shape-form-martin/scripts/sr_run.py shape-form-martin/configs/m3_sr/pilot_residual.toml --status
+```
+
+`configs/m3_sr/` is a suggestion (this worker may not write there); `make-spec` refuses an existing file, a dry-run
+export (unless `--allow-dry-run-target`, which changes the step name to `P_pilot_dry`) and an export whose files do
+not have the SHA-256 of its `targets.json`. `--seed-null` writes the spec of the control C3 on `residual_null.npz`
+(same rows and weights); it belongs to S1, not to the pilot.
+
+**Evidence the pilot must leave** (`sr_pilot.py evidence` collects it into `SEED/post/gate2_pilot_evidence.json` and
+lists what is missing; it decides nothing):
+
+| Gate 2-pilot item | File -> key | Written by |
+|---|---|---|
+| target scaling: ranges of zt, rh, x; rms and largest \|y\|; null loss; seed-null / null | `T/targets.json` -> `residual.summary`, `residual.meta`; `residual.npz` | export |
+| gauge: y centred per slice (Horvitz-Thompson-weighted), slices contiguous; loss recomputed from the parsed strings = PySR's loss; gauge duplicates and members with pure-x terms | `residual.npz` (`save_target` refuses a non-contiguous file); `post/post_chunk003.json` -> `summary.loss_max_rel_diff`, `n_gauge_duplicates`, `members_with_gauge_terms` | export, `sr_post.py` |
+| weights and n_eff per momentum slice (omega^0.5, with the omega^1 value) | `T/targets.json` -> `residual.n_eff` (12 rows) | export |
+| training K: anchor, teacher, Fisher | `T/targets.json` -> `anchor.k_train`, `teacher.k_effective`, `teacher.teacher_k_matches_anchor`, `trajectory.K_fisher` | export |
+| nesting constraints enforced; members with a variable `ppow` exponent removed | `post_chunk003.json` -> `summary.n_violating`, `violating` | `sr_post.py` |
+| custom operators and gauge loss accepted | `progress.json` (four chunks, `errors` empty), `spec_snapshot.json`, `search.log` | runner |
+| translator round trip <= 1e-5; complexity equal to PySR's | `post_chunk003.json` -> `summary.round_trip_max_diff`, `round_trip_all_passed`, `complexity_all_ok` | `sr_post.py` |
+| convergence per tier (12 / 20 / 30) | `progress.json` -> `history[*]`, `best_by_tier`; `post/plateau_gauge.json` (front after scan and de-duplication, per chunk, plateau flag) | runner, `sr_post.py` |
+| thread use | `progress.json` -> `julia.nthreads` = 20, `threads_history`; evaluations per second in `search.log` | runner |
+| kill-and-resume | `progress.json` -> `aborted_chunks` (one), `restores[0].same_as_chunk_end` = true, `fallback_used` = false; `events.jsonl` (`aborted_chunk_detected`, `restored`); `hof_snapshots/aborted002_*` | runner |
+| search process torch-free | `progress.json` -> `history[*].torch_in_process` = false | runner |
+| audit of the front: domain, half-swing <= 1 nat, raw limit 16 nat, stripped gauge terms | `post/audit_chunk003.json` -> `members[*]`, `summary` | `sr_pilot.py audit` |
+| float32 error bound of the correction after the gauge mechanism | `audit_chunk003.json` -> `members[*].rounding_bound_float32_nat`, `float32_safe`, `summary.largest_float32_bound_nat` | `sr_pilot.py audit` |
+| C2 audit verdict | `audit_chunk003.json` -> `c2_by_form` (by form; the fitted verdict comes with the refit, section 17.5 item 1) | `sr_pilot.py audit` |
+| finite gradients of every operator at 0 | the test run of the pilot's commit: `tests/test_sr_operators.py` (every total operator at +0.0 and -0.0, float32 and float64) and `tests/test_sr_refit.py` (`sqa` on a cusp) | pytest |
+| multi-output: weights (N, n_out), guesses `list[list[str]]`, one hall of fame per output; exponential members written as `ppow(c, x)` and removed (PLAN 23, item 10) | seed directory of `trajectory_smoke`: `progress.json` -> `nout`, `pysr/hall_of_fame_output*.csv`, its `post_chunk*.json` per output | runner, `sr_post.py` |
+| peak memory and wall time of the search | `systemctl --user show ... -p MemoryPeak`; `progress.json` -> `elapsed_search_s`, chunk `fit_wall_s` | operator, runner |
+
+### 17.8 Code of this round (interfaces; additions unless marked)
+
+- **`sfm/sr/anchor.py` (new; torch on demand).** `AnchorRef(run, sha256)`, `default_anchor()` (the only place that
+  names a run: `DEFAULT_ANCHOR_RUN`, `DEFAULT_ANCHOR_SHA256`), `machine_runs_dir(machine_id, records_in)`,
+  `run_checkpoint`, `load_run_checked(run, runs_dir, device, sha256=)` (hash compared before the file is unpickled;
+  record with `sha256`, `weights_sha256`, `k_train`, `fit_config`, factory and kwargs, `trained_on`, `n_params`),
+  `load_anchor(ref, runs_dir=, device=)` (`AnchorMismatch` on a wrong hash), `paired_fit_config`, `RECIPE_KEYS`,
+  `SCHEDULE_KEYS`. Nested run references are resolved in the machine's runs first (Track A), then in the records of
+  the clone (Track B `from_run`); the record says which.
+- **`sfm/sr/refit.py`.** `check_k_pairing`, `KMismatch`, `K_PAIRING_RULE`;
+  `fit_candidate(..., anchor_k_train=, k_matched_control=)` with the result keys of section 17.3 (**changed
+  behaviour:** on real data a call without `anchor_k_train` now raises; synthetic calls are unchanged);
+  `FixedRows(provider, names)` and `fix_rows(model, names)` (rows that keep their value in a fit; `n_fixed()`);
+  the specification text of `register_refit` gained the K rule.
+- **`sfm/sr/targets.py`.** Teachers: `TEACHER_PRESETS`, `resolve_teacher`, `teacher_noise_halves`;
+  `build_residual_target(..., noise_log_rho=, noise_m_eff=)` (new array `member_sd`, new meta `noise_model`, per-slice
+  counts of what the seed mask removes); `seed_null_kappa` takes an effective number of seeds;
+  `residual_summary`, `population_mask`, `folded_log_ratio`, `map_statistics`, `member_models`, `slice_log_density`.
+  Trajectories: `TRAJECTORY_P_CUT`, `ROW_RULE`, `ROW_RULE_STRICT`, `trajectory_bins`,
+  `trajectory_weights(..., x_min=)`, `coefficient_fisher`, `classify_trajectory_rows`, `format_row_table`,
+  `build_trajectory_target(..., x_min=)`. **Changed:** `fisher_scores(..., *, K)` has no default K, evaluates a
+  float64 copy of the model (`double=True`) and can accumulate the full matrices per bin (`bin_of_event=`,
+  `n_bins=`); `estimate_response` defaults to K = 64 and no longer holds one entry per fold point in memory (the
+  old version would have needed about 40 GB for the training split at K = 64, by its array sizes; now below 2 GB), same result
+  (`merge_every` is tested not to change it).
+- **`scripts/sr_targets.py` (new):** the export (section 17.6). **`scripts/sr_pilot.py` (new):** `make-spec`,
+  `audit`, `evidence` (section 17.7); never imports PySR. **`scripts/sr_smoke_inputs.py` (new):** stand-in anchor and
+  teacher definition for an end-to-end smoke test where no run of record exists; refuses to run without
+  `SFM_SR_SMOKE=1` and with an output root inside the clone.
+- **Why float64 for the Fisher derivatives.** In float32 the per-hit log-likelihood carries a rounding error of
+  about 1e-6, i.e. about 1e-3 in a central difference with a step of 1e-3 - the size of the true derivative for rows
+  in millimetres. Measured on 256 events: `logit_end` 0.0061 (float32) against 0.00023 (float64) in the flattening
+  cost, `zs` 7.1 against 6.3.
+
+### 17.9 Tests, and what is not verified
+
+Run (laptop, CPU only, 4 threads, 4 GB hard cap, pytest cache and bytecode off):
+`CUDA_VISIBLE_DEVICES="" uv run python -B -m pytest shape-form-martin/tests -q -p no:cacheprovider -k "sr_ and not search"`
+-> **317 passed** (36 s): the 301 of section 1 and 16 new ones - 2 in `test_sr_refit.py` (training K of
+anchor-paired refits: recipe inherited, override refused, mismatch refused before anything is trained, K-matched
+control recorded as not comparable, mandatory on real data; dead rows fixed: the free row drifts, the fixed one
+does not move at all), 9 in `test_sr_targets.py` (teacher definitions; noise ensemble: mask, seed-null with the
+noise of one seed, counts; map statistics; lower momentum cut; row classification on a problem with a known ridge,
+an unresolved row and a dead constant, default and strict rule; memory-bounded response independent of merging;
+Fisher without a default K, binned full matrices, float32 against float64; the anchor as a named parameter with a
+checked hash; torch-free import), 5 in the new `test_sr_pilot.py` (the pilot spec: 20 threads, cap 30, 15 minutes in
+four chunks, relative paths, never overwritten; the trajectory acceptance spec; refusal of a dry-run or tampered
+export; the scripts start no Julia, read the training split only and write no registry row; front audit and
+evidence index on a hand-made seed directory). The live-search tests (`test_sr_search.py`) were not run: nothing in
+`search.py` changed.
+
+Also run: the export's dry run on the real inputs (17.6; four runs, the longest 17 minutes, peak 1.7 GB); the export
+end to end in the test copy on the GPU (17.6); `sr_pilot.py make-spec` (both specs) on a dry-run export, checked
+with `sr_run.py --status`, which starts no Julia.
+
+**Now verified that section 5 / 11 / 16.5 listed as open:** the provider swap of `fisher_scores` works on the real
+Track A model (`ComponentModel.provider`; the anchor is not wrapped in `LastRing`); target (iii) and target (i) are
+built end to end on real maps; mask survival and n_eff per slice are known (17.1, 17.5); the tail record is built
+for the real anchor (17.6).
+
+**Not verified, not done:**
+- no target of record exists; the export has not run on the real inputs on the machine of record (the coordinator
+  runs it); its duration there is inferred from the stand-in run;
+- the row table from all training events; the Jensen difference between the hit-averaged fold and the per-hit
+  likelihood; the size of the centroid approximation of the abscissae (both still as in section 5);
+- every search-side item: the pilot, convergence, thread scaling and memory on the real target, the audit on real
+  search output;
+- every refit-side item: no refit ran; `register_refit` is still a stub and the refit driver for the machine of
+  record is not written; `fix_rows` and the K pairing are tested on synthetic showers only; the C1 test against the
+  tail record (PLAN 23, item 9) is still open;
+- whether the two control fits A0k / A2sk change the anchor: every command takes `--anchor-run` and
+  `--anchor-sha256`; no module names a run except `anchor.py`'s default (a test asserts it for `targets.py` and
+  `refit.py`).
