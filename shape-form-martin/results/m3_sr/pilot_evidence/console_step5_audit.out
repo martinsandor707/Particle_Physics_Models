@@ -1,0 +1,30 @@
+{
+ "n_members": 21,
+ "n_passed": 21,
+ "n_certified": 21,
+ "n_float32_safe": 13,
+ "largest_float32_bound_nat": 5.6433393621410924e-05,
+ "members_with_stripped_gauge_terms": 2
+}
+  C =  1  PASS  domain=safe  magnitude=certified H in [0, 0] (limit 1, gauge oscillation; |delta_eff| <= 2H = 0)  raw=certified  err64<=0  certified=True  k=0 C=1  45594427543.812355
+  C =  3  PASS  domain=safe  magnitude=certified H in [0.01252, 0.01252] (limit 1, gauge oscillation; |delta_eff| <= 2H = 0.02504)  raw=certified  err64<=5.6e-18  certified=True  k=1 C=3  rh * -0.0003656522465220178
+  C =  4  PASS  domain=safe  magnitude=certified H in [0.0555, 0.0555] (limit 1, gauge oscillation; |delta_eff| <= 2H = 0.111)  raw=certified  err64<=3.7e-17  certified=True  k=1 C=4  square(rh) * -2.36610127364435e-05
+  C =  5  PASS  domain=safe  magnitude=certified H in [0.07725, 0.07725] (limit 1, gauge oscillation; |delta_eff| <= 2H = 0.1545)  raw=certified  err64<=5.5e-16  certified=True  k=1 C=5  tanh(-2.3939825130478973 - zt)
+  C =  6  PASS  domain=safe  magnitude=certified H in [0.0239, 0.02644] (limit 1, gauge oscillation; |delta_eff| <= 2H = 0.05288)  raw=certified  err64<=4.8e-16  certified=True  k=2 C=6  ppow(zt - 0.8929255542906356, 0.023911589754969254)
+  C =  7  PASS  domain=safe  magnitude=certified H in [0.0323, 0.4993] (limit 1, gauge oscillation; |delta_eff| <= 2H = 0.9986)  raw=certified  err64<=4.3e-17  certified=True  k=1 C=7  (zt * linv(zt)) * -0.06492059877801662
+  C =  8  PASS  domain=safe  magnitude=certified H in [0.0483, 0.04951] (limit 1, gauge oscillation; |delta_eff| <= 2H = 0.09902)  raw=certified  err64<=5.3e-16  certified=True  k=2 C=8  ppow(tanh(zt) + -0.6417129682598761, 0.10363575510552474)
+  C =  9  PASS  domain=safe  magnitude=certified H in [0.02682, 0.03008] (limit 1, gauge oscillation; |delta_eff| <= 2H = 0.06016)  raw=certified  err64<=5.4e-16  certified=True  k=2 C=9  ppow(tanh(square(zt)) + -0.5712208088513357, 0.12286665070237635)
+  C = 12  PASS  domain=safe  magnitude=certified H in [0.0226, 0.02272] (limit 1, gauge oscillation; |delta_eff| <= 2H = 0.04545)  raw=certified  err64<=1.3e-16  certified=True  k=3 C=12  (square(linv(zt + -0.8916394979702228) + -0.5102534387670782) * -0.18901381916557713) + 6.2126616049
+  C = 13  PASS  domain=safe  magnitude=certified H in [0.08472, 0.4351] (limit 1, gauge oscillation; |delta_eff| <= 2H = 0.8703)  raw=certified  err64<=2.6e-16  certified=True  k=2 C=13  linv(x - zt) * l1p((zt - 0.8264920393608184) * 0.09942092820782683)
+  C = 15  PASS  domain=safe  magnitude=certified H in [0.09561, 0.4933] (limit 1, gauge oscillation; |delta_eff| <= 2H = 0.9865)  raw=certified  err64<=3.3e-16  certified=True  k=1 C=15  linv(x - zt) * l1p((zt - tanh(rh)) * 0.10438257229160738)
+  C = 17  PASS  domain=safe  magnitude=certified H in [0.06479, 0.22] (limit 1, gauge oscillation; |delta_eff| <= 2H = 0.4399)  raw=certified  err64<=2.9e-16  certified=True  k=2 C=17  (l1p(zt - tanh(rh)) * linv(x - (zt * 0.8391375724400003))) * 0.13224549296257454
+  C = 19  PASS  domain=safe  magnitude=certified H in [0.07598, 0.2129] (limit 1, gauge oscillation; |delta_eff| <= 2H = 0.4257)  raw=certified  err64<=3.6e-16  certified=True  k=3 C=19  (l1p(tanh(rh) - zt) * 0.1338507809304857) * linv((zt - (x * 2.025829417519371)) + 0.6138824386107253
+  C = 21  PASS  domain=safe  magnitude=certified H in [0.1536, 0.4715] (limit 1, gauge oscillation; |delta_eff| <= 2H = 0.9431)  raw=certified  err64<=2.4e-09  certified=True  k=3 C=21  linv(sqa((x - 0.36479429266067553) * -2.1776482786291638) - zt) * l1p((tanh(rh) - zt) * 0.1130361344
+  C = 23  PASS  domain=safe  magnitude=certified H in [0.1094, 0.2114] (limit 1, gauge oscillation; |delta_eff| <= 2H = 0.4228)  raw=certified  err64<=1.5e-09  certified=True  k=4 C=23  l1p(zt - tanh(rh + 0.13976033081582173)) * (linv(zt + (sqa(0.3663641595902187 - x) * -1.625832351863
+  C = 25  PASS  domain=safe  magnitude=certified H in [0.1057, 0.2108] (limit 1, gauge oscillation; |delta_eff| <= 2H = 0.4216)  raw=certified  err64<=1.5e-09  certified=True  k=5 C=25  linv((sqa(x - 0.3667154254471731) * -1.6019481461039795) + zt) * ((l1p(tanh(-0.1236743142600348 - rh
+  C = 26  PASS  domain=safe  magnitude=certified H in [0.1772, 0.4049] (limit 1, gauge oscillation; |delta_eff| <= 2H = 0.8097)  raw=certified  err64<=3.6e-14  certified=True  k=3 C=26  (1.6088256842922237 - (linv(square(x * (rh + 1.076196885171718))) + l1p(x - zt))) * (l1p(tanh(rh) - 
+  C = 27  PASS  domain=safe  magnitude=certified H in [0.17, 0.4216] (limit 1, gauge oscillation; |delta_eff| <= 2H = 0.8432)  raw=certified  err64<=6e-14  certified=True  k=2 C=27  (l1p(zt - tanh(rh)) * 0.1024446906142928) * (1.5792973984466308 - (l1p(zt - x) + erfc(square((rh + x
+  C = 28  PASS  domain=safe  magnitude=certified H in [0.1832, 0.4163] (limit 1, gauge oscillation; |delta_eff| <= 2H = 0.8325)  raw=certified  err64<=3.7e-14  certified=True  k=4 C=28  l1p(tanh(rh) - (zt * 1.0584575826224734)) * ((1.593267279005788 - (l1p(zt - x) + linv(square((rh + 1
+  C = 29  PASS  domain=safe  magnitude=certified H in [0.1755, 0.4336] (limit 1, gauge oscillation; |delta_eff| <= 2H = 0.8672)  raw=certified  err64<=6.2e-14  certified=True  k=3 C=29  (1.563168377740875 - (l1p(zt - x) + erfc(square(x * (rh + x))))) * (l1p((zt * 1.0588430090665575) - 
+  C = 30  PASS  domain=safe  magnitude=certified H in [0.2563, 0.4516] (limit 1, gauge oscillation; |delta_eff| <= 2H = 0.9033)  raw=certified  err64<=4.2e-14  certified=True  k=4 C=30  ((1.5822708946484605 - (l1p(x - zt) + linv(square(x * (rh + (x * 1.8533219564296417)))))) * l1p((zt 
+written: shape-form-martin/results/m3_sr/P_pilot/residual_k64_pair/seed0/post/audit_chunk003.json

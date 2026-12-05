@@ -1,0 +1,13 @@
+description = "PLAN 7 step P: one-seed pilot on target (iii), export pilot_v1 (anchor m2a_dist/A11k_s0@e0b97597155a, K = 64; teacher k64_pair, K = 64); Stage-1 vocabulary, gauge loss, size cap 30"
+step = "P_pilot"
+target = "residual_k64_pair"
+data = "../../results/machines/h200-g1056-97b197a7/runs/m3_sr/targets/pilot_v1/residual.npz"
+seeds = [0]
+threads = 20
+budget_minutes = 15.0
+chunk_minutes = 3.75
+min_chunk_seconds = 60
+tiers = [12, 20, 30]
+
+[search_config]
+kwargs = { stage = "stage1", ndim = 3, loss = "gauge" }

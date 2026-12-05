@@ -1,0 +1,593 @@
+{
+ "at": "2026-12-05T13:43:46.840297Z",
+ "seed_dir": "shape-form-martin/results/m3_sr/P_pilot/residual_k64_pair/seed0",
+ "targets": {
+  "name": "pilot_v1",
+  "dry_run": false,
+  "machine_id": "h200-g1056-97b197a7",
+  "anchor": {
+   "run": "m2a_dist/A11k_s0",
+   "sha256": "e0b97597155ae6d0cb93097cd8bcf4a270cf56007919fb2d968c9f03ebb6db65",
+   "k_train": 64
+  },
+  "teacher": {
+   "name": "k64_pair",
+   "k_train": 64,
+   "k_effective": 64,
+   "k_matched_by": "training",
+   "k_matches_anchor": true,
+   "members": [
+    "m2b_mlp/B2b_s0_x2",
+    "m2b_mlp/B2b_s1"
+   ]
+  },
+  "residual_sha256": "39b173d61f5294f6459ab92d1fbe4d9dea57a7454120a7c3e4e89551dba11d7c",
+  "rows": 7668,
+  "n_slices": 12,
+  "input_ranges": {
+   "zt": [
+    -0.3934494841425182,
+    4.424095717018921
+   ],
+   "rh": [
+    0.47647067540996757,
+    29.92079637142287
+   ],
+   "x": [
+    0.020719812226254658,
+    0.9870286523211944
+   ]
+  },
+  "y_rms": 0.04795928327077055,
+  "y_max_abs": 0.46887396885831883,
+  "null_loss": 0.002300092851846012,
+  "seed_null_over_null": 0.09958076091215776,
+  "n_eff_min": 56.86322454896302,
+  "n_eff": [
+   56.86322454896302,
+   386.0446492365887,
+   449.2171091910454,
+   451.9152289494618,
+   461.7526433324249,
+   472.30268023120425,
+   472.9130566809642,
+   472.33077506187925,
+   475.9971847606871,
+   482.4153109869996,
+   483.74934295678725,
+   494.2989854638989
+  ],
+  "slices_below_min_n_eff": [
+   0
+  ],
+  "has_seed_null": true
+ },
+ "items": {
+  "target_scaling": {
+   "status": "present",
+   "source": "targets.json, residual.npz",
+   "input_ranges": {
+    "zt": [
+     -0.3934494841425182,
+     4.424095717018921
+    ],
+    "rh": [
+     0.47647067540996757,
+     29.92079637142287
+    ],
+    "x": [
+     0.020719812226254658,
+     0.9870286523211944
+    ]
+   },
+   "y_rms_nat": 0.04795928327077055,
+   "y_max_abs_nat": 0.46887396885831883,
+   "null_loss": 0.002300092851846012,
+   "seed_null_over_null": 0.09958076091215776
+  },
+  "gauge": {
+   "status": "present",
+   "source": "residual.npz (meta_json)",
+   "note": "y has Horvitz-Thompson-weighted mean zero per slice; rows of a slice contiguous with one x; loss = within-slice weighted variance",
+   "loss_recomputed_max_rel_diff": 2.7187741786645914e-07,
+   "members_with_gauge_terms": 2,
+   "gauge_duplicates": 1
+  },
+  "weights_and_n_eff": {
+   "status": "present",
+   "source": "targets.json -> residual.n_eff",
+   "n_eff": [
+    56.86322454896302,
+    386.0446492365887,
+    449.2171091910454,
+    451.9152289494618,
+    461.7526433324249,
+    472.30268023120425,
+    472.9130566809642,
+    472.33077506187925,
+    475.9971847606871,
+    482.4153109869996,
+    483.74934295678725,
+    494.2989854638989
+   ],
+   "n_eff_min": 56.86322454896302,
+   "table": [
+    {
+     "slice": 0,
+     "p_GeV": 0.9020641148090363,
+     "x": 0.020719812226254658,
+     "n": 518,
+     "n_eff": 56.86322454896302,
+     "n_eff_gamma1": 56.86322454896302,
+     "n_eff_population": 56.863224548963,
+     "n_masked_cells": 518,
+     "design_effect": 9.109578362971089,
+     "gamma": 0.5
+    },
+    {
+     "slice": 1,
+     "p_GeV": 2.5478785037994385,
+     "x": 0.3639548585701946,
+     "n": 650,
+     "n_eff": 386.0446492365887,
+     "n_eff_gamma1": 398.988359762754,
+     "n_eff_population": 424.36462501786843,
+     "n_masked_cells": 1567,
+     "design_effect": 1.68374306258457,
+     "gamma": 0.5
+    },
+    {
+     "slice": 2,
+     "p_GeV": 4.205657482147217,
+     "x": 0.5216628538678423,
+     "n": 650,
+     "n_eff": 449.2171091910454,
+     "n_eff_gamma1": 512.6837611456826,
+     "n_eff_population": 620.2221227357571,
+     "n_masked_cells": 2417,
+     "design_effect": 1.446961806887824,
+     "gamma": 0.5
+    },
+    {
+     "slice": 3,
+     "p_GeV": 5.871479511260986,
+     "x": 0.6251704335795746,
+     "n": 650,
+     "n_eff": 451.9152289494618,
+     "n_eff_gamma1": 529.6747932287027,
+     "n_eff_population": 649.0374299769346,
+     "n_masked_cells": 2540,
+     "design_effect": 1.4383228498650358,
+     "gamma": 0.5
+    },
+    {
+     "slice": 4,
+     "p_GeV": 7.526548385620117,
+     "x": 0.7016668084470603,
+     "n": 650,
+     "n_eff": 461.7526433324249,
+     "n_eff_gamma1": 543.2492249485164,
+     "n_eff_population": 670.8741872431416,
+     "n_masked_cells": 2595,
+     "design_effect": 1.4076800845340307,
+     "gamma": 0.5
+    },
+    {
+     "slice": 5,
+     "p_GeV": 9.18277359008789,
+     "x": 0.7626805200480725,
+     "n": 650,
+     "n_eff": 472.30268023120425,
+     "n_eff_gamma1": 556.6255532614134,
+     "n_eff_population": 707.9211216742368,
+     "n_masked_cells": 2639,
+     "design_effect": 1.3762361028351742,
+     "gamma": 0.5
+    },
+    {
+     "slice": 6,
+     "p_GeV": 10.857200145721436,
+     "x": 0.8139211902197284,
+     "n": 650,
+     "n_eff": 472.9130566809642,
+     "n_eff_gamma1": 564.5110640727718,
+     "n_eff_population": 728.9090904821378,
+     "n_masked_cells": 2686,
+     "design_effect": 1.3744598310773684,
+     "gamma": 0.5
+    },
+    {
+     "slice": 7,
+     "p_GeV": 12.522989273071289,
+     "x": 0.8575001742717205,
+     "n": 650,
+     "n_eff": 472.33077506187925,
+     "n_eff_gamma1": 574.3884329790159,
+     "n_eff_population": 761.0412029474471,
+     "n_masked_cells": 2703,
+     "design_effect": 1.3761542425746969,
+     "gamma": 0.5
+    },
+    {
+     "slice": 8,
+     "p_GeV": 14.186697959899902,
+     "x": 0.8955274210522434,
+     "n": 650,
+     "n_eff": 475.9971847606871,
+     "n_eff_gamma1": 580.6443507737735,
+     "n_eff_population": 770.4104554111404,
+     "n_masked_cells": 2703,
+     "design_effect": 1.3655542948784345,
+     "gamma": 0.5
+    },
+    {
+     "slice": 9,
+     "p_GeV": 15.840797424316406,
+     "x": 0.9291093855420381,
+     "n": 650,
+     "n_eff": 482.4153109869996,
+     "n_eff_gamma1": 583.5246752688524,
+     "n_eff_population": 784.753003135448,
+     "n_masked_cells": 2703,
+     "design_effect": 1.3473867541022482,
+     "gamma": 0.5
+    },
+    {
+     "slice": 10,
+     "p_GeV": 17.512489318847656,
+     "x": 0.9596307760059823,
+     "n": 650,
+     "n_eff": 483.74934295678725,
+     "n_eff_gamma1": 591.0382833502823,
+     "n_eff_population": 799.3596033339657,
+     "n_masked_cells": 2686,
+     "design_effect": 1.343671075658833,
+     "gamma": 0.5
+    },
+    {
+     "slice": 11,
+     "p_GeV": 19.16413974761963,
+     "x": 0.9870286523211944,
+     "n": 650,
+     "n_eff": 494.2989854638989,
+     "n_eff_gamma1": 599.1772891761088,
+     "n_eff_population": 830.9722117478326,
+     "n_masked_cells": 2659,
+     "design_effect": 1.3149935952022558,
+     "gamma": 0.5
+    }
+   ]
+  },
+  "teacher_and_anchor_K": {
+   "status": "present",
+   "source": "targets.json",
+   "anchor": {
+    "run": "m2a_dist/A11k_s0",
+    "sha256": "e0b97597155ae6d0cb93097cd8bcf4a270cf56007919fb2d968c9f03ebb6db65",
+    "k_train": 64
+   },
+   "teacher": {
+    "name": "k64_pair",
+    "k_train": 64,
+    "k_effective": 64,
+    "k_matched_by": "training",
+    "k_matches_anchor": true,
+    "members": [
+     "m2b_mlp/B2b_s0_x2",
+     "m2b_mlp/B2b_s1"
+    ]
+   }
+  },
+  "nesting_constraints": {
+   "status": "present",
+   "source": "post_chunk003.json",
+   "n_members": 22,
+   "n_violating": 0,
+   "violating": []
+  },
+  "custom_operators_and_loss_accepted": {
+   "status": "present",
+   "source": "progress.json, spec_snapshot.json",
+   "operators": null,
+   "loss_keys": []
+  },
+  "translator_round_trip": {
+   "status": "present",
+   "source": "post_chunk003.json",
+   "max_abs_diff": 2.220446049250313e-16,
+   "all_passed": true,
+   "rule": 1e-05,
+   "complexity_all_ok": true
+  },
+  "convergence_per_tier": {
+   "status": "present",
+   "source": "progress.json, post/plateau_gauge.json",
+   "tier_best_after_scan_and_dedup": {
+    "12": 0.002064604632746466,
+    "20": 0.0019751497077224772,
+    "30": 0.0019293402266472382
+   },
+   "plateau": {
+    "at": "2026-12-05T13:43:17.865443Z",
+    "chunks_completed": 4,
+    "plateau": {
+     "rule": "best loss at every tier improved < 0.01 (relative) over the last 3 chunks",
+     "window": 3,
+     "rel_tol": 0.01,
+     "plateau": true,
+     "ref_chunk": 0,
+     "cur_chunk": 3,
+     "rel_improvement": [
+      {
+       "12": 0.0035316892481815185,
+       "20": 0.00023391736072411238,
+       "30": 0.002290493421159138
+      }
+     ]
+    },
+    "history": [
+     {
+      "index": 0,
+      "tier_best": [
+       {
+        "12": 0.0020719220174585952,
+        "20": 0.001975611837629351,
+        "30": 0.0019337695129947909
+       }
+      ]
+     },
+     {
+      "index": 1,
+      "tier_best": [
+       {
+        "12": 0.002071922017457822,
+        "20": 0.0019751497077224772,
+        "30": 0.0019297840199966865
+       }
+      ]
+     },
+     {
+      "index": 2,
+      "tier_best": [
+       {
+        "12": 0.002071922017457822,
+        "20": 0.0019751497077224772,
+        "30": 0.0019294422577961516
+       }
+      ]
+     },
+     {
+      "index": 3,
+      "tier_best": [
+       {
+        "12": 0.002064604632746466,
+        "20": 0.0019751497077224772,
+        "30": 0.0019293402266472382
+       }
+      ]
+     }
+    ],
+    "note": "loss part of the plateau rule on the front after the scan (violating members dropped) and the gauge de-duplication"
+   },
+   "chunks_completed": 4
+  },
+  "thread_use": {
+   "status": "present",
+   "source": "progress.json",
+   "julia": {
+    "nthreads": 20,
+    "nthreads_interactive": 1,
+    "ngcthreads": 11,
+    "julia_version": "1.13.4",
+    "symbolic_regression": "2.7.2"
+   },
+   "threads_history": [
+    {
+     "at": "2026-12-05T13:23:55.984646Z",
+     "threads": 20
+    },
+    {
+     "at": "2026-12-05T13:33:15.312217Z",
+     "threads": 20
+    }
+   ],
+   "threads_requested": null,
+   "evaluation_rates": "Julia prints 'Expressions evaluated per second' to search.log"
+  },
+  "kill_and_resume": {
+   "status": "present",
+   "source": "progress.json (aborted_chunks, restores), events.jsonl",
+   "aborted_chunks": [
+    {
+     "chunk": 2,
+     "started_at": "2026-12-05T13:31:47.753139Z",
+     "timeout_s": 225.0,
+     "with_guesses": false,
+     "detected_at": "2026-12-05T13:33:15.312680Z",
+     "lost_s_estimate": 70.4344835281372,
+     "orphan_snapshots": [
+      "hof_snapshots/aborted002_20261205T133315312500Z_hall_of_fame.csv"
+     ],
+     "orphan_tier_best": [
+      {
+       "12": 0.002071922017457822,
+       "20": 0.0019751497077224772,
+       "30": 0.0019297840199966865
+      }
+     ]
+    }
+   ],
+   "restores": [
+    {
+     "at": "2026-12-05T13:33:19.428087Z",
+     "method": "from_file",
+     "after_chunk": 1,
+     "restore_s": 0.12991823000083969,
+     "state_summary": {
+      "n_populations": 60,
+      "n_members": 1620,
+      "n_hof_entries": 30,
+      "populations_sha256": "eb5bcd3f0ae15ae1b1602837a248f1379717c341d94c0bf6bca4e4d18e53e383",
+      "hof_sha256": "20d7d39e1536dda5e23ca4c1683281725db618fedffef17a4989207fdc758405"
+     },
+     "same_as_chunk_end": true,
+     "salvaged_guesses": 22
+    }
+   ],
+   "fallback_used": false,
+   "event_kinds": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "note": "a SIGKILL in the middle of chunk 2 and a restart of the same command: the restored state must equal the end of chunk 1 (same_as_chunk_end = true), the aborted chunk must be detected and its front salvaged, and no fallback restart may have been needed"
+  },
+  "torch_free_search": {
+   "status": "present",
+   "source": "progress.json",
+   "torch_in_process": [
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  "audit_of_the_front_and_float32_bound": {
+   "status": "present",
+   "source": "audit_chunk003.json",
+   "summary": {
+    "n_members": 21,
+    "n_passed": 21,
+    "n_certified": 21,
+    "n_float32_safe": 13,
+    "largest_float32_bound_nat": 5.6433393621410924e-05,
+    "members_with_stripped_gauge_terms": 2
+   }
+  },
+  "c2_audit_verdict": {
+   "status": "present",
+   "source": "audit_chunk003.json",
+   "by_form": {
+    "1": {
+     "control": "tanh(tensor polynomial), k constants (registered C2)",
+     "verdicts": [
+      {
+       "coefficients": 0.0,
+       "passed": true,
+       "certified": true,
+       "magnitude": "certified",
+       "H_upper": 1.5e-323
+      },
+      {
+       "coefficients": 10.0,
+       "passed": true,
+       "certified": true,
+       "magnitude": "certified",
+       "H_upper": 0.9999999998175059
+      }
+     ],
+     "note": "by form; the verdict of the FITTED control comes with the refit on the machine of record"
+    },
+    "2": {
+     "control": "tanh(tensor polynomial), k constants (registered C2)",
+     "verdicts": [
+      {
+       "coefficients": 0.0,
+       "passed": true,
+       "certified": true,
+       "magnitude": "certified",
+       "H_upper": 2.5e-323
+      },
+      {
+       "coefficients": 10.0,
+       "passed": true,
+       "certified": true,
+       "magnitude": "certified",
+       "H_upper": 1.0000000000000002
+      }
+     ],
+     "note": "by form; the verdict of the FITTED control comes with the refit on the machine of record"
+    },
+    "3": {
+     "control": "tanh(tensor polynomial), k constants (registered C2)",
+     "verdicts": [
+      {
+       "coefficients": 0.0,
+       "passed": true,
+       "certified": true,
+       "magnitude": "certified",
+       "H_upper": 3.5e-323
+      },
+      {
+       "coefficients": 10.0,
+       "passed": true,
+       "certified": true,
+       "magnitude": "certified",
+       "H_upper": 1.0000000000139242
+      }
+     ],
+     "note": "by form; the verdict of the FITTED control comes with the refit on the machine of record"
+    },
+    "4": {
+     "control": "tanh(tensor polynomial), k constants (registered C2)",
+     "verdicts": [
+      {
+       "coefficients": 0.0,
+       "passed": true,
+       "certified": true,
+       "magnitude": "certified",
+       "H_upper": 5.4e-323
+      },
+      {
+       "coefficients": 10.0,
+       "passed": true,
+       "certified": true,
+       "magnitude": "certified",
+       "H_upper": 1.0000000009427117
+      }
+     ],
+     "note": "by form; the verdict of the FITTED control comes with the refit on the machine of record"
+    },
+    "5": {
+     "control": "tanh(tensor polynomial), k constants (registered C2)",
+     "verdicts": [
+      {
+       "coefficients": 0.0,
+       "passed": true,
+       "certified": true,
+       "magnitude": "certified",
+       "H_upper": 8.4e-323
+      },
+      {
+       "coefficients": 10.0,
+       "passed": true,
+       "certified": true,
+       "magnitude": "certified",
+       "H_upper": 1.0000000000000002
+      }
+     ],
+     "note": "by form; the verdict of the FITTED control comes with the refit on the machine of record"
+    }
+   },
+   "note": "by form on the laptop; the fitted verdict is produced with the refit on the machine of record (k_train = the anchor's)"
+  },
+  "finite_gradients_at_zero": {
+   "status": "present",
+   "source": "tests/test_sr_operators.py, tests/test_sr_refit.py",
+   "note": "every total operator is back-propagated at +0.0 and -0.0 in float32 and float64 by the unit tests; quote the test run of the pilot commit"
+  },
+  "ppow_members_removed": {
+   "status": "present",
+   "source": "post_chunk003.json",
+   "violating": []
+  }
+ },
+ "missing": [],
+ "note": "an index for Gate 2-pilot; it decides nothing and contains no likelihood"
+}

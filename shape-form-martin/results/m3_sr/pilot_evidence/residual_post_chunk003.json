@@ -1,0 +1,937 @@
+{
+ "seed_dir": "<repo>/shape-form-martin/results/m3_sr/P_pilot/residual_k64_pair/seed0",
+ "chunks_completed": 4,
+ "loss_kind": "gauge",
+ "gauge_variable": "x",
+ "vocabulary": "stage1",
+ "template": null,
+ "predictions": "predictions/chunk003_20261205T134037235693Z.npz",
+ "round_trip_tol": 1e-05,
+ "outputs": [
+  {
+   "output": 0,
+   "summary": {
+    "n_members": 22,
+    "n_violating": 0,
+    "violating": [],
+    "n_gauge_duplicates": 1,
+    "members_with_gauge_terms": 2,
+    "n_front_after_scan_and_dedup": 21,
+    "front_after_scan_and_dedup": [
+     {
+      "effective_complexity": 0,
+      "complexity": 1,
+      "loss": 0.0023000888031648203,
+      "equation": "4.5594427543812355e10"
+     },
+     {
+      "effective_complexity": 3,
+      "complexity": 3,
+      "loss": 0.00229757922126345,
+      "equation": "rh * -0.0003656522465220178"
+     },
+     {
+      "effective_complexity": 4,
+      "complexity": 4,
+      "loss": 0.0022956794431047284,
+      "equation": "square(rh) * -2.36610127364435e-5"
+     },
+     {
+      "effective_complexity": 5,
+      "complexity": 5,
+      "loss": 0.0022790030457431935,
+      "equation": "tanh(-2.3939825130478973 - zt)"
+     },
+     {
+      "effective_complexity": 6,
+      "complexity": 6,
+      "loss": 0.0022340889510397695,
+      "equation": "ppow(zt - 0.8929255542906356, 0.023911589754969254)"
+     },
+     {
+      "effective_complexity": 7,
+      "complexity": 7,
+      "loss": 0.0022218563146900153,
+      "equation": "(zt * linv(zt)) * -0.06492059877801662"
+     },
+     {
+      "effective_complexity": 8,
+      "complexity": 8,
+      "loss": 0.002130814621458012,
+      "equation": "ppow(tanh(zt) + -0.6417129682598761, 0.10363575510552474)"
+     },
+     {
+      "effective_complexity": 9,
+      "complexity": 9,
+      "loss": 0.002090274533355125,
+      "equation": "ppow(tanh(square(zt)) + -0.5712208088513357, 0.12286665070237635)"
+     },
+     {
+      "effective_complexity": 10,
+      "complexity": 12,
+      "loss": 0.002064604632746466,
+      "equation": "(square(linv(zt + -0.8916394979702228) + -0.5102534387670782) * -0.18901381916557713) + 6.21266160492712"
+     },
+     {
+      "effective_complexity": 13,
+      "complexity": 13,
+      "loss": 0.002031806940169876,
+      "equation": "linv(x - zt) * l1p((zt - 0.8264920393608184) * 0.09942092820782683)"
+     },
+     {
+      "effective_complexity": 15,
+      "complexity": 15,
+      "loss": 0.0020080405988620966,
+      "equation": "linv(x - zt) * l1p((zt - tanh(rh)) * 0.10438257229160738)"
+     },
+     {
+      "effective_complexity": 17,
+      "complexity": 17,
+      "loss": 0.0019928199870359806,
+      "equation": "(l1p(zt - tanh(rh)) * linv(x - (zt * 0.8391375724400003))) * 0.13224549296257454"
+     },
+     {
+      "effective_complexity": 19,
+      "complexity": 19,
+      "loss": 0.0019751497077224772,
+      "equation": "(l1p(tanh(rh) - zt) * 0.1338507809304857) * linv((zt - (x * 2.025829417519371)) + 0.6138824386107253)"
+     },
+     {
+      "effective_complexity": 21,
+      "complexity": 21,
+      "loss": 0.0019627420881502457,
+      "equation": "linv(sqa((x - 0.36479429266067553) * -2.1776482786291638) - zt) * l1p((tanh(rh) - zt) * 0.1130361344690944)"
+     },
+     {
+      "effective_complexity": 23,
+      "complexity": 23,
+      "loss": 0.001956725228784812,
+      "equation": "l1p(zt - tanh(rh + 0.13976033081582173)) * (linv(zt + (sqa(0.3663641595902187 - x) * -1.6258323518631472)) * 0.1500042563345339)"
+     },
+     {
+      "effective_complexity": 25,
+      "complexity": 25,
+      "loss": 0.0019526503047967124,
+      "equation": "linv((sqa(x - 0.3667154254471731) * -1.6019481461039795) + zt) * ((l1p(tanh(-0.1236743142600348 - rh) + zt) * 0.15110100227288398) + -0.007994783413234821)"
+     },
+     {
+      "effective_complexity": 26,
+      "complexity": 26,
+      "loss": 0.0019523177242912674,
+      "equation": "(1.6088256842922237 - (linv(square(x * (rh + 1.076196885171718))) + l1p(x - zt))) * (l1p(tanh(rh) - zt) * 0.1017489095346513)"
+     },
+     {
+      "effective_complexity": 27,
+      "complexity": 27,
+      "loss": 0.0019471470004354407,
+      "equation": "(l1p(zt - tanh(rh)) * 0.1024446906142928) * (1.5792973984466308 - (l1p(zt - x) + erfc(square((rh + x) * x))))"
+     },
+     {
+      "effective_complexity": 28,
+      "complexity": 28,
+      "loss": 0.0019396876877560399,
+      "equation": "l1p(tanh(rh) - (zt * 1.0584575826224734)) * ((1.593267279005788 - (l1p(zt - x) + linv(square((rh + 1.063311494094296) * x)))) * 0.1021283455815359)"
+     },
+     {
+      "effective_complexity": 29,
+      "complexity": 29,
+      "loss": 0.0019342095003160923,
+      "equation": "(1.563168377740875 - (l1p(zt - x) + erfc(square(x * (rh + x))))) * (l1p((zt * 1.0588430090665575) - tanh(rh)) * 0.10291494670241871)"
+     },
+     {
+      "effective_complexity": 30,
+      "complexity": 30,
+      "loss": 0.0019293402266472382,
+      "equation": "((1.5822708946484605 - (l1p(x - zt) + linv(square(x * (rh + (x * 1.8533219564296417)))))) * l1p((zt * 1.0666257731355706) - tanh(rh))) * 0.10251076629218764"
+     }
+    ],
+    "tier_best_raw": {
+     "12": 0.002064604632746466,
+     "20": 0.0019751497077224772,
+     "30": 0.0019293402266472382
+    },
+    "tier_best_after_scan_and_dedup": {
+     "12": 0.002064604632746466,
+     "20": 0.0019751497077224772,
+     "30": 0.0019293402266472382
+    },
+    "round_trip_max_diff": 2.220446049250313e-16,
+    "round_trip_all_passed": true,
+    "loss_max_rel_diff": 2.7187741786645914e-07,
+    "complexity_all_ok": true,
+    "round_trip_float32_max_diff": 151.8123550415039
+   },
+   "members": [
+    {
+     "complexity": 1,
+     "loss": 0.0023000888031648203,
+     "equation": "4.5594427543812355e10",
+     "violations": [],
+     "complexity_translated": 1,
+     "dropped_gauge_terms": [
+      "+ 45594427543.812355"
+     ],
+     "effective_complexity": 0,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0023000881778226156,
+     "loss_rel_diff": 2.7187741786645914e-07,
+     "julia_eval_ok": true,
+     "loss_state": 0.0023000888031648203,
+     "round_trip": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 151.8123550415039,
+      "tol": 1e-05,
+      "reference_max_diff": 151.8123550415039,
+      "passed": false
+     }
+    },
+    {
+     "complexity": 3,
+     "loss": 0.00229757922126345,
+     "equation": "rh * -0.0003656522465220178",
+     "violations": [],
+     "complexity_translated": 3,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 3,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0022975792212634643,
+     "loss_rel_diff": 6.228933716130455e-15,
+     "julia_eval_ok": true,
+     "loss_state": 0.00229757922126345,
+     "round_trip": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.196345951123834e-09,
+      "tol": 1e-05,
+      "reference_max_diff": 1.196345951123834e-09,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 4,
+     "loss": 0.0022956794431047284,
+     "equation": "square(rh) * -2.36610127364435e-5",
+     "violations": [],
+     "complexity_translated": 4,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 4,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.002295679443104742,
+     "loss_rel_diff": 5.856264897610506e-15,
+     "julia_eval_ok": true,
+     "loss_state": 0.0022956794431047284,
+     "round_trip": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.9004508447783017e-09,
+      "tol": 1e-05,
+      "reference_max_diff": 2.9004508447783017e-09,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 5,
+     "loss": 0.0022790030457431935,
+     "equation": "tanh(-2.3939825130478973 - zt)",
+     "violations": [],
+     "complexity_translated": 5,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 5,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0022790030457432047,
+     "loss_rel_diff": 4.947647005084272e-15,
+     "julia_eval_ok": true,
+     "loss_state": 0.0022790030457431935,
+     "round_trip": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.1102230246251565e-16,
+      "tol": 1e-05,
+      "reference_max_diff": 1.1102230246251565e-16,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.544650706288621e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 3.544650706288621e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 6,
+     "loss": 0.0022340889510397695,
+     "equation": "ppow(zt - 0.8929255542906356, 0.023911589754969254)",
+     "violations": [],
+     "complexity_translated": 6,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 6,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0022340889510397773,
+     "loss_rel_diff": 3.494156147302244e-15,
+     "julia_eval_ok": true,
+     "loss_state": 0.0022340889510397695,
+     "round_trip": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.220446049250313e-16,
+      "tol": 1e-05,
+      "reference_max_diff": 2.220446049250313e-16,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 6.135945906926565e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 6.135945906926565e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 7,
+     "loss": 0.0022218563146900153,
+     "equation": "(zt * linv(zt)) * -0.06492059877801662",
+     "violations": [],
+     "complexity_translated": 7,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 7,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.00222185631469003,
+     "loss_rel_diff": 6.636410036199864e-15,
+     "julia_eval_ok": true,
+     "loss_state": 0.0022218563146900153,
+     "round_trip": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 6.196322538398746e-09,
+      "tol": 1e-05,
+      "reference_max_diff": 6.196322538398746e-09,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 8,
+     "loss": 0.002130814621458012,
+     "equation": "ppow(tanh(zt) + -0.6417129682598761, 0.10363575510552474)",
+     "violations": [],
+     "complexity_translated": 8,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 8,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.002130814621458008,
+     "loss_rel_diff": 2.0352820213776042e-15,
+     "julia_eval_ok": true,
+     "loss_state": 0.002130814621458012,
+     "round_trip": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.220446049250313e-16,
+      "tol": 1e-05,
+      "reference_max_diff": 2.220446049250313e-16,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 6.775527716662566e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 6.775527716662566e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 9,
+     "loss": 0.002090274533355125,
+     "equation": "ppow(tanh(square(zt)) + -0.5712208088513357, 0.12286665070237635)",
+     "violations": [],
+     "complexity_translated": 9,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 9,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.002090274533355131,
+     "loss_rel_diff": 2.9046577705624797e-15,
+     "julia_eval_ok": true,
+     "loss_state": 0.002090274533355125,
+     "round_trip": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.220446049250313e-16,
+      "tol": 1e-05,
+      "reference_max_diff": 2.220446049250313e-16,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 7.06610376877137e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 7.06610376877137e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 10,
+     "loss": 0.0020646046327464783,
+     "equation": "square(linv(zt + -0.8916394979702228) + -0.5102534387670782) * -0.18901381916557713",
+     "violations": [],
+     "complexity_translated": 10,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 10,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0020646046327464683,
+     "loss_rel_diff": 4.831268819540362e-15,
+     "julia_eval_ok": true,
+     "loss_state": 0.0020646046327464783,
+     "round_trip": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.0183569003628943e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 2.0183569003628943e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 12,
+     "loss": 0.002064604632746466,
+     "equation": "(square(linv(zt + -0.8916394979702228) + -0.5102534387670782) * -0.18901381916557713) + 6.21266160492712",
+     "violations": [],
+     "complexity_translated": 12,
+     "dropped_gauge_terms": [
+      "+ 6.21266160492712"
+     ],
+     "effective_complexity": 10,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0020646046327464683,
+     "loss_rel_diff": 1.0502758303348675e-15,
+     "julia_eval_ok": true,
+     "loss_state": 0.002064604632746466,
+     "round_trip": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.8285657932846107e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 3.8285657932846107e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 13,
+     "loss": 0.002031806940169876,
+     "equation": "linv(x - zt) * l1p((zt - 0.8264920393608184) * 0.09942092820782683)",
+     "violations": [],
+     "complexity_translated": 13,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 13,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0020318069401698805,
+     "loss_rel_diff": 2.1344590394889705e-15,
+     "julia_eval_ok": true,
+     "loss_state": 0.002031806940169876,
+     "round_trip": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.3877787807814457e-17,
+      "tol": 1e-05,
+      "reference_max_diff": 1.3877787807814457e-17,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.565554963445237e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 1.565554963445237e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 15,
+     "loss": 0.0020080405988620966,
+     "equation": "linv(x - zt) * l1p((zt - tanh(rh)) * 0.10438257229160738)",
+     "violations": [],
+     "complexity_translated": 15,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 15,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.002008040598862109,
+     "loss_rel_diff": 6.26319269040614e-15,
+     "julia_eval_ok": true,
+     "loss_state": 0.0020080405988620966,
+     "round_trip": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.7755575615628914e-17,
+      "tol": 1e-05,
+      "reference_max_diff": 2.7755575615628914e-17,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.5888628010496397e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 1.5888628010496397e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 17,
+     "loss": 0.0019928199870359806,
+     "equation": "(l1p(zt - tanh(rh)) * linv(x - (zt * 0.8391375724400003))) * 0.13224549296257454",
+     "violations": [],
+     "complexity_translated": 17,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 17,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.001992819987035977,
+     "loss_rel_diff": 1.7409735824227123e-15,
+     "julia_eval_ok": true,
+     "loss_state": 0.0019928199870359806,
+     "round_trip": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.7755575615628914e-17,
+      "tol": 1e-05,
+      "reference_max_diff": 2.7755575615628914e-17,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.8044103482217633e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 1.8044103482217633e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 19,
+     "loss": 0.0019751497077224772,
+     "equation": "(l1p(tanh(rh) - zt) * 0.1338507809304857) * linv((zt - (x * 2.025829417519371)) + 0.6138824386107253)",
+     "violations": [],
+     "complexity_translated": 19,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 19,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0019751497077224777,
+     "loss_rel_diff": 2.195686065206036e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.0019751497077224772,
+     "round_trip": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.7755575615628914e-17,
+      "tol": 1e-05,
+      "reference_max_diff": 2.7755575615628914e-17,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.9477641208243135e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 1.9477641194365347e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 21,
+     "loss": 0.0019627420881502457,
+     "equation": "linv(sqa((x - 0.36479429266067553) * -2.1776482786291638) - zt) * l1p((tanh(rh) - zt) * 0.1130361344690944)",
+     "violations": [],
+     "complexity_translated": 21,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 21,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0019627420881502444,
+     "loss_rel_diff": 6.628698772179241e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.0019627420881502457,
+     "round_trip": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.469446951953614e-17,
+      "tol": 1e-05,
+      "reference_max_diff": 2.7755575615628914e-17,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.189723690733004e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 3.189723690733004e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 23,
+     "loss": 0.001956725228784812,
+     "equation": "l1p(zt - tanh(rh + 0.13976033081582173)) * (linv(zt + (sqa(0.3663641595902187 - x) * -1.6258323518631472)) * 0.1500042563345339)",
+     "violations": [],
+     "complexity_translated": 23,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 23,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 0.001956725228784807,
+     "loss_rel_diff": 2.659632712541032e-15,
+     "julia_eval_ok": true,
+     "loss_state": 0.001956725228784812,
+     "round_trip": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.7755575615628914e-17,
+      "tol": 1e-05,
+      "reference_max_diff": 2.7755575615628914e-17,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.7572768832029304e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 2.7572768832029304e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 25,
+     "loss": 0.0019526503047967124,
+     "equation": "linv((sqa(x - 0.3667154254471731) * -1.6019481461039795) + zt) * ((l1p(tanh(-0.1236743142600348 - rh) + zt) * 0.15110100227288398) + -0.007994783413234821)",
+     "violations": [],
+     "complexity_translated": 25,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 25,
+     "parse_error": null,
+     "k_constants": 5,
+     "complexity_ok": true,
+     "loss_recomputed": 0.001952650304796702,
+     "loss_rel_diff": 5.330366031384426e-15,
+     "julia_eval_ok": true,
+     "loss_state": 0.0019526503047967124,
+     "round_trip": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 4.163336342344337e-17,
+      "tol": 1e-05,
+      "reference_max_diff": 2.7755575615628914e-17,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.8380168893827875e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 1.8380168893827875e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 26,
+     "loss": 0.0019523177242912674,
+     "equation": "(1.6088256842922237 - (linv(square(x * (rh + 1.076196885171718))) + l1p(x - zt))) * (l1p(tanh(rh) - zt) * 0.1017489095346513)",
+     "violations": [],
+     "complexity_translated": 26,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 26,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0019523177242912752,
+     "loss_rel_diff": 3.99845555094239e-15,
+     "julia_eval_ok": true,
+     "loss_state": 0.0019523177242912674,
+     "round_trip": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 4.85722573273506e-17,
+      "tol": 1e-05,
+      "reference_max_diff": 4.85722573273506e-17,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.589166565869494e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 2.5891665656960217e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 27,
+     "loss": 0.0019471470004354407,
+     "equation": "(l1p(zt - tanh(rh)) * 0.1024446906142928) * (1.5792973984466308 - (l1p(zt - x) + erfc(square((rh + x) * x))))",
+     "violations": [],
+     "complexity_translated": 27,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 27,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0019471470004354494,
+     "loss_rel_diff": 4.454526226291263e-15,
+     "julia_eval_ok": true,
+     "loss_state": 0.0019471470004354407,
+     "round_trip": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 5.551115123125783e-17,
+      "tol": 1e-05,
+      "reference_max_diff": 3.469446951953614e-17,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.429115044001341e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 3.429115044001341e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 28,
+     "loss": 0.0019396876877560399,
+     "equation": "l1p(tanh(rh) - (zt * 1.0584575826224734)) * ((1.593267279005788 - (l1p(zt - x) + linv(square((rh + 1.063311494094296) * x)))) * 0.1021283455815359)",
+     "violations": [],
+     "complexity_translated": 28,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 28,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0019396876877560399,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 0.0019396876877560399,
+     "round_trip": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 5.551115123125783e-17,
+      "tol": 1e-05,
+      "reference_max_diff": 3.469446951953614e-17,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.128680498357128e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 3.128680498357128e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 29,
+     "loss": 0.0019342095003160923,
+     "equation": "(1.563168377740875 - (l1p(zt - x) + erfc(square(x * (rh + x))))) * (l1p((zt * 1.0588430090665575) - tanh(rh)) * 0.10291494670241871)",
+     "violations": [],
+     "complexity_translated": 29,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 29,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0019342095003161027,
+     "loss_rel_diff": 5.381185881963609e-15,
+     "julia_eval_ok": true,
+     "loss_state": 0.0019342095003160923,
+     "round_trip": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 5.551115123125783e-17,
+      "tol": 1e-05,
+      "reference_max_diff": 3.469446951953614e-17,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.4525515429234543e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 3.4525515429234543e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 30,
+     "loss": 0.0019293402266472382,
+     "equation": "((1.5822708946484605 - (l1p(x - zt) + linv(square(x * (rh + (x * 1.8533219564296417)))))) * l1p((zt * 1.0666257731355706) - tanh(rh))) * 0.10251076629218764",
+     "violations": [],
+     "complexity_translated": 30,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 30,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0019293402266472434,
+     "loss_rel_diff": 2.697383466146925e-15,
+     "julia_eval_ok": true,
+     "loss_state": 0.0019293402266472382,
+     "round_trip": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 5.724587470723463e-17,
+      "tol": 1e-05,
+      "reference_max_diff": 2.7755575615628914e-17,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 7668,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 4.2211865540313365e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 4.2211865540313365e-08,
+      "passed": true
+     }
+    }
+   ]
+  }
+ ],
+ "plateau": {
+  "rule": "best loss at every tier improved < 0.01 (relative) over the last 3 chunks",
+  "window": 3,
+  "rel_tol": 0.01,
+  "plateau": true,
+  "ref_chunk": 0,
+  "cur_chunk": 3,
+  "rel_improvement": [
+   {
+    "12": 0.0035316892481815185,
+    "20": 0.00023391736072411238,
+    "30": 0.002290493421159138
+   }
+  ]
+ },
+ "failures": [],
+ "passed": true
+}

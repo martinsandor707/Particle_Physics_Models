@@ -1,0 +1,6113 @@
+{
+ "seed_dir": "<repo>/shape-form-martin/results/m3_sr/P_pilot/trajectory_smoke/seed0",
+ "chunks_completed": 2,
+ "loss_kind": "wl2",
+ "gauge_variable": null,
+ "vocabulary": "stage1",
+ "template": null,
+ "predictions": "predictions/chunk001_20261205T134251806398Z.npz",
+ "round_trip_tol": 1e-05,
+ "outputs": [
+  {
+   "output": 0,
+   "summary": {
+    "n_members": 13,
+    "n_violating": 0,
+    "violating": [],
+    "n_gauge_duplicates": 0,
+    "members_with_gauge_terms": 0,
+    "n_front_after_scan_and_dedup": 13,
+    "front_after_scan_and_dedup": [
+     {
+      "effective_complexity": 1,
+      "complexity": 1,
+      "loss": 254.3336762000741,
+      "equation": "72.60580856855857"
+     },
+     {
+      "effective_complexity": 3,
+      "complexity": 3,
+      "loss": 3.352907056022975,
+      "equation": "x * 89.95961226990073"
+     },
+     {
+      "effective_complexity": 5,
+      "complexity": 5,
+      "loss": 2.678628364342094,
+      "equation": "softplus(x * 89.96823711341769)"
+     },
+     {
+      "effective_complexity": 6,
+      "complexity": 6,
+      "loss": 0.019277974339504553,
+      "equation": "square((x * 5.7295919821566486) + 3.8394897399206815)"
+     },
+     {
+      "effective_complexity": 8,
+      "complexity": 8,
+      "loss": 0.012480143796952302,
+      "equation": "square(x + 0.7013021544735007) * (x + 30.658739424594707)"
+     },
+     {
+      "effective_complexity": 9,
+      "complexity": 9,
+      "loss": 0.01055693723018588,
+      "equation": "square(x + 0.7182641506731287) * (square(x) + 30.08224454571655)"
+     },
+     {
+      "effective_complexity": 10,
+      "complexity": 10,
+      "loss": 0.0025805591330563633,
+      "equation": "square(x + 2.865281051760176) * ((x * 4.324432850819807) + 1.8143852261162816)"
+     },
+     {
+      "effective_complexity": 11,
+      "complexity": 11,
+      "loss": 0.0009581904773786341,
+      "equation": "(((softplus(x) * 48.42449848093671) + 13.333711068193137) * x) + 14.80451523103751"
+     },
+     {
+      "effective_complexity": 12,
+      "complexity": 12,
+      "loss": 0.0005253547617572927,
+      "equation": "(softplus(x) * ((square(x) * 12.544058770208347) + 98.04490376050596)) + -53.42712487840722"
+     },
+     {
+      "effective_complexity": 13,
+      "complexity": 13,
+      "loss": 9.43984576855103e-28,
+      "equation": "(x * ((((x * 7.066124439239439) + 21.90219116210949) * x) + 48.136028289794815)) + 14.669573783874522"
+     },
+     {
+      "effective_complexity": 14,
+      "complexity": 14,
+      "loss": 8.714926462897993e-28,
+      "equation": "(((square(x) * 7.066124439239439) + ((x * 21.90219116210949) + 48.136028289794815)) * x) + 14.669573783874522"
+     },
+     {
+      "effective_complexity": 16,
+      "complexity": 16,
+      "loss": 8.093757185680418e-28,
+      "equation": "((x * ((square(x) * 7.066124439239439) + ((x * 21.90219116210949) + 48.136028289794815))) - 0.15346360723880867) + 14.823037391113331"
+     },
+     {
+      "effective_complexity": 18,
+      "complexity": 18,
+      "loss": 7.451350913863988e-28,
+      "equation": "((square(x) * (x * 7.066124439239439)) + 14.823037391113331) + ((((x * 21.90219116210949) + 48.136028289794815) * x) - 0.15346360723880867)"
+     }
+    ],
+    "tier_best_raw": {
+     "6": 0.019277974339504553,
+     "12": 0.0005253547617572927,
+     "18": 7.451350913863988e-28
+    },
+    "tier_best_after_scan_and_dedup": {
+     "6": 0.019277974339504553,
+     "12": 0.0005253547617572927,
+     "18": 7.451350913863988e-28
+    },
+    "round_trip_max_diff": 0.0,
+    "round_trip_all_passed": true,
+    "loss_max_rel_diff": 0.13199113956120972,
+    "complexity_all_ok": true,
+    "round_trip_float32_max_diff": 1.472746998842922e-05
+   },
+   "members": [
+    {
+     "complexity": 1,
+     "loss": 254.3336762000741,
+     "equation": "72.60580856855857",
+     "violations": [],
+     "complexity_translated": 1,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 1,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 254.33367620007417,
+     "loss_rel_diff": 2.2349937967354184e-16,
+     "julia_eval_ok": true,
+     "loss_state": 254.3336762000741,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.504195333903226e-06,
+      "tol": 1e-05,
+      "reference_max_diff": 3.504195333903226e-06,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 3,
+     "loss": 3.352907056022975,
+     "equation": "x * 89.95961226990073",
+     "violations": [],
+     "complexity_translated": 3,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 3,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 3.3529070560229743,
+     "loss_rel_diff": 1.3244900691545433e-16,
+     "julia_eval_ok": true,
+     "loss_state": 3.352907056022975,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 7.890264271281922e-06,
+      "tol": 1e-05,
+      "reference_max_diff": 7.890264271281922e-06,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 5,
+     "loss": 2.678628364342094,
+     "equation": "softplus(x * 89.96823711341769)",
+     "violations": [],
+     "complexity_translated": 5,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 5,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 2.6786283643420945,
+     "loss_rel_diff": 1.6578978097961592e-16,
+     "julia_eval_ok": true,
+     "loss_state": 2.678628364342094,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 5.089714889550123e-06,
+      "tol": 1e-05,
+      "reference_max_diff": 5.089714889550123e-06,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 6,
+     "loss": 0.019277974339504553,
+     "equation": "square((x * 5.7295919821566486) + 3.8394897399206815)",
+     "violations": [],
+     "complexity_translated": 6,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 6,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.019277974339504546,
+     "loss_rel_diff": 3.5993895321709195e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.019277974339504553,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.472746998842922e-05,
+      "tol": 1e-05,
+      "reference_max_diff": 1.472746998842922e-05,
+      "passed": false
+     }
+    },
+    {
+     "complexity": 8,
+     "loss": 0.012480143796952302,
+     "equation": "square(x + 0.7013021544735007) * (x + 30.658739424594707)",
+     "violations": [],
+     "complexity_translated": 8,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 8,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.012480143796952298,
+     "loss_rel_diff": 2.7799735390876394e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.012480143796952302,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.3286444470850256e-05,
+      "tol": 1e-05,
+      "reference_max_diff": 1.3286444470850256e-05,
+      "passed": false
+     }
+    },
+    {
+     "complexity": 9,
+     "loss": 0.01055693723018588,
+     "equation": "square(x + 0.7182641506731287) * (square(x) + 30.08224454571655)",
+     "violations": [],
+     "complexity_translated": 9,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 9,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.01055693723018588,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 0.01055693723018588,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.3535834014533066e-05,
+      "tol": 1e-05,
+      "reference_max_diff": 1.3535834014533066e-05,
+      "passed": false
+     }
+    },
+    {
+     "complexity": 10,
+     "loss": 0.0025805591330563633,
+     "equation": "square(x + 2.865281051760176) * ((x * 4.324432850819807) + 1.8143852261162816)",
+     "violations": [],
+     "complexity_translated": 10,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 10,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 0.002580559133056363,
+     "loss_rel_diff": 1.6805693907140143e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.0025805591330563633,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.0602748901078485e-05,
+      "tol": 1e-05,
+      "reference_max_diff": 1.0602748901078485e-05,
+      "passed": false
+     }
+    },
+    {
+     "complexity": 11,
+     "loss": 0.0009581904773786341,
+     "equation": "(((softplus(x) * 48.42449848093671) + 13.333711068193137) * x) + 14.80451523103751",
+     "violations": [],
+     "complexity_translated": 11,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 11,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 0.000958190477378634,
+     "loss_rel_diff": 1.1315100682816285e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.0009581904773786341,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 8.418924778652581e-06,
+      "tol": 1e-05,
+      "reference_max_diff": 8.418924778652581e-06,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 12,
+     "loss": 0.0005253547617572927,
+     "equation": "(softplus(x) * ((square(x) * 12.544058770208347) + 98.04490376050596)) + -53.42712487840722",
+     "violations": [],
+     "complexity_translated": 12,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 12,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0005253547617572638,
+     "loss_rel_diff": 5.489581495682347e-14,
+     "julia_eval_ok": true,
+     "loss_state": 0.0005253547617572927,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.842170943040401e-14,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.2716896549136436e-05,
+      "tol": 1e-05,
+      "reference_max_diff": 1.2716896549136436e-05,
+      "passed": false
+     }
+    },
+    {
+     "complexity": 13,
+     "loss": 9.43984576855103e-28,
+     "equation": "(x * ((((x * 7.066124439239439) + 21.90219116210949) * x) + 48.136028289794815)) + 14.669573783874522",
+     "violations": [],
+     "complexity_translated": 13,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 13,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 1.0685821768824144e-27,
+     "loss_rel_diff": 0.13199113956120972,
+     "julia_eval_ok": true,
+     "loss_state": 9.43984576855103e-28,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 9.089546068707932e-06,
+      "tol": 1e-05,
+      "reference_max_diff": 9.089546068707932e-06,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 14,
+     "loss": 8.714926462897993e-28,
+     "equation": "(((square(x) * 7.066124439239439) + ((x * 21.90219116210949) + 48.136028289794815)) * x) + 14.669573783874522",
+     "violations": [],
+     "complexity_translated": 14,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 14,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 9.766776499703662e-28,
+     "loss_rel_diff": 0.12069522804164833,
+     "julia_eval_ok": true,
+     "loss_state": 8.714926462897993e-28,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 9.089546068707932e-06,
+      "tol": 1e-05,
+      "reference_max_diff": 9.089546068707932e-06,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 16,
+     "loss": 8.093757185680418e-28,
+     "equation": "((x * ((square(x) * 7.066124439239439) + ((x * 21.90219116210949) + 48.136028289794815))) - 0.15346360723880867) + 14.823037391113331",
+     "violations": [],
+     "complexity_translated": 16,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 16,
+     "parse_error": null,
+     "k_constants": 5,
+     "complexity_ok": true,
+     "loss_recomputed": 8.093757185680417e-28,
+     "loss_rel_diff": 2.2161055652980747e-16,
+     "julia_eval_ok": true,
+     "loss_state": 8.093757185680418e-28,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 9.089546068707932e-06,
+      "tol": 1e-05,
+      "reference_max_diff": 9.089546068707932e-06,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 18,
+     "loss": 7.451350913863988e-28,
+     "equation": "((square(x) * (x * 7.066124439239439)) + 14.823037391113331) + ((((x * 21.90219116210949) + 48.136028289794815) * x) - 0.15346360723880867)",
+     "violations": [],
+     "complexity_translated": 18,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 18,
+     "parse_error": null,
+     "k_constants": 5,
+     "complexity_ok": true,
+     "loss_recomputed": 7.451350913863987e-28,
+     "loss_rel_diff": 1.2035817766939933e-16,
+     "julia_eval_ok": true,
+     "loss_state": 7.451350913863988e-28,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 6.188376971749676e-06,
+      "tol": 1e-05,
+      "reference_max_diff": 6.188376971749676e-06,
+      "passed": true
+     }
+    }
+   ]
+  },
+  {
+   "output": 1,
+   "summary": {
+    "n_members": 12,
+    "n_violating": 0,
+    "violating": [],
+    "n_gauge_duplicates": 0,
+    "members_with_gauge_terms": 0,
+    "n_front_after_scan_and_dedup": 12,
+    "front_after_scan_and_dedup": [
+     {
+      "effective_complexity": 1,
+      "complexity": 1,
+      "loss": 0.025262780557532886,
+      "equation": "4.157156980985024"
+     },
+     {
+      "effective_complexity": 3,
+      "complexity": 3,
+      "loss": 0.006416120525551311,
+      "equation": "4.929798802928573 - x"
+     },
+     {
+      "effective_complexity": 5,
+      "complexity": 5,
+      "loss": 0.0002131364169398292,
+      "equation": "(x * -0.6677252428296776) + 4.673069429200137"
+     },
+     {
+      "effective_complexity": 6,
+      "complexity": 6,
+      "loss": 0.0001585054363942886,
+      "equation": "square((x * -0.16131058565700052) + 2.1631860758857515)"
+     },
+     {
+      "effective_complexity": 7,
+      "complexity": 7,
+      "loss": 1.401707994237854e-05,
+      "equation": "atan(x * -0.82371589592721) + 4.712669322556205"
+     },
+     {
+      "effective_complexity": 8,
+      "complexity": 8,
+      "loss": 9.483670965536697e-06,
+      "equation": "erf(x * -0.7143126801713938) + 4.710806275134691"
+     },
+     {
+      "effective_complexity": 9,
+      "complexity": 9,
+      "loss": 3.441389414689248e-06,
+      "equation": "(tanh(x + -0.20286923340240026) * -0.7914444804200922) + 4.551945002308094"
+     },
+     {
+      "effective_complexity": 11,
+      "complexity": 11,
+      "loss": 3.196913344681283e-06,
+      "equation": "(((x * -0.1256667453591829) + -0.7805459033893659) * tanh(x)) + 4.714163213339387"
+     },
+     {
+      "effective_complexity": 12,
+      "complexity": 12,
+      "loss": 5.891578820195904e-11,
+      "equation": "(x * (square((x * 0.44456972072510176) + -0.13659649203099822) + -0.7804229446060442)) + 4.712997292053572"
+     },
+     {
+      "effective_complexity": 13,
+      "complexity": 13,
+      "loss": 1.0035582301077316e-30,
+      "equation": "(((((0.19783990085125364 * x) + -0.1216790303588042) * x) + -0.7617520093917763) * x) + 4.713023662567138"
+     },
+     {
+      "effective_complexity": 14,
+      "complexity": 14,
+      "loss": 8.83221468981687e-31,
+      "equation": "(4.713023662567138 + (-0.7617520093917763 * x)) + ((-0.1216790303588042 + (0.19783990085125364 * x)) * square(x))"
+     },
+     {
+      "effective_complexity": 17,
+      "complexity": 17,
+      "loss": 8.585175531690622e-31,
+      "equation": "((((x * 0.19783990085125364) * x) + (x * -0.1216790303588042)) * x) + ((x * -0.7617520093917763) + 4.713023662567138)"
+     }
+    ],
+    "tier_best_raw": {
+     "6": 0.0001585054363942886,
+     "12": 5.891578820195904e-11,
+     "18": 8.585175531690622e-31
+    },
+    "tier_best_after_scan_and_dedup": {
+     "6": 0.0001585054363942886,
+     "12": 5.891578820195904e-11,
+     "18": 8.585175531690622e-31
+    },
+    "round_trip_max_diff": 8.881784197001252e-16,
+    "round_trip_all_passed": true,
+    "loss_max_rel_diff": 2.682828942770363e-14,
+    "complexity_all_ok": true,
+    "round_trip_float32_max_diff": 6.118634088281283e-07
+   },
+   "members": [
+    {
+     "complexity": 1,
+     "loss": 0.025262780557532886,
+     "equation": "4.157156980985024",
+     "violations": [],
+     "complexity_translated": 1,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 1,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0252627805575329,
+     "loss_rel_diff": 5.493373057731905e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.025262780557532886,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.671012205330726e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 3.671012205330726e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 3,
+     "loss": 0.006416120525551311,
+     "equation": "4.929798802928573 - x",
+     "violations": [],
+     "complexity_translated": 3,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 3,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0064161205255513125,
+     "loss_rel_diff": 2.7036952767151293e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.006416120525551311,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 4.6496361072456693e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 4.6496361072456693e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 5,
+     "loss": 0.0002131364169398292,
+     "equation": "(x * -0.6677252428296776) + 4.673069429200137",
+     "violations": [],
+     "complexity_translated": 5,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 5,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.00021313641693982923,
+     "loss_rel_diff": 1.2717232794520361e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.0002131364169398292,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.5017352101031065e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.5017352101031065e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 6,
+     "loss": 0.0001585054363942886,
+     "equation": "square((x * -0.16131058565700052) + 2.1631860758857515)",
+     "violations": [],
+     "complexity_translated": 6,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 6,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0001585054363942886,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 0.0001585054363942886,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 6.118634088281283e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 6.118634088281283e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 7,
+     "loss": 1.401707994237854e-05,
+     "equation": "atan(x * -0.82371589592721) + 4.712669322556205",
+     "violations": [],
+     "complexity_translated": 7,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 7,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 1.4017079942378543e-05,
+     "loss_rel_diff": 2.417145227782923e-16,
+     "julia_eval_ok": true,
+     "loss_state": 1.401707994237854e-05,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.5559413874276515e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.5559413874276515e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 8,
+     "loss": 9.483670965536697e-06,
+     "equation": "erf(x * -0.7143126801713938) + 4.710806275134691",
+     "violations": [],
+     "complexity_translated": 8,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 8,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 9.483670965536824e-06,
+     "loss_rel_diff": 1.3397232205741629e-14,
+     "julia_eval_ok": true,
+     "loss_state": 9.483670965536697e-06,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 8.881784197001252e-16,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.00036954392624e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 3.00036954392624e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 9,
+     "loss": 3.441389414689248e-06,
+     "equation": "(tanh(x + -0.20286923340240026) * -0.7914444804200922) + 4.551945002308094",
+     "violations": [],
+     "complexity_translated": 9,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 9,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 3.4413894146893405e-06,
+     "loss_rel_diff": 2.682828942770363e-14,
+     "julia_eval_ok": true,
+     "loss_state": 3.441389414689248e-06,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 8.881784197001252e-16,
+      "tol": 1e-05,
+      "reference_max_diff": 8.881784197001252e-16,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 4.667698423332922e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 4.667698423332922e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 11,
+     "loss": 3.196913344681283e-06,
+     "equation": "(((x * -0.1256667453591829) + -0.7805459033893659) * tanh(x)) + 4.714163213339387",
+     "violations": [],
+     "complexity_translated": 11,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 11,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 3.196913344681302e-06,
+     "loss_rel_diff": 5.961450705233855e-15,
+     "julia_eval_ok": true,
+     "loss_state": 3.196913344681283e-06,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 8.881784197001252e-16,
+      "tol": 1e-05,
+      "reference_max_diff": 8.881784197001252e-16,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.441837250761637e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 3.441837250761637e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 12,
+     "loss": 5.891578820195904e-11,
+     "equation": "(x * (square((x * 0.44456972072510176) + -0.13659649203099822) + -0.7804229446060442)) + 4.712997292053572",
+     "violations": [],
+     "complexity_translated": 12,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 12,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 5.891578820195905e-11,
+     "loss_rel_diff": 2.1937578135823516e-16,
+     "julia_eval_ok": true,
+     "loss_state": 5.891578820195904e-11,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 4.38773698263617e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 4.38773698263617e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 13,
+     "loss": 1.0035582301077316e-30,
+     "equation": "(((((0.19783990085125364 * x) + -0.1216790303588042) * x) + -0.7617520093917763) * x) + 4.713023662567138",
+     "violations": [],
+     "complexity_translated": 13,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 13,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 1.003558230107732e-30,
+     "loss_rel_diff": 3.4908250021884336e-16,
+     "julia_eval_ok": true,
+     "loss_state": 1.0035582301077316e-30,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.33533551607934e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.33533551607934e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 14,
+     "loss": 8.83221468981687e-31,
+     "equation": "(4.713023662567138 + (-0.7617520093917763 * x)) + ((-0.1216790303588042 + (0.19783990085125364 * x)) * square(x))",
+     "violations": [],
+     "complexity_translated": 14,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 14,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 8.83221468981687e-31,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 8.83221468981687e-31,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 4.3530007420855554e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 4.3530007420855554e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 17,
+     "loss": 8.585175531690622e-31,
+     "equation": "((((x * 0.19783990085125364) * x) + (x * -0.1216790303588042)) * x) + ((x * -0.7617520093917763) + 4.713023662567138)",
+     "violations": [],
+     "complexity_translated": 17,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 17,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 8.585175531690622e-31,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 8.585175531690622e-31,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 4.3530007420855554e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 4.3530007420855554e-07,
+      "passed": true
+     }
+    }
+   ]
+  },
+  {
+   "output": 2,
+   "summary": {
+    "n_members": 12,
+    "n_violating": 1,
+    "violating": [
+     {
+      "complexity": 6,
+      "equation": "4.898104369012902 - ppow(0.7097657598524595, x)",
+      "violations": [
+       "ppow: exponent is not a constant"
+      ]
+     }
+    ],
+    "n_gauge_duplicates": 0,
+    "members_with_gauge_terms": 0,
+    "n_front_after_scan_and_dedup": 11,
+    "front_after_scan_and_dedup": [
+     {
+      "effective_complexity": 1,
+      "complexity": 1,
+      "loss": 0.07858954635834683,
+      "equation": "3.6146039178472664"
+     },
+     {
+      "effective_complexity": 3,
+      "complexity": 3,
+      "loss": 0.025569979285784222,
+      "equation": "4.033319602113158 - x"
+     },
+     {
+      "effective_complexity": 4,
+      "complexity": 4,
+      "loss": 0.008538290178691028,
+      "equation": "3.968116309826358 - square(x)"
+     },
+     {
+      "effective_complexity": 5,
+      "complexity": 5,
+      "loss": 0.0025749541407743834,
+      "equation": "4.560107285476235 - softplus(x)"
+     },
+     {
+      "effective_complexity": 7,
+      "complexity": 7,
+      "loss": 0.00032396498925212097,
+      "equation": "sqa(x - 1.0633321312599755) + 2.8638054372162656"
+     },
+     {
+      "effective_complexity": 8,
+      "complexity": 8,
+      "loss": 0.00011390625690261984,
+      "equation": "4.136486992523483 - square(softplus(x + -0.4621718455694188))"
+     },
+     {
+      "effective_complexity": 9,
+      "complexity": 9,
+      "loss": 0.00010919622489597499,
+      "equation": "linv(x - 0.6900896374355079) + (3.194246818215439 - x)"
+     },
+     {
+      "effective_complexity": 10,
+      "complexity": 10,
+      "loss": 3.861082638212576e-06,
+      "equation": "(x * ((square(x) * -0.3840171388376129) + -0.38182458797594027)) + 3.88135912865989"
+     },
+     {
+      "effective_complexity": 12,
+      "complexity": 12,
+      "loss": 2.5286442851583685e-10,
+      "equation": "(((square(x) * -0.34278128935544094) + -0.3757821616443799) * (x + 0.13844285994101554)) + 3.9361506828698403"
+     },
+     {
+      "effective_complexity": 13,
+      "complexity": 13,
+      "loss": 3.655210360406902e-30,
+      "equation": "(((((-0.3428892791271239 * x) + -0.04723856970667518) * x) + -0.3758721649646785) * x) + 3.884119510650634"
+     },
+     {
+      "effective_complexity": 14,
+      "complexity": 14,
+      "loss": 3.3397062307747536e-30,
+      "equation": "(x * (((square(x) * -0.3428892791271239) + (x * -0.04723856970667518)) + -0.3758721649646785)) + 3.884119510650634"
+     }
+    ],
+    "tier_best_raw": {
+     "6": 0.0013178892661260563,
+     "12": 2.5286442851583685e-10,
+     "18": 3.3397062307747536e-30
+    },
+    "tier_best_after_scan_and_dedup": {
+     "6": 0.0025749541407743834,
+     "12": 2.5286442851583685e-10,
+     "18": 3.3397062307747536e-30
+    },
+    "round_trip_max_diff": 4.440892098500626e-16,
+    "round_trip_all_passed": true,
+    "loss_max_rel_diff": 0.09447062341137602,
+    "complexity_all_ok": true,
+    "round_trip_float32_max_diff": 3.5052110725075636e-07
+   },
+   "members": [
+    {
+     "complexity": 1,
+     "loss": 0.07858954635834683,
+     "equation": "3.6146039178472664",
+     "violations": [],
+     "complexity_translated": 1,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 1,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.07858954635834685,
+     "loss_rel_diff": 1.7658567138860352e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.07858954635834683,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 7.842958904547004e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 7.842958904547004e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 3,
+     "loss": 0.025569979285784222,
+     "equation": "4.033319602113158 - x",
+     "violations": [],
+     "complexity_translated": 3,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 3,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.02556997928578423,
+     "loss_rel_diff": 2.7136877297999793e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.025569979285784222,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.45723952296828e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.45723952296828e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 4,
+     "loss": 0.008538290178691028,
+     "equation": "3.968116309826358 - square(x)",
+     "violations": [],
+     "complexity_translated": 4,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 4,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.00853829017869103,
+     "loss_rel_diff": 2.0316988995128658e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.008538290178691028,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.9076059531997203e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.9076059531997203e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 5,
+     "loss": 0.0025749541407743834,
+     "equation": "4.560107285476235 - softplus(x)",
+     "violations": [],
+     "complexity_translated": 5,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 5,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0025749541407743834,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 0.0025749541407743834,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.1311537601320651e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.1311537601320651e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 6,
+     "loss": 0.0013178892661260563,
+     "equation": "4.898104369012902 - ppow(0.7097657598524595, x)",
+     "violations": [
+      "ppow: exponent is not a constant"
+     ],
+     "complexity_translated": 6,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 6,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0013178892661260561,
+     "loss_rel_diff": 1.6453615646669973e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.0013178892661260563,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.5052110725075636e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 3.5052110725075636e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 7,
+     "loss": 0.00032396498925212097,
+     "equation": "sqa(x - 1.0633321312599755) + 2.8638054372162656",
+     "violations": [],
+     "complexity_translated": 7,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 7,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.00032396498925212086,
+     "loss_rel_diff": 3.346664634929857e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.00032396498925212097,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.198712771850353e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.198712771850353e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 8,
+     "loss": 0.00011390625690261984,
+     "equation": "4.136486992523483 - square(softplus(x + -0.4621718455694188))",
+     "violations": [],
+     "complexity_translated": 8,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 8,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.00011390625690262008,
+     "loss_rel_diff": 2.141633791177873e-15,
+     "julia_eval_ok": true,
+     "loss_state": 0.00011390625690261984,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 4.440892098500626e-16,
+      "tol": 1e-05,
+      "reference_max_diff": 4.440892098500626e-16,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.9840850251640063e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.9840850251640063e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 9,
+     "loss": 0.00010919622489597499,
+     "equation": "linv(x - 0.6900896374355079) + (3.194246818215439 - x)",
+     "violations": [],
+     "complexity_translated": 9,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 9,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.00010919622489597499,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 0.00010919622489597499,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.95619615009457e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.95619615009457e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 10,
+     "loss": 3.861082638212576e-06,
+     "equation": "(x * ((square(x) * -0.3840171388376129) + -0.38182458797594027)) + 3.88135912865989",
+     "violations": [],
+     "complexity_translated": 10,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 10,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 3.8610826382125766e-06,
+     "loss_rel_diff": 2.193770573235957e-16,
+     "julia_eval_ok": true,
+     "loss_state": 3.861082638212576e-06,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.6217695497644513e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.6217695497644513e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 12,
+     "loss": 2.5286442851583685e-10,
+     "equation": "(((square(x) * -0.34278128935544094) + -0.3757821616443799) * (x + 0.13844285994101554)) + 3.9361506828698403",
+     "violations": [],
+     "complexity_translated": 12,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 12,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 2.528644285158367e-10,
+     "loss_rel_diff": 6.133577813376745e-16,
+     "julia_eval_ok": true,
+     "loss_state": 2.5286442851583685e-10,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.9241037857730134e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.9241037857730134e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 13,
+     "loss": 3.655210360406902e-30,
+     "equation": "(((((-0.3428892791271239 * x) + -0.04723856970667518) * x) + -0.3758721649646785) * x) + 3.884119510650634",
+     "violations": [],
+     "complexity_translated": 13,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 13,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 3.655210360406901e-30,
+     "loss_rel_diff": 1.9168506408052845e-16,
+     "julia_eval_ok": true,
+     "loss_state": 3.655210360406902e-30,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.7855502987274008e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.7855502987274008e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 14,
+     "loss": 3.3397062307747536e-30,
+     "equation": "(x * (((square(x) * -0.3428892791271239) + (x * -0.04723856970667518)) + -0.3758721649646785)) + 3.884119510650634",
+     "violations": [],
+     "complexity_translated": 14,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 14,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 3.655210360406901e-30,
+     "loss_rel_diff": 0.09447062341137602,
+     "julia_eval_ok": true,
+     "loss_state": 3.3397062307747536e-30,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.7855502987274008e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.7855502987274008e-07,
+      "passed": true
+     }
+    }
+   ]
+  },
+  {
+   "output": 3,
+   "summary": {
+    "n_members": 10,
+    "n_violating": 0,
+    "violating": [],
+    "n_gauge_duplicates": 0,
+    "members_with_gauge_terms": 0,
+    "n_front_after_scan_and_dedup": 10,
+    "front_after_scan_and_dedup": [
+     {
+      "effective_complexity": 1,
+      "complexity": 1,
+      "loss": 1.481114169905931,
+      "equation": "5.023400381134249"
+     },
+     {
+      "effective_complexity": 3,
+      "complexity": 3,
+      "loss": 0.8153341609359657,
+      "equation": "x + 4.365980907688582"
+     },
+     {
+      "effective_complexity": 4,
+      "complexity": 4,
+      "loss": 0.007755923039048346,
+      "equation": "square(x + 1.5586966242002294)"
+     },
+     {
+      "effective_complexity": 6,
+      "complexity": 6,
+      "loss": 0.0006503700500316694,
+      "equation": "square(x + 1.4269562728157419) + 0.5784737910298294"
+     },
+     {
+      "effective_complexity": 7,
+      "complexity": 7,
+      "loss": 0.0006503700500316692,
+      "equation": "(x * (x + 2.8539125470425852)) + 2.614677994462691"
+     },
+     {
+      "effective_complexity": 8,
+      "complexity": 8,
+      "loss": 3.2101265492384883e-15,
+      "equation": "(square(x + 1.067516946975264) * 1.231902302237079) + 1.2344261478865155"
+     },
+     {
+      "effective_complexity": 9,
+      "complexity": 9,
+      "loss": 3.076354799706261e-31,
+      "equation": "(((x * 1.2319021224975575) + 2.630153179168702) * x) + 2.6382927894592285"
+     },
+     {
+      "effective_complexity": 10,
+      "complexity": 10,
+      "loss": 2.4960897415251203e-31,
+      "equation": "(square(x * 1.1099108624108323) + 2.6382927894592285) + (x * 2.630153179168702)"
+     },
+     {
+      "effective_complexity": 11,
+      "complexity": 11,
+      "loss": 2.3467253201107238e-31,
+      "equation": "(((x * 1.2319021224975575) * x) + 2.6382927894592285) + (x * 2.630153179168702)"
+     },
+     {
+      "effective_complexity": 13,
+      "complexity": 13,
+      "loss": 2.153960462742578e-31,
+      "equation": "(((x * 1.2319021224975546) + 2.630153179168696) * (x - (x * -2.3245749115787518e-15))) + 2.6382927894592285"
+     }
+    ],
+    "tier_best_raw": {
+     "6": 0.0006503700500316694,
+     "12": 2.3467253201107238e-31,
+     "18": 2.153960462742578e-31
+    },
+    "tier_best_after_scan_and_dedup": {
+     "6": 0.0006503700500316694,
+     "12": 2.3467253201107238e-31,
+     "18": 2.153960462742578e-31
+    },
+    "round_trip_max_diff": 0.0,
+    "round_trip_all_passed": true,
+    "loss_max_rel_diff": 0.14047414716458392,
+    "complexity_all_ok": true,
+    "round_trip_float32_max_diff": 1.1713404699520424e-06
+   },
+   "members": [
+    {
+     "complexity": 1,
+     "loss": 1.481114169905931,
+     "equation": "5.023400381134249",
+     "violations": [],
+     "complexity_translated": 1,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 1,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 1.4811141699059311,
+     "loss_rel_diff": 1.4991727811174334e-16,
+     "julia_eval_ok": true,
+     "loss_state": 1.481114169905931,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 7.44325889812103e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 7.44325889812103e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 3,
+     "loss": 0.8153341609359657,
+     "equation": "x + 4.365980907688582",
+     "violations": [],
+     "complexity_translated": 3,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 3,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.8153341609359657,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 0.8153341609359657,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 4.1459340405225475e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 4.1459340405225475e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 4,
+     "loss": 0.007755923039048346,
+     "equation": "square(x + 1.5586966242002294)",
+     "violations": [],
+     "complexity_translated": 4,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 4,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.007755923039048344,
+     "loss_rel_diff": 2.2366434881355633e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.007755923039048346,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 7.919132869460555e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 7.919132869460555e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 6,
+     "loss": 0.0006503700500316694,
+     "equation": "square(x + 1.4269562728157419) + 0.5784737910298294",
+     "violations": [],
+     "complexity_translated": 6,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 6,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0006503700500316694,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 0.0006503700500316694,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.1713404699520424e-06,
+      "tol": 1e-05,
+      "reference_max_diff": 1.1713404699520424e-06,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 7,
+     "loss": 0.0006503700500316692,
+     "equation": "(x * (x + 2.8539125470425852)) + 2.614677994462691",
+     "violations": [],
+     "complexity_translated": 7,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 7,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0006503700500316691,
+     "loss_rel_diff": 1.6670542753817003e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.0006503700500316692,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 5.381674332838315e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 5.381674332838315e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 8,
+     "loss": 3.2101265492384883e-15,
+     "equation": "(square(x + 1.067516946975264) * 1.231902302237079) + 1.2344261478865155",
+     "violations": [],
+     "complexity_translated": 8,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 8,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 3.210126549238488e-15,
+     "loss_rel_diff": 1.2287068642327306e-16,
+     "julia_eval_ok": true,
+     "loss_state": 3.2101265492384883e-15,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 6.137002817041548e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 6.137002817041548e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 9,
+     "loss": 3.076354799706261e-31,
+     "equation": "(((x * 1.2319021224975575) + 2.630153179168702) * x) + 2.6382927894592285",
+     "violations": [],
+     "complexity_translated": 9,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 9,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 3.076354799706261e-31,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 3.076354799706261e-31,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 5.127255207071357e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 5.127255207071357e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 10,
+     "loss": 2.4960897415251203e-31,
+     "equation": "(square(x * 1.1099108624108323) + 2.6382927894592285) + (x * 2.630153179168702)",
+     "violations": [],
+     "complexity_translated": 10,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 10,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 2.49608974152512e-31,
+     "loss_rel_diff": 1.7543670919217162e-16,
+     "julia_eval_ok": true,
+     "loss_state": 2.4960897415251203e-31,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 4.952792025392228e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 4.952792025392228e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 11,
+     "loss": 2.3467253201107238e-31,
+     "equation": "(((x * 1.2319021224975575) * x) + 2.6382927894592285) + (x * 2.630153179168702)",
+     "violations": [],
+     "complexity_translated": 11,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 11,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 2.676379558082813e-31,
+     "loss_rel_diff": 0.14047414716458392,
+     "julia_eval_ok": true,
+     "loss_state": 2.3467253201107238e-31,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 4.952792025392228e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 4.952792025392228e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 13,
+     "loss": 2.153960462742578e-31,
+     "equation": "(((x * 1.2319021224975546) + 2.630153179168696) * (x - (x * -2.3245749115787518e-15))) + 2.6382927894592285",
+     "violations": [],
+     "complexity_translated": 13,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 13,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 2.1539604627425777e-31,
+     "loss_rel_diff": 2.0330260358815133e-16,
+     "julia_eval_ok": true,
+     "loss_state": 2.153960462742578e-31,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 5.127255207071357e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 5.127255207071357e-07,
+      "passed": true
+     }
+    }
+   ]
+  },
+  {
+   "output": 4,
+   "summary": {
+    "n_members": 8,
+    "n_violating": 0,
+    "violating": [],
+    "n_gauge_duplicates": 0,
+    "members_with_gauge_terms": 0,
+    "n_front_after_scan_and_dedup": 8,
+    "front_after_scan_and_dedup": [
+     {
+      "effective_complexity": 1,
+      "complexity": 1,
+      "loss": 0.001954510412656713,
+      "equation": "4.290243419536892"
+     },
+     {
+      "effective_complexity": 5,
+      "complexity": 5,
+      "loss": 0.001954459305979852,
+      "equation": "(x * -0.0010579745343166636) + 4.29103109436996"
+     },
+     {
+      "effective_complexity": 6,
+      "complexity": 6,
+      "loss": 0.000525320979267102,
+      "equation": "square(x + -0.6154482298842417) + 4.227926869903383"
+     },
+     {
+      "effective_complexity": 8,
+      "complexity": 8,
+      "loss": 2.8671239218809858e-05,
+      "equation": "square(l1p(x + -0.6295452604898123)) + 4.245917352158022"
+     },
+     {
+      "effective_complexity": 10,
+      "complexity": 10,
+      "loss": 1.2574108383259423e-06,
+      "equation": "((-0.5514231251915338 + (0.4272672037313275 * square(x))) * x) + 4.485942364480168"
+     },
+     {
+      "effective_complexity": 12,
+      "complexity": 12,
+      "loss": 4.0309525059348246e-10,
+      "equation": "(x * ((square(x + 0.10132968580668603) * 0.3803428763219941) + -0.589687852133823)) + 4.488872904344676"
+     },
+     {
+      "effective_complexity": 13,
+      "complexity": 13,
+      "loss": 1.7487007043523003e-30,
+      "equation": "(((((0.37950235605240074 * x) + 0.07847844809293375) * x) + -0.5864127874374395) * x) + 4.4889264106750515"
+     },
+     {
+      "effective_complexity": 15,
+      "complexity": 15,
+      "loss": 1.6934216268431845e-30,
+      "equation": "(square(x) * 0.07847844809293375) + ((x * ((square(x) * 0.37950235605240074) + -0.5864127874374395)) + 4.4889264106750515)"
+     }
+    ],
+    "tier_best_raw": {
+     "6": 0.000525320979267102,
+     "12": 4.0309525059348246e-10,
+     "18": 1.6934216268431845e-30
+    },
+    "tier_best_after_scan_and_dedup": {
+     "6": 0.000525320979267102,
+     "12": 4.0309525059348246e-10,
+     "18": 1.6934216268431845e-30
+    },
+    "round_trip_max_diff": 0.0,
+    "round_trip_all_passed": true,
+    "loss_max_rel_diff": 1.5362333284962196e-15,
+    "complexity_all_ok": true,
+    "round_trip_float32_max_diff": 5.03628769799036e-07
+   },
+   "members": [
+    {
+     "complexity": 1,
+     "loss": 0.001954510412656713,
+     "equation": "4.290243419536892",
+     "violations": [],
+     "complexity_translated": 1,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 1,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.001954510412656714,
+     "loss_rel_diff": 4.4377442676778695e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.001954510412656713,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.061039774403639e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.061039774403639e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 5,
+     "loss": 0.001954459305979852,
+     "equation": "(x * -0.0010579745343166636) + 4.29103109436996",
+     "violations": [],
+     "complexity_translated": 5,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 5,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0019544593059798525,
+     "loss_rel_diff": 2.218930154581957e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.001954459305979852,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 4.2984689141434274e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 4.2984689141434274e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 6,
+     "loss": 0.000525320979267102,
+     "equation": "square(x + -0.6154482298842417) + 4.227926869903383",
+     "violations": [],
+     "complexity_translated": 6,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 6,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.000525320979267102,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 0.000525320979267102,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.887058603879723e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 3.887058603879723e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 8,
+     "loss": 2.8671239218809858e-05,
+     "equation": "square(l1p(x + -0.6295452604898123)) + 4.245917352158022",
+     "violations": [],
+     "complexity_translated": 8,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 8,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 2.8671239218809814e-05,
+     "loss_rel_diff": 1.5362333284962196e-15,
+     "julia_eval_ok": true,
+     "loss_state": 2.8671239218809858e-05,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 8.881784197001252e-16,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.6662874841321127e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.6662874841321127e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 10,
+     "loss": 1.2574108383259423e-06,
+     "equation": "((-0.5514231251915338 + (0.4272672037313275 * square(x))) * x) + 4.485942364480168",
+     "violations": [],
+     "complexity_translated": 10,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 10,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 1.2574108383259423e-06,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 1.2574108383259423e-06,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.5033577699673515e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.5033577699673515e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 12,
+     "loss": 4.0309525059348246e-10,
+     "equation": "(x * ((square(x + 0.10132968580668603) * 0.3803428763219941) + -0.589687852133823)) + 4.488872904344676",
+     "violations": [],
+     "complexity_translated": 12,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 12,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 4.0309525059348246e-10,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 4.0309525059348246e-10,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.58600361849426e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 3.58600361849426e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 13,
+     "loss": 1.7487007043523003e-30,
+     "equation": "(((((0.37950235605240074 * x) + 0.07847844809293375) * x) + -0.5864127874374395) * x) + 4.4889264106750515",
+     "violations": [],
+     "complexity_translated": 13,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 13,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 1.7487007043523007e-30,
+     "loss_rel_diff": 2.0033423398829173e-16,
+     "julia_eval_ok": true,
+     "loss_state": 1.7487007043523003e-30,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.377717995827311e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.377717995827311e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 15,
+     "loss": 1.6934216268431845e-30,
+     "equation": "(square(x) * 0.07847844809293375) + ((x * ((square(x) * 0.37950235605240074) + -0.5864127874374395)) + 4.4889264106750515)",
+     "violations": [],
+     "complexity_translated": 15,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 15,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 1.6934216268431848e-30,
+     "loss_rel_diff": 2.0687382901461274e-16,
+     "julia_eval_ok": true,
+     "loss_state": 1.6934216268431845e-30,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 5.03628769799036e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 5.03628769799036e-07,
+      "passed": true
+     }
+    }
+   ]
+  },
+  {
+   "output": 5,
+   "summary": {
+    "n_members": 12,
+    "n_violating": 0,
+    "violating": [],
+    "n_gauge_duplicates": 0,
+    "members_with_gauge_terms": 0,
+    "n_front_after_scan_and_dedup": 12,
+    "front_after_scan_and_dedup": [
+     {
+      "effective_complexity": 1,
+      "complexity": 1,
+      "loss": 0.1205876041460486,
+      "equation": "0.41467944535300594"
+     },
+     {
+      "effective_complexity": 3,
+      "complexity": 3,
+      "loss": 0.027822661606687914,
+      "equation": "1.18945939416726 - x"
+     },
+     {
+      "effective_complexity": 4,
+      "complexity": 4,
+      "loss": 0.009053920631988833,
+      "equation": "square(x - 1.4111580269931443)"
+     },
+     {
+      "effective_complexity": 5,
+      "complexity": 5,
+      "loss": 9.488064153402544e-07,
+      "equation": "(x * -1.9243087382950028) + 1.9055952711168442"
+     },
+     {
+      "effective_complexity": 7,
+      "complexity": 7,
+      "loss": 9.488064153402169e-07,
+      "equation": "(x * -2.924308738166302) + (x + 1.9055952710309494)"
+     },
+     {
+      "effective_complexity": 9,
+      "complexity": 9,
+      "loss": 8.38105673331866e-31,
+      "equation": "(x * ((x * 0.021156666800377626) + -1.9527598619461062)) + 1.914249658584597"
+     },
+     {
+      "effective_complexity": 10,
+      "complexity": 10,
+      "loss": 8.296471077699068e-31,
+      "equation": "(square(x) * 0.021156666800377626) + ((x * -1.9527598619461062) + 1.914249658584597)"
+     },
+     {
+      "effective_complexity": 11,
+      "complexity": 11,
+      "loss": 8.279426144061538e-31,
+      "equation": "(x * (-1.9527598619461213 + ((x + 7.330134477474896e-14) * 0.021156666800392684))) + 1.914249658584597"
+     },
+     {
+      "effective_complexity": 12,
+      "complexity": 12,
+      "loss": 4.9123153531897505e-31,
+      "equation": "((x * -1.9527598619461213) + 1.914249658584597) + ((square(x) + 7.330134477474896e-14) * 0.021156666800392684)"
+     },
+     {
+      "effective_complexity": 13,
+      "complexity": 13,
+      "loss": 6.399217582252156e-32,
+      "equation": "(x * ((((x * -1.515105588135923e-14) + 0.02115666680040774) * x) + -1.9527598619461213)) + 1.914249658584597"
+     },
+     {
+      "effective_complexity": 14,
+      "complexity": 14,
+      "loss": 5.865509020253929e-32,
+      "equation": "((square(x) * ((x * -1.5056620855101985e-14) + 0.02115666680040762)) + 1.914249658584597) + (x * -1.9527598619461213)"
+     },
+     {
+      "effective_complexity": 17,
+      "complexity": 17,
+      "loss": 5.665077503558014e-32,
+      "equation": "((((-1.5056620855101985e-14 * sqa(square(x))) + 0.02115666680040762) * square(x)) + 1.914249658584597) + (x * -1.9527598619461213)"
+     }
+    ],
+    "tier_best_raw": {
+     "6": 9.488064153402544e-07,
+     "12": 4.9123153531897505e-31,
+     "18": 5.665077503558014e-32
+    },
+    "tier_best_after_scan_and_dedup": {
+     "6": 9.488064153402544e-07,
+     "12": 4.9123153531897505e-31,
+     "18": 5.665077503558014e-32
+    },
+    "round_trip_max_diff": 0.0,
+    "round_trip_all_passed": true,
+    "loss_max_rel_diff": 5.75423481795297e-16,
+    "complexity_all_ok": true,
+    "round_trip_float32_max_diff": 2.874747373482478e-07
+   },
+   "members": [
+    {
+     "complexity": 1,
+     "loss": 0.1205876041460486,
+     "equation": "0.41467944535300594",
+     "violations": [],
+     "complexity_translated": 1,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 1,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.12058760414604867,
+     "loss_rel_diff": 5.75423481795297e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.1205876041460486,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 7.477258257004848e-09,
+      "tol": 1e-05,
+      "reference_max_diff": 7.477258257004848e-09,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 3,
+     "loss": 0.027822661606687914,
+     "equation": "1.18945939416726 - x",
+     "violations": [],
+     "complexity_translated": 3,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 3,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.027822661606687928,
+     "loss_rel_diff": 4.987944001906188e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.027822661606687914,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 9.766517217180137e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 9.766517217180137e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 4,
+     "loss": 0.009053920631988833,
+     "equation": "square(x - 1.4111580269931443)",
+     "violations": [],
+     "complexity_translated": 4,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 4,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.009053920631988835,
+     "loss_rel_diff": 1.9159914764966836e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.009053920631988833,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.691463145687578e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.691463145687578e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 5,
+     "loss": 9.488064153402544e-07,
+     "equation": "(x * -1.9243087382950028) + 1.9055952711168442",
+     "violations": [],
+     "complexity_translated": 5,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 5,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 9.488064153402545e-07,
+     "loss_rel_diff": 1.1159190820692112e-16,
+     "julia_eval_ok": true,
+     "loss_state": 9.488064153402544e-07,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.1934523036494227e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.1934523036494227e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 7,
+     "loss": 9.488064153402169e-07,
+     "equation": "(x * -2.924308738166302) + (x + 1.9055952710309494)",
+     "violations": [],
+     "complexity_translated": 7,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 7,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 9.488064153402169e-07,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 9.488064153402169e-07,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.874747373482478e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.874747373482478e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 9,
+     "loss": 8.38105673331866e-31,
+     "equation": "(x * ((x * 0.021156666800377626) + -1.9527598619461062)) + 1.914249658584597",
+     "violations": [],
+     "complexity_translated": 9,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 9,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 8.381056733318662e-31,
+     "loss_rel_diff": 2.0899787892408507e-16,
+     "julia_eval_ok": true,
+     "loss_state": 8.38105673331866e-31,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.3995921799292432e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.3995921799292432e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 10,
+     "loss": 8.296471077699068e-31,
+     "equation": "(square(x) * 0.021156666800377626) + ((x * -1.9527598619461062) + 1.914249658584597)",
+     "violations": [],
+     "complexity_translated": 10,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 10,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 8.29647107769907e-31,
+     "loss_rel_diff": 2.1112869122323442e-16,
+     "julia_eval_ok": true,
+     "loss_state": 8.296471077699068e-31,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.0219034057845633e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.0219034057845633e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 11,
+     "loss": 8.279426144061538e-31,
+     "equation": "(x * (-1.9527598619461213 + ((x + 7.330134477474896e-14) * 0.021156666800392684))) + 1.914249658584597",
+     "violations": [],
+     "complexity_translated": 11,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 11,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 8.27942614406154e-31,
+     "loss_rel_diff": 2.1156334387527355e-16,
+     "julia_eval_ok": true,
+     "loss_state": 8.279426144061538e-31,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.3995921821496893e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.3995921821496893e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 12,
+     "loss": 4.9123153531897505e-31,
+     "equation": "((x * -1.9527598619461213) + 1.914249658584597) + ((square(x) + 7.330134477474896e-14) * 0.021156666800392684)",
+     "violations": [],
+     "complexity_translated": 12,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 12,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 4.91231535318975e-31,
+     "loss_rel_diff": 1.7828894874070197e-16,
+     "julia_eval_ok": true,
+     "loss_state": 4.9123153531897505e-31,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.0219034118907899e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.0219034118907899e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 13,
+     "loss": 6.399217582252156e-32,
+     "equation": "(x * ((((x * -1.515105588135923e-14) + 0.02115666680040774) * x) + -1.9527598619461213)) + 1.914249658584597",
+     "violations": [],
+     "complexity_translated": 13,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 13,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 6.399217582252156e-32,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 6.399217582252156e-32,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.3995921821496893e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.3995921821496893e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 14,
+     "loss": 5.865509020253929e-32,
+     "equation": "((square(x) * ((x * -1.5056620855101985e-14) + 0.02115666680040762)) + 1.914249658584597) + (x * -1.9527598619461213)",
+     "violations": [],
+     "complexity_translated": 14,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 14,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 5.865509020253929e-32,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 5.865509020253929e-32,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.6243294487239268e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.6243294487239268e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 17,
+     "loss": 5.665077503558014e-32,
+     "equation": "((((-1.5056620855101985e-14 * sqa(square(x))) + 0.02115666680040762) * square(x)) + 1.914249658584597) + (x * -1.9527598619461213)",
+     "violations": [],
+     "complexity_translated": 17,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 17,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 5.665077503558012e-32,
+     "loss_rel_diff": 1.932479166553652e-16,
+     "julia_eval_ok": true,
+     "loss_state": 5.665077503558014e-32,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.6243294442830347e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.6243294442830347e-07,
+      "passed": true
+     }
+    }
+   ]
+  },
+  {
+   "output": 6,
+   "summary": {
+    "n_members": 9,
+    "n_violating": 2,
+    "violating": [
+     {
+      "complexity": 6,
+      "equation": "3.660155348636135 - ppow(1.2607989109501783, x)",
+      "violations": [
+       "ppow: exponent is not a constant"
+      ]
+     },
+     {
+      "complexity": 8,
+      "equation": "(ppow(-1.1397034606450351, x) * -1.1223896121124468) + 3.8016733013472876",
+      "violations": [
+       "ppow: exponent is not a constant"
+      ]
+     }
+    ],
+    "n_gauge_duplicates": 0,
+    "members_with_gauge_terms": 0,
+    "n_front_after_scan_and_dedup": 7,
+    "front_after_scan_and_dedup": [
+     {
+      "effective_complexity": 1,
+      "complexity": 1,
+      "loss": 0.02237288570938354,
+      "equation": "1.5579202546472015"
+     },
+     {
+      "effective_complexity": 3,
+      "complexity": 3,
+      "loss": 0.0031232934547906106,
+      "equation": "2.465338669750892 - x"
+     },
+     {
+      "effective_complexity": 4,
+      "complexity": 4,
+      "loss": 7.342476317599055e-05,
+      "equation": "2.390228752027933 - square(x)"
+     },
+     {
+      "effective_complexity": 9,
+      "complexity": 9,
+      "loss": 2.8515714819673448e-31,
+      "equation": "(((x * -0.5651801824569483) + -0.6735780239105565) * x) + 2.639541625976575"
+     },
+     {
+      "effective_complexity": 11,
+      "complexity": 11,
+      "loss": 2.3678454524782644e-31,
+      "equation": "((x * (-0.6735780239105565 + (x * -0.5651801824569483))) + 3.678391159687674) - 1.038849533711099"
+     },
+     {
+      "effective_complexity": 12,
+      "complexity": 12,
+      "loss": 2.2351064898009738e-31,
+      "equation": "((x * -0.6735780239105565) + ((square(x) * -0.5651801824569483) - 1.038849533711099)) + 3.678391159687674"
+     },
+     {
+      "effective_complexity": 16,
+      "complexity": 16,
+      "loss": 1.9411954892799104e-31,
+      "equation": "((x + (((square(x) * -0.5651801824569483) - 1.038849533711099) - x)) + (x * -0.6735780239105565)) + 3.678391159687674"
+     }
+    ],
+    "tier_best_raw": {
+     "6": 1.0543692939150873e-06,
+     "12": 2.2351064898009738e-31,
+     "18": 1.9411954892799104e-31
+    },
+    "tier_best_after_scan_and_dedup": {
+     "6": 7.342476317599055e-05,
+     "12": 2.2351064898009738e-31,
+     "18": 1.9411954892799104e-31
+    },
+    "round_trip_max_diff": 0.0,
+    "round_trip_all_passed": true,
+    "loss_max_rel_diff": 1.3923902864691463e-13,
+    "complexity_all_ok": true,
+    "round_trip_float32_max_diff": 4.126144990124203e-07
+   },
+   "members": [
+    {
+     "complexity": 1,
+     "loss": 0.02237288570938354,
+     "equation": "1.5579202546472015",
+     "violations": [],
+     "complexity_translated": 1,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 1,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.02237288570938355,
+     "loss_rel_diff": 4.652212053045719e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.02237288570938354,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.713316343301187e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 3.713316343301187e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 3,
+     "loss": 0.0031232934547906106,
+     "equation": "2.465338669750892 - x",
+     "violations": [],
+     "complexity_translated": 3,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 3,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0031232934547906115,
+     "loss_rel_diff": 2.77707410636684e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.0031232934547906106,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.219804042218442e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.219804042218442e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 4,
+     "loss": 7.342476317599055e-05,
+     "equation": "2.390228752027933 - square(x)",
+     "violations": [],
+     "complexity_translated": 4,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 4,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 7.342476317599058e-05,
+     "loss_rel_diff": 3.6915412647869185e-16,
+     "julia_eval_ok": true,
+     "loss_state": 7.342476317599055e-05,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.4419190685899252e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.4419190685899252e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 6,
+     "loss": 1.0543692939150873e-06,
+     "equation": "3.660155348636135 - ppow(1.2607989109501783, x)",
+     "violations": [
+      "ppow: exponent is not a constant"
+     ],
+     "complexity_translated": 6,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 6,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 1.0543692939151978e-06,
+     "loss_rel_diff": 1.0483784026584926e-13,
+     "julia_eval_ok": true,
+     "loss_state": 1.0543692939150873e-06,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 4.440892098500626e-16,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.4956023469968613e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.4956023469968613e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 8,
+     "loss": 5.353305038301855e-07,
+     "equation": "(ppow(-1.1397034606450351, x) * -1.1223896121124468) + 3.8016733013472876",
+     "violations": [
+      "ppow: exponent is not a constant"
+     ],
+     "complexity_translated": 8,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 8,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 5.353305038301109e-07,
+     "loss_rel_diff": 1.3923902864691463e-13,
+     "julia_eval_ok": true,
+     "loss_state": 5.353305038301855e-07,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 8.881784197001252e-16,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 4.126144990124203e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 4.126144990124203e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 9,
+     "loss": 2.8515714819673448e-31,
+     "equation": "(((x * -0.5651801824569483) + -0.6735780239105565) * x) + 2.639541625976575",
+     "violations": [],
+     "complexity_translated": 9,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 9,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 2.8515714819673443e-31,
+     "loss_rel_diff": 1.5356647128459398e-16,
+     "julia_eval_ok": true,
+     "loss_state": 2.8515714819673448e-31,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.276730507981938e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.276730507981938e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 11,
+     "loss": 2.3678454524782644e-31,
+     "equation": "((x * (-0.6735780239105565 + (x * -0.5651801824569483))) + 3.678391159687674) - 1.038849533711099",
+     "violations": [],
+     "complexity_translated": 11,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 11,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 2.367845452478264e-31,
+     "loss_rel_diff": 1.8493849319565127e-16,
+     "julia_eval_ok": true,
+     "loss_state": 2.3678454524782644e-31,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.2019921330773684e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.2019921330773684e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 12,
+     "loss": 2.2351064898009738e-31,
+     "equation": "((x * -0.6735780239105565) + ((square(x) * -0.5651801824569483) - 1.038849533711099)) + 3.678391159687674",
+     "violations": [],
+     "complexity_translated": 12,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 12,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 2.2351064898009747e-31,
+     "loss_rel_diff": 3.91843316727606e-16,
+     "julia_eval_ok": true,
+     "loss_state": 2.2351064898009738e-31,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.442999242902033e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.442999242902033e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 16,
+     "loss": 1.9411954892799104e-31,
+     "equation": "((x + (((square(x) * -0.5651801824569483) - 1.038849533711099) - x)) + (x * -0.6735780239105565)) + 3.678391159687674",
+     "violations": [],
+     "complexity_translated": 16,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 16,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 1.9411954892799104e-31,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 1.9411954892799104e-31,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.442999242902033e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.442999242902033e-07,
+      "passed": true
+     }
+    }
+   ]
+  },
+  {
+   "output": 7,
+   "summary": {
+    "n_members": 13,
+    "n_violating": 0,
+    "violating": [],
+    "n_gauge_duplicates": 0,
+    "members_with_gauge_terms": 0,
+    "n_front_after_scan_and_dedup": 13,
+    "front_after_scan_and_dedup": [
+     {
+      "effective_complexity": 1,
+      "complexity": 1,
+      "loss": 1.0196917223622637,
+      "equation": "-1.976915998248361"
+     },
+     {
+      "effective_complexity": 3,
+      "complexity": 3,
+      "loss": 0.20528826677492198,
+      "equation": "x * -3.1697749686815913"
+     },
+     {
+      "effective_complexity": 5,
+      "complexity": 5,
+      "loss": 0.049825662490370716,
+      "equation": "(x * -2.4000077819215506) + -0.6587671021450429"
+     },
+     {
+      "effective_complexity": 6,
+      "complexity": 6,
+      "loss": 0.009641911768366948,
+      "equation": "square(x + -1.6086363615002752) + -3.267642782235084"
+     },
+     {
+      "effective_complexity": 7,
+      "complexity": 7,
+      "loss": 0.006590189322958626,
+      "equation": "tanh(x + 0.1920073015498441) * -3.4653709981943224"
+     },
+     {
+      "effective_complexity": 8,
+      "complexity": 8,
+      "loss": 0.0016334141255180637,
+      "equation": "square((x * 1.2993035549217447) - 1.4545123210154) + -2.8101032870426375"
+     },
+     {
+      "effective_complexity": 9,
+      "complexity": 9,
+      "loss": 0.0003955504038034478,
+      "equation": "(x * (exp(x) + -4.766083276817979)) + -0.6506365107048219"
+     },
+     {
+      "effective_complexity": 10,
+      "complexity": 10,
+      "loss": 2.0507901761288873e-05,
+      "equation": "(x * (square(-0.2818843986322627 - x) + -3.729728264407686)) + -0.6328393945104683"
+     },
+     {
+      "effective_complexity": 11,
+      "complexity": 11,
+      "loss": 2.0507901761288486e-05,
+      "equation": "(x * ((x * (x + 0.5637687994778432)) + -3.6502694520815937)) + -0.6328393945104683"
+     },
+     {
+      "effective_complexity": 12,
+      "complexity": 12,
+      "loss": 2.0507901761288202e-05,
+      "equation": "(square(x) * (x + 0.5637687984933425)) + ((x * -3.65026945122723) + -0.6328393945169567)"
+     },
+     {
+      "effective_complexity": 13,
+      "complexity": 13,
+      "loss": 3.045872926883157e-30,
+      "equation": "(((((0.8992400169372512 * x) + 0.6770654320716861) * x) + -3.6633114814758305) * x) + -0.6390520334243753"
+     },
+     {
+      "effective_complexity": 15,
+      "complexity": 15,
+      "loss": 2.8521592215733287e-30,
+      "equation": "-0.6390520334243753 + ((x * ((square(x) * 0.8992400169372512) + -3.6633114814758305)) + (square(x) * 0.6770654320716861))"
+     },
+     {
+      "effective_complexity": 16,
+      "complexity": 16,
+      "loss": 2.8066884467229967e-30,
+      "equation": "-0.6390520334243753 + ((((x * (0.8992400169372512 * x)) + -3.6633114814758305) * x) + (square(x) * 0.6770654320716861))"
+     }
+    ],
+    "tier_best_raw": {
+     "6": 0.009641911768366948,
+     "12": 2.0507901761288202e-05,
+     "18": 2.8066884467229967e-30
+    },
+    "tier_best_after_scan_and_dedup": {
+     "6": 0.009641911768366948,
+     "12": 2.0507901761288202e-05,
+     "18": 2.8066884467229967e-30
+    },
+    "round_trip_max_diff": 4.440892098500626e-16,
+    "round_trip_all_passed": true,
+    "loss_max_rel_diff": 8.710264094745529e-16,
+    "complexity_all_ok": true,
+    "round_trip_float32_max_diff": 4.5877137866412454e-07
+   },
+   "members": [
+    {
+     "complexity": 1,
+     "loss": 1.0196917223622637,
+     "equation": "-1.976915998248361",
+     "violations": [],
+     "complexity_translated": 1,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 1,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 1.0196917223622646,
+     "loss_rel_diff": 8.710264094745529e-16,
+     "julia_eval_ok": true,
+     "loss_state": 1.0196917223622637,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 4.270484299517818e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 4.270484299517818e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 3,
+     "loss": 0.20528826677492198,
+     "equation": "x * -3.1697749686815913",
+     "violations": [],
+     "complexity_translated": 3,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 3,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.20528826677492207,
+     "loss_rel_diff": 4.05608796620512e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.20528826677492198,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.2334927285427852e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.2334927285427852e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 5,
+     "loss": 0.049825662490370716,
+     "equation": "(x * -2.4000077819215506) + -0.6587671021450429",
+     "violations": [],
+     "complexity_translated": 5,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 5,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.04982566249037074,
+     "loss_rel_diff": 4.1779036486960323e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.049825662490370716,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.0370533909973574e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 3.0370533909973574e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 6,
+     "loss": 0.009641911768366948,
+     "equation": "square(x + -1.6086363615002752) + -3.267642782235084",
+     "violations": [],
+     "complexity_translated": 6,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 6,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.009641911768366951,
+     "loss_rel_diff": 3.5982977601352135e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.009641911768366948,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.6887693388720777e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 3.6887693388720777e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 7,
+     "loss": 0.006590189322958626,
+     "equation": "tanh(x + 0.1920073015498441) * -3.4653709981943224",
+     "violations": [],
+     "complexity_translated": 7,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 7,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.006590189322958631,
+     "loss_rel_diff": 7.896845102462155e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.006590189322958626,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 4.440892098500626e-16,
+      "tol": 1e-05,
+      "reference_max_diff": 4.440892098500626e-16,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.488688686241858e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.488688686241858e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 8,
+     "loss": 0.0016334141255180637,
+     "equation": "square((x * 1.2993035549217447) - 1.4545123210154) + -2.8101032870426375",
+     "violations": [],
+     "complexity_translated": 8,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 8,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0016334141255180633,
+     "loss_rel_diff": 2.6550576624691114e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.0016334141255180637,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 4.5877137866412454e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 4.5877137866412454e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 9,
+     "loss": 0.0003955504038034478,
+     "equation": "(x * (exp(x) + -4.766083276817979)) + -0.6506365107048219",
+     "violations": [],
+     "complexity_translated": 9,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 9,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.00039555040380344787,
+     "loss_rel_diff": 1.370498123703412e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.0003955504038034478,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.9737068052426707e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.9737068052426707e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 10,
+     "loss": 2.0507901761288873e-05,
+     "equation": "(x * (square(-0.2818843986322627 - x) + -3.729728264407686)) + -0.6328393945104683",
+     "violations": [],
+     "complexity_translated": 10,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 10,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 2.0507901761288883e-05,
+     "loss_rel_diff": 4.956331215823415e-16,
+     "julia_eval_ok": true,
+     "loss_state": 2.0507901761288873e-05,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.8982769473273606e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.8982769473273606e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 11,
+     "loss": 2.0507901761288486e-05,
+     "equation": "(x * ((x * (x + 0.5637687994778432)) + -3.6502694520815937)) + -0.6328393945104683",
+     "violations": [],
+     "complexity_translated": 11,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 11,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 2.0507901761288493e-05,
+     "loss_rel_diff": 3.3042208105490057e-16,
+     "julia_eval_ok": true,
+     "loss_state": 2.0507901761288486e-05,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.8974688426330886e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.8974688426330886e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 12,
+     "loss": 2.0507901761288202e-05,
+     "equation": "(square(x) * (x + 0.5637687984933425)) + ((x * -3.65026945122723) + -0.6328393945169567)",
+     "violations": [],
+     "complexity_translated": 12,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 12,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 2.0507901761288205e-05,
+     "loss_rel_diff": 1.6521104052745258e-16,
+     "julia_eval_ok": true,
+     "loss_state": 2.0507901761288202e-05,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.484324739844169e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 3.484324739844169e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 13,
+     "loss": 3.045872926883157e-30,
+     "equation": "(((((0.8992400169372512 * x) + 0.6770654320716861) * x) + -3.6633114814758305) * x) + -0.6390520334243753",
+     "violations": [],
+     "complexity_translated": 13,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 13,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 3.045872926883157e-30,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 3.045872926883157e-30,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.041551348559324e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 3.041551348559324e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 15,
+     "loss": 2.8521592215733287e-30,
+     "equation": "-0.6390520334243753 + ((x * ((square(x) * 0.8992400169372512) + -3.6633114814758305)) + (square(x) * 0.6770654320716861))",
+     "violations": [],
+     "complexity_translated": 15,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 15,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 2.8521592215733294e-30,
+     "loss_rel_diff": 2.45655721764338e-16,
+     "julia_eval_ok": true,
+     "loss_state": 2.8521592215733287e-30,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.0415513396775395e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 3.0415513396775395e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 16,
+     "loss": 2.8066884467229967e-30,
+     "equation": "-0.6390520334243753 + ((((x * (0.8992400169372512 * x)) + -3.6633114814758305) * x) + (square(x) * 0.6770654320716861))",
+     "violations": [],
+     "complexity_translated": 16,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 16,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 2.806688446722997e-30,
+     "loss_rel_diff": 1.2481777822195853e-16,
+     "julia_eval_ok": true,
+     "loss_state": 2.8066884467229967e-30,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.0415513396775395e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 3.0415513396775395e-07,
+      "passed": true
+     }
+    }
+   ]
+  },
+  {
+   "output": 8,
+   "summary": {
+    "n_members": 12,
+    "n_violating": 1,
+    "violating": [
+     {
+      "complexity": 6,
+      "equation": "ppow(1.9445268167490872, x) * -1.4666912707284094",
+      "violations": [
+       "ppow: exponent is not a constant"
+      ]
+     }
+    ],
+    "n_gauge_duplicates": 0,
+    "members_with_gauge_terms": 0,
+    "n_front_after_scan_and_dedup": 11,
+    "front_after_scan_and_dedup": [
+     {
+      "effective_complexity": 1,
+      "complexity": 1,
+      "loss": 0.13671997049897583,
+      "equation": "-3.8574662343978594"
+     },
+     {
+      "effective_complexity": 3,
+      "complexity": 3,
+      "loss": 0.0025567757949930083,
+      "equation": "x * -4.3252589907721415"
+     },
+     {
+      "effective_complexity": 5,
+      "complexity": 5,
+      "loss": 0.0006097764963487997,
+      "equation": "(x * -3.8655621042509907) + -0.41418020327449545"
+     },
+     {
+      "effective_complexity": 7,
+      "complexity": 7,
+      "loss": 2.3750573101487614e-05,
+      "equation": "(exp(x) * -1.6961489387258266) + 0.2939884803444978"
+     },
+     {
+      "effective_complexity": 8,
+      "complexity": 8,
+      "loss": 4.56093549399172e-12,
+      "equation": "(square(x + 0.4510079606902109) * -1.5255725653953733) + -1.0970208095558822"
+     },
+     {
+      "effective_complexity": 9,
+      "complexity": 9,
+      "loss": 2.2970816436122494e-30,
+      "equation": "(((x * -1.525572299957232) + -1.3760688304901678) * x) + -1.407354593276963"
+     },
+     {
+      "effective_complexity": 10,
+      "complexity": 10,
+      "loss": 2.1305798493223863e-30,
+      "equation": "((square(x) * -1.5255722999572319) + (-1.3760688304901678 * x)) + -1.407354593276963"
+     },
+     {
+      "effective_complexity": 13,
+      "complexity": 13,
+      "loss": 2.1381420194119996e-31,
+      "equation": "(x * ((((x * -2.6181606954813198e-14) + -1.5255722999572081) * x) + -1.3760688304901678)) + -1.407354593276963"
+     },
+     {
+      "effective_complexity": 14,
+      "complexity": 14,
+      "loss": 1.7623662903501568e-31,
+      "equation": "-1.407354593276963 + ((((-2.6181606954813198e-14 * square(x)) + (-1.5255722999572081 * x)) + -1.3760688304901678) * x)"
+     },
+     {
+      "effective_complexity": 17,
+      "complexity": 17,
+      "loss": 1.5568178439261035e-31,
+      "equation": "((((((-2.6181606954813198e-14 * x) + -1.5255722999572081) * x) + -1.3760688304901678) * x) + x) + (-1.407354593276963 - x)"
+     },
+     {
+      "effective_complexity": 18,
+      "complexity": 18,
+      "loss": 1.1393943146081088e-31,
+      "equation": "((((x * -1.5255722999572081) + ((square(x) * -2.6181606954813198e-14) + -1.3760688304901678)) * x) + x) + (-1.407354593276963 - x)"
+     }
+    ],
+    "tier_best_raw": {
+     "6": 4.84001626868543e-05,
+     "12": 2.1305798493223863e-30,
+     "18": 1.1393943146081088e-31
+    },
+    "tier_best_after_scan_and_dedup": {
+     "6": 0.0006097764963487997,
+     "12": 2.1305798493223863e-30,
+     "18": 1.1393943146081088e-31
+    },
+    "round_trip_max_diff": 0.0,
+    "round_trip_all_passed": true,
+    "loss_max_rel_diff": 0.03311207989746185,
+    "complexity_all_ok": true,
+    "round_trip_float32_max_diff": 6.325343688828866e-07
+   },
+   "members": [
+    {
+     "complexity": 1,
+     "loss": 0.13671997049897583,
+     "equation": "-3.8574662343978594",
+     "violations": [],
+     "complexity_translated": 1,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 1,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.13671997049897586,
+     "loss_rel_diff": 2.0301039792746905e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.13671997049897583,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.3542146515277409e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 1.3542146515277409e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 3,
+     "loss": 0.0025567757949930083,
+     "equation": "x * -4.3252589907721415",
+     "violations": [],
+     "complexity_translated": 3,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 3,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0025567757949930083,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 0.0025567757949930083,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.894394380310473e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 3.894394380310473e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 5,
+     "loss": 0.0006097764963487997,
+     "equation": "(x * -3.8655621042509907) + -0.41418020327449545",
+     "violations": [],
+     "complexity_translated": 5,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 5,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0006097764963487995,
+     "loss_rel_diff": 1.7780320805696116e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.0006097764963487997,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.599973577017579e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 3.599973577017579e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 6,
+     "loss": 4.84001626868543e-05,
+     "equation": "ppow(1.9445268167490872, x) * -1.4666912707284094",
+     "violations": [
+      "ppow: exponent is not a constant"
+     ],
+     "complexity_translated": 6,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 6,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 4.84001626868543e-05,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 4.84001626868543e-05,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 5.796391802093126e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 5.796391802093126e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 7,
+     "loss": 2.3750573101487614e-05,
+     "equation": "(exp(x) * -1.6961489387258266) + 0.2939884803444978",
+     "violations": [],
+     "complexity_translated": 7,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 7,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 2.3750573101487607e-05,
+     "loss_rel_diff": 2.8530947649469444e-16,
+     "julia_eval_ok": true,
+     "loss_state": 2.3750573101487614e-05,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 6.325343688828866e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 6.325343688828866e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 8,
+     "loss": 4.56093549399172e-12,
+     "equation": "(square(x + 0.4510079606902109) * -1.5255725653953733) + -1.0970208095558822",
+     "violations": [],
+     "complexity_translated": 8,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 8,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 4.56093549399172e-12,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 4.56093549399172e-12,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 5.55959538850459e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 5.55959538850459e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 9,
+     "loss": 2.2970816436122494e-30,
+     "equation": "(((x * -1.525572299957232) + -1.3760688304901678) * x) + -1.407354593276963",
+     "violations": [],
+     "complexity_translated": 9,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 9,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 2.2970816436122494e-30,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 2.2970816436122494e-30,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.821747478482962e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 3.821747478482962e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 10,
+     "loss": 2.1305798493223863e-30,
+     "equation": "((square(x) * -1.5255722999572319) + (-1.3760688304901678 * x)) + -1.407354593276963",
+     "violations": [],
+     "complexity_translated": 10,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 10,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 2.130579849322387e-30,
+     "loss_rel_diff": 3.2885377770997147e-16,
+     "julia_eval_ok": true,
+     "loss_state": 2.1305798493223863e-30,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.821747478482962e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 3.821747478482962e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 13,
+     "loss": 2.1381420194119996e-31,
+     "equation": "(x * ((((x * -2.6181606954813198e-14) + -1.5255722999572081) * x) + -1.3760688304901678)) + -1.407354593276963",
+     "violations": [],
+     "complexity_translated": 13,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 13,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 2.20894034879089e-31,
+     "loss_rel_diff": 0.03311207989746185,
+     "julia_eval_ok": true,
+     "loss_state": 2.1381420194119996e-31,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.8217474607193935e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 3.8217474607193935e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 14,
+     "loss": 1.7623662903501568e-31,
+     "equation": "-1.407354593276963 + ((((-2.6181606954813198e-14 * square(x)) + (-1.5255722999572081 * x)) + -1.3760688304901678) * x)",
+     "violations": [],
+     "complexity_translated": 14,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 14,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 1.7623662903501568e-31,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 1.7623662903501568e-31,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.8217474696011777e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 3.8217474696011777e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 17,
+     "loss": 1.5568178439261035e-31,
+     "equation": "((((((-2.6181606954813198e-14 * x) + -1.5255722999572081) * x) + -1.3760688304901678) * x) + x) + (-1.407354593276963 - x)",
+     "violations": [],
+     "complexity_translated": 17,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 17,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 1.5568178439261035e-31,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 1.5568178439261035e-31,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.8217474607193935e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 3.8217474607193935e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 18,
+     "loss": 1.1393943146081088e-31,
+     "equation": "((((x * -1.5255722999572081) + ((square(x) * -2.6181606954813198e-14) + -1.3760688304901678)) * x) + x) + (-1.407354593276963 - x)",
+     "violations": [],
+     "complexity_translated": 18,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 18,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 1.1393943146081088e-31,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 1.1393943146081088e-31,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.8217474696011777e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 3.8217474696011777e-07,
+      "passed": true
+     }
+    }
+   ]
+  },
+  {
+   "output": 9,
+   "summary": {
+    "n_members": 11,
+    "n_violating": 0,
+    "violating": [],
+    "n_gauge_duplicates": 0,
+    "members_with_gauge_terms": 0,
+    "n_front_after_scan_and_dedup": 11,
+    "front_after_scan_and_dedup": [
+     {
+      "effective_complexity": 1,
+      "complexity": 1,
+      "loss": 0.292589627627143,
+      "equation": "-2.9401895725129794"
+     },
+     {
+      "effective_complexity": 3,
+      "complexity": 3,
+      "loss": 0.05836751305708502,
+      "equation": "-2.317125705527161 - x"
+     },
+     {
+      "effective_complexity": 5,
+      "complexity": 5,
+      "loss": 0.0006598464585391228,
+      "equation": "(x * -1.800531016136539) + -1.8183437549280963"
+     },
+     {
+      "effective_complexity": 7,
+      "complexity": 7,
+      "loss": 3.396764185821584e-05,
+      "equation": "(-1.7860145344584248 - x) - atan(x)"
+     },
+     {
+      "effective_complexity": 9,
+      "complexity": 9,
+      "loss": 6.2896534181425145e-06,
+      "equation": "(-1.841195102297804 - x) - tanh(x + -0.06770976614160941)"
+     },
+     {
+      "effective_complexity": 10,
+      "complexity": 10,
+      "loss": 7.798979002305012e-07,
+      "equation": "(((square(x) * 0.18633225034910525) + -1.9773325420245547) * x) + -1.780153456290217"
+     },
+     {
+      "effective_complexity": 12,
+      "complexity": 12,
+      "loss": 1.2520053780488001e-10,
+      "equation": "(x * ((square(x + -0.07710355323697261) * 0.2099683037047807) + -1.969276413996477)) + -1.7795944401206083"
+     },
+     {
+      "effective_complexity": 13,
+      "complexity": 13,
+      "loss": 1.764588461164971e-30,
+      "equation": "(((((0.2096666097641048 * x) + -0.03197532147170539) * x) + -1.968136072158808) * x) + -1.7796036005020124"
+     },
+     {
+      "effective_complexity": 14,
+      "complexity": 14,
+      "loss": 1.7494781784009987e-30,
+      "equation": "(x * ((x * -0.03197532147170539) + ((square(x) * 0.2096666097641048) + -1.968136072158808))) + -1.7796036005020124"
+     },
+     {
+      "effective_complexity": 17,
+      "complexity": 17,
+      "loss": 1.7457287422022582e-30,
+      "equation": "(((((((x + 0.2096666097641048) - x) * x) + -0.03197532147170539) * x) + -1.968136072158808) * x) + -1.7796036005020124"
+     },
+     {
+      "effective_complexity": 18,
+      "complexity": 18,
+      "loss": 1.7206905861161368e-30,
+      "equation": "(((((x + 0.2096666097641048) - x) * square(x)) + ((x * -0.03197532147170539) + -1.968136072158808)) * x) + -1.7796036005020124"
+     }
+    ],
+    "tier_best_raw": {
+     "6": 0.0006598464585391228,
+     "12": 1.2520053780488001e-10,
+     "18": 1.7206905861161368e-30
+    },
+    "tier_best_after_scan_and_dedup": {
+     "6": 0.0006598464585391228,
+     "12": 1.2520053780488001e-10,
+     "18": 1.7206905861161368e-30
+    },
+    "round_trip_max_diff": 4.440892098500626e-16,
+    "round_trip_all_passed": true,
+    "loss_max_rel_diff": 6.0601880727635114e-15,
+    "complexity_all_ok": true,
+    "round_trip_float32_max_diff": 3.388044067520468e-07
+   },
+   "members": [
+    {
+     "complexity": 1,
+     "loss": 0.292589627627143,
+     "equation": "-2.9401895725129794",
+     "violations": [],
+     "complexity_translated": 1,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 1,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.29258962762714313,
+     "loss_rel_diff": 3.7944715731343415e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.292589627627143,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.7477865316427597e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 2.7477865316427597e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 3,
+     "loss": 0.05836751305708502,
+     "equation": "-2.317125705527161 - x",
+     "violations": [],
+     "complexity_translated": 3,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 3,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.05836751305708503,
+     "loss_rel_diff": 1.188828089543716e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.05836751305708502,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.0862196326021376e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.0862196326021376e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 5,
+     "loss": 0.0006598464585391228,
+     "equation": "(x * -1.800531016136539) + -1.8183437549280963",
+     "violations": [],
+     "complexity_translated": 5,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 5,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0006598464585391225,
+     "loss_rel_diff": 3.286225631598874e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.0006598464585391228,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.1507602632198086e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.1507602632198086e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 7,
+     "loss": 3.396764185821584e-05,
+     "equation": "(-1.7860145344584248 - x) - atan(x)",
+     "violations": [],
+     "complexity_translated": 7,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 7,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 3.396764185821572e-05,
+     "loss_rel_diff": 3.391359379830543e-15,
+     "julia_eval_ok": true,
+     "loss_state": 3.396764185821584e-05,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 4.440892098500626e-16,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.2094802876182484e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.2094802876182484e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 9,
+     "loss": 6.2896534181425145e-06,
+     "equation": "(-1.841195102297804 - x) - tanh(x + -0.06770976614160941)",
+     "violations": [],
+     "complexity_translated": 9,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 9,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 6.289653418142553e-06,
+     "loss_rel_diff": 6.0601880727635114e-15,
+     "julia_eval_ok": true,
+     "loss_state": 6.2896534181425145e-06,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 4.440892098500626e-16,
+      "tol": 1e-05,
+      "reference_max_diff": 4.440892098500626e-16,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.165799566355986e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.165799566355986e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 10,
+     "loss": 7.798979002305012e-07,
+     "equation": "(((square(x) * 0.18633225034910525) + -1.9773325420245547) * x) + -1.780153456290217",
+     "violations": [],
+     "complexity_translated": 10,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 10,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 7.798979002305011e-07,
+     "loss_rel_diff": 1.3576023012178215e-16,
+     "julia_eval_ok": true,
+     "loss_state": 7.798979002305012e-07,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.388044067520468e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 3.388044067520468e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 12,
+     "loss": 1.2520053780488001e-10,
+     "equation": "(x * ((square(x + -0.07710355323697261) * 0.2099683037047807) + -1.969276413996477)) + -1.7795944401206083",
+     "violations": [],
+     "complexity_translated": 12,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 12,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 1.2520053780488e-10,
+     "loss_rel_diff": 2.0646392256371417e-16,
+     "julia_eval_ok": true,
+     "loss_state": 1.2520053780488001e-10,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.5555622684692025e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.5555622684692025e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 13,
+     "loss": 1.764588461164971e-30,
+     "equation": "(((((0.2096666097641048 * x) + -0.03197532147170539) * x) + -1.968136072158808) * x) + -1.7796036005020124",
+     "violations": [],
+     "complexity_translated": 13,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 13,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 1.764588461164971e-30,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 1.764588461164971e-30,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.874913246879828e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.874913246879828e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 14,
+     "loss": 1.7494781784009987e-30,
+     "equation": "(x * ((x * -0.03197532147170539) + ((square(x) * 0.2096666097641048) + -1.968136072158808))) + -1.7796036005020124",
+     "violations": [],
+     "complexity_translated": 14,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 14,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 1.7494781784009983e-30,
+     "loss_rel_diff": 2.0024520477380096e-16,
+     "julia_eval_ok": true,
+     "loss_state": 1.7494781784009987e-30,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.5340096570781725e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.5340096570781725e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 17,
+     "loss": 1.7457287422022582e-30,
+     "equation": "(((((((x + 0.2096666097641048) - x) * x) + -0.03197532147170539) * x) + -1.968136072158808) * x) + -1.7796036005020124",
+     "violations": [],
+     "complexity_translated": 17,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 17,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 1.7457287422022582e-30,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 1.7457287422022582e-30,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.874913246879828e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.874913246879828e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 18,
+     "loss": 1.7206905861161368e-30,
+     "equation": "(((((x + 0.2096666097641048) - x) * square(x)) + ((x * -0.03197532147170539) + -1.968136072158808)) * x) + -1.7796036005020124",
+     "violations": [],
+     "complexity_translated": 18,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 18,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 1.7206905861161364e-30,
+     "loss_rel_diff": 2.0359535811254758e-16,
+     "julia_eval_ok": true,
+     "loss_state": 1.7206905861161368e-30,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.874913246879828e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.874913246879828e-07,
+      "passed": true
+     }
+    }
+   ]
+  },
+  {
+   "output": 10,
+   "summary": {
+    "n_members": 7,
+    "n_violating": 0,
+    "violating": [],
+    "n_gauge_duplicates": 0,
+    "members_with_gauge_terms": 0,
+    "n_front_after_scan_and_dedup": 7,
+    "front_after_scan_and_dedup": [
+     {
+      "effective_complexity": 1,
+      "complexity": 1,
+      "loss": 0.0027660239082234568,
+      "equation": "2.292492488059432"
+     },
+     {
+      "effective_complexity": 5,
+      "complexity": 5,
+      "loss": 0.0010563693465547547,
+      "equation": "l1p(x + 8.44715394274242)"
+     },
+     {
+      "effective_complexity": 7,
+      "complexity": 7,
+      "loss": 0.0003979921553789709,
+      "equation": "tanh(x + 1.4784398008861759) + 1.3482812664713615"
+     },
+     {
+      "effective_complexity": 8,
+      "complexity": 8,
+      "loss": 1.6311588937835505e-18,
+      "equation": "(square(x + -0.5716439116555935) * -0.23456087697742514) + 2.3339470355420318"
+     },
+     {
+      "effective_complexity": 9,
+      "complexity": 9,
+      "loss": 2.9964456703172293e-32,
+      "equation": "2.257297992706299 + (((x * -0.23456087708473206) + 0.2681705951690674) * x)"
+     },
+     {
+      "effective_complexity": 10,
+      "complexity": 10,
+      "loss": 1.0125855327858891e-32,
+      "equation": "((square(x) * -0.23456087708473206) + 2.257297992706299) + (x * 0.2681705951690674)"
+     },
+     {
+      "effective_complexity": 14,
+      "complexity": 14,
+      "loss": 2.5104880902860762e-33,
+      "equation": "((x + (0.26817059516906744 - x)) * x) + ((square(x) * -0.23456087708473206) + 2.257297992706299)"
+     }
+    ],
+    "tier_best_raw": {
+     "6": 0.0010563693465547547,
+     "12": 1.0125855327858891e-32,
+     "18": 2.5104880902860762e-33
+    },
+    "tier_best_after_scan_and_dedup": {
+     "6": 0.0010563693465547547,
+     "12": 1.0125855327858891e-32,
+     "18": 2.5104880902860762e-33
+    },
+    "round_trip_max_diff": 0.0,
+    "round_trip_all_passed": true,
+    "loss_max_rel_diff": 4.331631977088694,
+    "complexity_all_ok": true,
+    "round_trip_float32_max_diff": 2.245242480825027e-07
+   },
+   "members": [
+    {
+     "complexity": 1,
+     "loss": 0.0027660239082234568,
+     "equation": "2.292492488059432",
+     "violations": [],
+     "complexity_translated": 1,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 1,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0027660239082234576,
+     "loss_rel_diff": 3.135770936070783e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.0027660239082234568,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 9.83804770982033e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 9.83804770982033e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 5,
+     "loss": 0.0010563693465547547,
+     "equation": "l1p(x + 8.44715394274242)",
+     "violations": [],
+     "complexity_translated": 5,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 5,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0010563693465547542,
+     "loss_rel_diff": 4.1053905095657075e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.0010563693465547547,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 4.440892098500626e-16,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.6322222329279157e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.6322222329279157e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 7,
+     "loss": 0.0003979921553789709,
+     "equation": "tanh(x + 1.4784398008861759) + 1.3482812664713615",
+     "violations": [],
+     "complexity_translated": 7,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 7,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.00039799215537897093,
+     "loss_rel_diff": 1.3620898776925887e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.0003979921553789709,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 4.440892098500626e-16,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.479187736741494e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.479187736741494e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 8,
+     "loss": 1.6311588937835505e-18,
+     "equation": "(square(x + -0.5716439116555935) * -0.23456087697742514) + 2.3339470355420318",
+     "violations": [],
+     "complexity_translated": 8,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 8,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 1.6311588937835498e-18,
+     "loss_rel_diff": 4.722850610635362e-16,
+     "julia_eval_ok": true,
+     "loss_state": 1.6311588937835505e-18,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.0859550620144773e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.0859550620144773e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 9,
+     "loss": 2.9964456703172293e-32,
+     "equation": "2.257297992706299 + (((x * -0.23456087708473206) + 0.2681705951690674) * x)",
+     "violations": [],
+     "complexity_translated": 9,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 9,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 2.996445670317229e-32,
+     "loss_rel_diff": 1.8267716917054301e-16,
+     "julia_eval_ok": true,
+     "loss_state": 2.9964456703172293e-32,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.1848241898704259e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.1848241898704259e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 10,
+     "loss": 1.0125855327858891e-32,
+     "equation": "((square(x) * -0.23456087708473206) + 2.257297992706299) + (x * 0.2681705951690674)",
+     "violations": [],
+     "complexity_translated": 10,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 10,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 1.012585532785889e-32,
+     "loss_rel_diff": 1.3514468528917484e-16,
+     "julia_eval_ok": true,
+     "loss_state": 1.0125855327858891e-32,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.245242480825027e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.245242480825027e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 14,
+     "loss": 2.5104880902860762e-33,
+     "equation": "((x + (0.26817059516906744 - x)) * x) + ((square(x) * -0.23456087708473206) + 2.257297992706299)",
+     "violations": [],
+     "complexity_translated": 14,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 14,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 1.3384998580269573e-32,
+     "loss_rel_diff": 4.331631977088694,
+     "julia_eval_ok": true,
+     "loss_state": 2.5104880902860762e-33,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.245242480825027e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.245242480825027e-07,
+      "passed": true
+     }
+    }
+   ]
+  },
+  {
+   "output": 11,
+   "summary": {
+    "n_members": 11,
+    "n_violating": 0,
+    "violating": [],
+    "n_gauge_duplicates": 0,
+    "members_with_gauge_terms": 0,
+    "n_front_after_scan_and_dedup": 11,
+    "front_after_scan_and_dedup": [
+     {
+      "effective_complexity": 1,
+      "complexity": 1,
+      "loss": 0.10467279140348436,
+      "equation": "-0.9642955900124469"
+     },
+     {
+      "effective_complexity": 3,
+      "complexity": 3,
+      "loss": 0.012059050491407194,
+      "equation": "-0.27813273580592207 - x"
+     },
+     {
+      "effective_complexity": 5,
+      "complexity": 5,
+      "loss": 0.000755625895320061,
+      "equation": "atan(x * -2.487647913624993)"
+     },
+     {
+      "effective_complexity": 6,
+      "complexity": 6,
+      "loss": 0.00017780597368427433,
+      "equation": "square(x + -1.0230475522238327) + -1.1622603031770609"
+     },
+     {
+      "effective_complexity": 7,
+      "complexity": 7,
+      "loss": 0.00016237734248028513,
+      "equation": "atan((x * -2.35740360624036) + -0.08403355021788016)"
+     },
+     {
+      "effective_complexity": 8,
+      "complexity": 8,
+      "loss": 6.27751632493463e-05,
+      "equation": "square(tanh(x) + -1.0818018517044266) + -1.2786790357839035"
+     },
+     {
+      "effective_complexity": 10,
+      "complexity": 10,
+      "loss": 2.859536865542433e-05,
+      "equation": "square(atan(x * 1.0513983810439016) + -1.063438219498825) + -1.2362213926563859"
+     },
+     {
+      "effective_complexity": 11,
+      "complexity": 11,
+      "loss": 8.88942391279973e-06,
+      "equation": "(x * ((atan(x) * 1.5190768644873778) + -2.2465861401482514)) + -0.12416362566044661"
+     },
+     {
+      "effective_complexity": 13,
+      "complexity": 13,
+      "loss": 3.705527811164802e-30,
+      "equation": "(((((-0.33895754814148676 * x) + 1.4934763908386304) * x) + -2.202477455139166) * x) + -0.12463098764419134"
+     },
+     {
+      "effective_complexity": 14,
+      "complexity": 14,
+      "loss": 3.646497947593173e-30,
+      "equation": "(x * ((-0.33895754814148676 * square(x)) + ((1.4934763908386304 * x) + -2.202477455139166))) + -0.12463098764419134"
+     },
+     {
+      "effective_complexity": 15,
+      "complexity": 15,
+      "loss": 3.584992253841193e-30,
+      "equation": "(-0.12463098764419134 + (((-0.33895754814148676 * square(x)) + -2.202477455139166) * x)) + (1.4934763908386304 * square(x))"
+     }
+    ],
+    "tier_best_raw": {
+     "6": 0.00017780597368427433,
+     "12": 8.88942391279973e-06,
+     "18": 3.584992253841193e-30
+    },
+    "tier_best_after_scan_and_dedup": {
+     "6": 0.00017780597368427433,
+     "12": 8.88942391279973e-06,
+     "18": 3.584992253841193e-30
+    },
+    "round_trip_max_diff": 2.220446049250313e-16,
+    "round_trip_all_passed": true,
+    "loss_max_rel_diff": 3.811418852619558e-15,
+    "complexity_all_ok": true,
+    "round_trip_float32_max_diff": 2.829800296311191e-07
+   },
+   "members": [
+    {
+     "complexity": 1,
+     "loss": 0.10467279140348436,
+     "equation": "-0.9642955900124469",
+     "violations": [],
+     "complexity_translated": 1,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 1,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.10467279140348439,
+     "loss_rel_diff": 2.6516514218713176e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.10467279140348436,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.393044618020923e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 2.393044618020923e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 3,
+     "loss": 0.012059050491407194,
+     "equation": "-0.27813273580592207 - x",
+     "violations": [],
+     "complexity_translated": 3,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 3,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.012059050491407196,
+     "loss_rel_diff": 1.4385241003948884e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.012059050491407194,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 8.528480965885876e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 8.528480965885876e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 5,
+     "loss": 0.000755625895320061,
+     "equation": "atan(x * -2.487647913624993)",
+     "violations": [],
+     "complexity_translated": 5,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 5,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0007556258953200614,
+     "loss_rel_diff": 4.304519653973484e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.000755625895320061,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.220446049250313e-16,
+      "tol": 1e-05,
+      "reference_max_diff": 2.220446049250313e-16,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 7.618531361330838e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 7.618531361330838e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 6,
+     "loss": 0.00017780597368427433,
+     "equation": "square(x + -1.0230475522238327) + -1.1622603031770609",
+     "violations": [],
+     "complexity_translated": 6,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 6,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.00017780597368427433,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 0.00017780597368427433,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.658135251325632e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.658135251325632e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 7,
+     "loss": 0.00016237734248028513,
+     "equation": "atan((x * -2.35740360624036) + -0.08403355021788016)",
+     "violations": [],
+     "complexity_translated": 7,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 7,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.00016237734248028508,
+     "loss_rel_diff": 3.3385266562579123e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.00016237734248028513,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.220446049250313e-16,
+      "tol": 1e-05,
+      "reference_max_diff": 2.220446049250313e-16,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 9.856749572101364e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 9.856749572101364e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 8,
+     "loss": 6.27751632493463e-05,
+     "equation": "square(tanh(x) + -1.0818018517044266) + -1.2786790357839035",
+     "violations": [],
+     "complexity_translated": 8,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 8,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 6.277516324934625e-05,
+     "loss_rel_diff": 8.635598191748188e-16,
+     "julia_eval_ok": true,
+     "loss_state": 6.27751632493463e-05,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.1102230246251565e-16,
+      "tol": 1e-05,
+      "reference_max_diff": 2.220446049250313e-16,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.829800296311191e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.829800296311191e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 10,
+     "loss": 2.859536865542433e-05,
+     "equation": "square(atan(x * 1.0513983810439016) + -1.063438219498825) + -1.2362213926563859",
+     "violations": [],
+     "complexity_translated": 10,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 10,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 2.8595368655424306e-05,
+     "loss_rel_diff": 8.293973338448807e-16,
+     "julia_eval_ok": true,
+     "loss_state": 2.859536865542433e-05,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.220446049250313e-16,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.6792487578243254e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.6792487578243254e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 11,
+     "loss": 8.88942391279973e-06,
+     "equation": "(x * ((atan(x) * 1.5190768644873778) + -2.2465861401482514)) + -0.12416362566044661",
+     "violations": [],
+     "complexity_translated": 11,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 11,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 8.889423912799765e-06,
+     "loss_rel_diff": 3.811418852619558e-15,
+     "julia_eval_ok": true,
+     "loss_state": 8.88942391279973e-06,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.1102230246251565e-16,
+      "tol": 1e-05,
+      "reference_max_diff": 2.220446049250313e-16,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.3075856508670824e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.3075856508670824e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 13,
+     "loss": 3.705527811164802e-30,
+     "equation": "(((((-0.33895754814148676 * x) + 1.4934763908386304) * x) + -2.202477455139166) * x) + -0.12463098764419134",
+     "violations": [],
+     "complexity_translated": 13,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 13,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 3.7055278111648e-30,
+     "loss_rel_diff": 3.7816433602324807e-16,
+     "julia_eval_ok": true,
+     "loss_state": 3.705527811164802e-30,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.8551855562876085e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.8551855562876085e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 14,
+     "loss": 3.646497947593173e-30,
+     "equation": "(x * ((-0.33895754814148676 * square(x)) + ((1.4934763908386304 * x) + -2.202477455139166))) + -0.12463098764419134",
+     "violations": [],
+     "complexity_translated": 14,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 14,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 3.646497947593173e-30,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 3.646497947593173e-30,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.8551855562876085e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.8551855562876085e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 15,
+     "loss": 3.584992253841193e-30,
+     "equation": "(-0.12463098764419134 + (((-0.33895754814148676 * square(x)) + -2.202477455139166) * x)) + (1.4934763908386304 * square(x))",
+     "violations": [],
+     "complexity_translated": 15,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 15,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 3.584992253841193e-30,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 3.584992253841193e-30,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.591548751151862e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.591548751151862e-07,
+      "passed": true
+     }
+    }
+   ]
+  },
+  {
+   "output": 12,
+   "summary": {
+    "n_members": 12,
+    "n_violating": 0,
+    "violating": [],
+    "n_gauge_duplicates": 0,
+    "members_with_gauge_terms": 0,
+    "n_front_after_scan_and_dedup": 12,
+    "front_after_scan_and_dedup": [
+     {
+      "effective_complexity": 1,
+      "complexity": 1,
+      "loss": 0.3119389561002463,
+      "equation": "-1.1355718699958084"
+     },
+     {
+      "effective_complexity": 4,
+      "complexity": 4,
+      "loss": 0.24700345614996883,
+      "equation": "-0.9633447753617917 - square(x)"
+     },
+     {
+      "effective_complexity": 6,
+      "complexity": 6,
+      "loss": 0.21831932920774766,
+      "equation": "x - ppow(x, 1.3987935619227032)"
+     },
+     {
+      "effective_complexity": 7,
+      "complexity": 7,
+      "loss": 0.1050509530823921,
+      "equation": "x - ppow(square(x), 2.377070856640271)"
+     },
+     {
+      "effective_complexity": 8,
+      "complexity": 8,
+      "loss": 0.01101517830449152,
+      "equation": "(square(0.2651007148298899 - x) * -6.912544677292229) + -0.6624987279092281"
+     },
+     {
+      "effective_complexity": 9,
+      "complexity": 9,
+      "loss": 0.00630070734036569,
+      "equation": "x - ppow(square(x + -0.18930115232542072), 4.209712309048163)"
+     },
+     {
+      "effective_complexity": 11,
+      "complexity": 11,
+      "loss": 0.005204526306299635,
+      "equation": "x - ppow(tanh(square(x + -0.18951754723162764)), 4.34417427844689)"
+     },
+     {
+      "effective_complexity": 12,
+      "complexity": 12,
+      "loss": 1.192691534479813e-14,
+      "equation": "(x * (4.297508973767717 - square((x * 2.0688397776618928) - -0.87490207659024))) + -1.2818873946898073"
+     },
+     {
+      "effective_complexity": 13,
+      "complexity": 13,
+      "loss": 7.484933202339617e-31,
+      "equation": "(((((-4.280094146728511 * x) + -3.620068073272707) * x) + 3.5320558547973624) * x) + -1.2818872928619391"
+     },
+     {
+      "effective_complexity": 14,
+      "complexity": 14,
+      "loss": 7.4753503553482e-31,
+      "equation": "((((-4.280094146728511 * x) + -3.620068073272707) * square(x)) + -1.2818872928619391) + (3.5320558547973624 * x)"
+     },
+     {
+      "effective_complexity": 15,
+      "complexity": 15,
+      "loss": 6.422569002520685e-31,
+      "equation": "((((x * ((x * -4.280094146728511) + -3.620068073272707)) + 3.552868010876753) - 0.020812156079390423) * x) + -1.2818872928619391"
+     },
+     {
+      "effective_complexity": 17,
+      "complexity": 17,
+      "loss": 6.123397432069172e-31,
+      "equation": "(x * ((((x * -4.280094146728511) + -3.620068073272707) * x) + 3.552868010876753)) + (-1.2818872928619391 - (x * 0.020812156079390423))"
+     }
+    ],
+    "tier_best_raw": {
+     "6": 0.21831932920774766,
+     "12": 1.192691534479813e-14,
+     "18": 6.123397432069172e-31
+    },
+    "tier_best_after_scan_and_dedup": {
+     "6": 0.21831932920774766,
+     "12": 1.192691534479813e-14,
+     "18": 6.123397432069172e-31
+    },
+    "round_trip_max_diff": 8.881784197001252e-16,
+    "round_trip_all_passed": true,
+    "loss_max_rel_diff": 6.666210809145387e-16,
+    "complexity_all_ok": true,
+    "round_trip_float32_max_diff": 3.6546833843686954e-06
+   },
+   "members": [
+    {
+     "complexity": 1,
+     "loss": 0.3119389561002463,
+     "equation": "-1.1355718699958084",
+     "violations": [],
+     "complexity_translated": 1,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 1,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.31193895610024647,
+     "loss_rel_diff": 5.338655222025409e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.3119389561002463,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.257057645811301e-08,
+      "tol": 1e-05,
+      "reference_max_diff": 3.257057645811301e-08,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 4,
+     "loss": 0.24700345614996883,
+     "equation": "-0.9633447753617917 - square(x)",
+     "violations": [],
+     "complexity_translated": 4,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 4,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.24700345614996885,
+     "loss_rel_diff": 1.1236917915341653e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.24700345614996883,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.4022377303746225e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 1.4022377303746225e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 6,
+     "loss": 0.21831932920774766,
+     "equation": "x - ppow(x, 1.3987935619227032)",
+     "violations": [],
+     "complexity_translated": 6,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 6,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.21831932920774771,
+     "loss_rel_diff": 2.5426585649882926e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.21831932920774766,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 2.220446049250313e-16,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.2297387491931886e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 2.2297387491931886e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 7,
+     "loss": 0.1050509530823921,
+     "equation": "x - ppow(square(x), 2.377070856640271)",
+     "violations": [],
+     "complexity_translated": 7,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 7,
+     "parse_error": null,
+     "k_constants": 1,
+     "complexity_ok": true,
+     "loss_recomputed": 0.10505095308239214,
+     "loss_rel_diff": 3.9631590387181043e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.1050509530823921,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 7.773939927346873e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 7.773939927346873e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 8,
+     "loss": 0.01101517830449152,
+     "equation": "(square(0.2651007148298899 - x) * -6.912544677292229) + -0.6624987279092281",
+     "violations": [],
+     "complexity_translated": 8,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 8,
+     "parse_error": null,
+     "k_constants": 3,
+     "complexity_ok": true,
+     "loss_recomputed": 0.011015178304491518,
+     "loss_rel_diff": 1.574848293894127e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.01101517830449152,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.3686487288520084e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 3.3686487288520084e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 9,
+     "loss": 0.00630070734036569,
+     "equation": "x - ppow(square(x + -0.18930115232542072), 4.209712309048163)",
+     "violations": [],
+     "complexity_translated": 9,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 9,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.006300707340365688,
+     "loss_rel_diff": 2.75322020571126e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.00630070734036569,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 8.881784197001252e-16,
+      "tol": 1e-05,
+      "reference_max_diff": 8.881784197001252e-16,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 3.6546833843686954e-06,
+      "tol": 1e-05,
+      "reference_max_diff": 3.6546833843686954e-06,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 11,
+     "loss": 0.005204526306299635,
+     "equation": "x - ppow(tanh(square(x + -0.18951754723162764)), 4.34417427844689)",
+     "violations": [],
+     "complexity_translated": 11,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 11,
+     "parse_error": null,
+     "k_constants": 2,
+     "complexity_ok": true,
+     "loss_recomputed": 0.0052045263062996385,
+     "loss_rel_diff": 6.666210809145387e-16,
+     "julia_eval_ok": true,
+     "loss_state": 0.005204526306299635,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 4.440892098500626e-15,
+      "tol": 1e-05,
+      "reference_max_diff": 8.881784197001252e-16,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 2.282894792315915e-06,
+      "tol": 1e-05,
+      "reference_max_diff": 2.2828947932040933e-06,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 12,
+     "loss": 1.192691534479813e-14,
+     "equation": "(x * (4.297508973767717 - square((x * 2.0688397776618928) - -0.87490207659024))) + -1.2818873946898073",
+     "violations": [],
+     "complexity_translated": 12,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 12,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 1.192691534479813e-14,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 1.192691534479813e-14,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 1.6486061067411129e-06,
+      "tol": 1e-05,
+      "reference_max_diff": 1.6486061067411129e-06,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 13,
+     "loss": 7.484933202339617e-31,
+     "equation": "(((((-4.280094146728511 * x) + -3.620068073272707) * x) + 3.5320558547973624) * x) + -1.2818872928619391",
+     "violations": [],
+     "complexity_translated": 13,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 13,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 7.484933202339619e-31,
+     "loss_rel_diff": 2.3401986805420045e-16,
+     "julia_eval_ok": true,
+     "loss_state": 7.484933202339617e-31,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 6.09367079462686e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 6.09367079462686e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 14,
+     "loss": 7.4753503553482e-31,
+     "equation": "((((-4.280094146728511 * x) + -3.620068073272707) * square(x)) + -1.2818872928619391) + (3.5320558547973624 * x)",
+     "violations": [],
+     "complexity_translated": 14,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 14,
+     "parse_error": null,
+     "k_constants": 4,
+     "complexity_ok": true,
+     "loss_recomputed": 7.4753503553482e-31,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 7.4753503553482e-31,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 9.221848200624549e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 9.221848200624549e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 15,
+     "loss": 6.422569002520685e-31,
+     "equation": "((((x * ((x * -4.280094146728511) + -3.620068073272707)) + 3.552868010876753) - 0.020812156079390423) * x) + -1.2818872928619391",
+     "violations": [],
+     "complexity_translated": 15,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 15,
+     "parse_error": null,
+     "k_constants": 5,
+     "complexity_ok": true,
+     "loss_recomputed": 6.4225690025206835e-31,
+     "loss_rel_diff": 2.727293517155762e-16,
+     "julia_eval_ok": true,
+     "loss_state": 6.422569002520685e-31,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 4.906967903117732e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 4.906967903117732e-07,
+      "passed": true
+     }
+    },
+    {
+     "complexity": 17,
+     "loss": 6.123397432069172e-31,
+     "equation": "(x * ((((x * -4.280094146728511) + -3.620068073272707) * x) + 3.552868010876753)) + (-1.2818872928619391 - (x * 0.020812156079390423))",
+     "violations": [],
+     "complexity_translated": 17,
+     "dropped_gauge_terms": [],
+     "effective_complexity": 17,
+     "parse_error": null,
+     "k_constants": 5,
+     "complexity_ok": true,
+     "loss_recomputed": 6.123397432069172e-31,
+     "loss_rel_diff": 0.0,
+     "julia_eval_ok": true,
+     "loss_state": 6.123397432069172e-31,
+     "round_trip": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 0.0,
+      "tol": 1e-05,
+      "reference_max_diff": 0.0,
+      "passed": true
+     },
+     "round_trip_float32": {
+      "n": 40,
+      "finite": true,
+      "string_max_diff": 0.0,
+      "numpy_torch_max_diff": 7.012575027331991e-07,
+      "tol": 1e-05,
+      "reference_max_diff": 7.012575027331991e-07,
+      "passed": true
+     }
+    }
+   ]
+  }
+ ],
+ "plateau": {
+  "rule": "best loss at every tier improved < 0.01 (relative) over the last 3 chunks",
+  "window": 3,
+  "rel_tol": 0.01,
+  "plateau": null,
+  "reason": "needs 4 completed chunks, have 2"
+ },
+ "failures": [
+  "output 0 C=13: loss 1.0685821768824144e-27 vs CSV 9.43984576855103e-28",
+  "output 0 C=14: loss 9.766776499703662e-28 vs CSV 8.714926462897993e-28",
+  "output 2 C=14: loss 3.655210360406901e-30 vs CSV 3.3397062307747536e-30",
+  "output 3 C=11: loss 2.676379558082813e-31 vs CSV 2.3467253201107238e-31",
+  "output 8 C=13: loss 2.20894034879089e-31 vs CSV 2.1381420194119996e-31",
+  "output 10 C=14: loss 1.3384998580269573e-32 vs CSV 2.5104880902860762e-33"
+ ],
+ "passed": false
+}

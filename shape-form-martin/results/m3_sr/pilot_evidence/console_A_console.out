@@ -1,0 +1,5 @@
+[P_pilot/residual_k64_pair/seed0] chunk 0: 225 s (elapsed 0 / 900 s)
+[P_pilot/residual_k64_pair/seed0] chunk 0 done in 238 s | <=12:0.002072 <=20:0.001976 <=30:0.001934 | plateau=None | 4.55e+04 evals/s
+[P_pilot/residual_k64_pair/seed0] chunk 1: 225 s (elapsed 238 / 900 s)
+[P_pilot/residual_k64_pair/seed0] chunk 1 done in 229 s | <=12:0.002072 <=20:0.001975 <=30:0.00193 | plateau=None | 5.04e+04 evals/s
+[P_pilot/residual_k64_pair/seed0] chunk 2: 225 s (elapsed 468 / 900 s)

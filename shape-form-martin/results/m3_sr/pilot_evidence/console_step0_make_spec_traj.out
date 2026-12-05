@@ -1,0 +1,24 @@
+{
+ "spec": "shape-form-martin/configs/m3_sr/pilot_trajectory_smoke.toml",
+ "step": "P_pilot",
+ "target": "trajectory_smoke",
+ "maxsize": 18,
+ "threads": 20,
+ "budget_min": 2.0,
+ "n_outputs": 13,
+ "outputs": [
+  "zs",
+  "log_w1",
+  "log_sig",
+  "s_sig",
+  "log_R",
+  "s_R",
+  "s_lam",
+  "logit_1",
+  "s_2",
+  "logit_sp",
+  "log_sp_sr",
+  "logit_tr",
+  "logit_th"
+ ]
+}

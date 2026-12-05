@@ -1,0 +1,81 @@
+2026-12-05T13:23:55.559Z START unit=sr-pilot-a spec=shape-form-martin/configs/m3_sr/pilot_residual.toml mode=kill
+## state 'before start' at 2026-12-05T13:23:55.560Z
+no progress.json
+  ls: cannot access 'shape-form-martin/results/m3_sr/P_pilot/residual_k64_pair/seed0': No such file or directory
+  ls: cannot access 'shape-form-martin/results/m3_sr/P_pilot/residual_k64_pair/seed0/pysr': No such file or directory
+2026-12-05T13:31:48.534Z DETECTED chunks_completed=2 at search wall 473.0 s; waiting 75 s
+## state 'at detection of chunks_completed=2' at 2026-12-05T13:31:48.536Z
+{"status":"running","chunks_completed":2,"elapsed_search_s":467.86520681299953,"in_flight":{"chunk":2,"started_at":"2026-12-05T13:31:47.753139Z","timeout_s":225.0,"with_guesses":false},"last_chunk_index":1,"aborted_chunks":0,"restores":0,"fallback_used":false,"errors":[]}
+  shape-form-martin/results/m3_sr/P_pilot/residual_k64_pair/seed0:
+  total 452
+  drwxr-xr-x 1 <user> <user>    206 2026-12-05 14:31:47.759183830 +0100 .
+  drwxr-xr-x 1 <user> <user>     10 2026-12-05 14:23:55.958526057 +0100 ..
+  -rw-r--r-- 1 <user> <user>      7 2026-12-05 14:23:55.959414178 +0100 .lock
+  -rw-r--r-- 1 <user> <user>    759 2026-12-05 14:31:47.752183688 +0100 events.jsonl
+  -rw-r--r-- 1 <user> <user>   6294 2026-12-05 14:31:47.727670819 +0100 hall_of_fame.json
+  drwxr-xr-x 1 <user> <user>    192 2026-12-05 14:31:47.690182434 +0100 hof_snapshots
+  drwxr-xr-x 1 <user> <user>    140 2026-12-05 14:31:47.726332991 +0100 predictions
+  -rw-r--r-- 1 <user> <user>   4091 2026-12-05 14:31:47.753355263 +0100 progress.json
+  drwxr-xr-x 1 <user> <user>    100 2026-12-05 14:31:47.690182434 +0100 pysr
+  -rw-r--r-- 1 <user> <user> 430591 2026-12-05 14:31:47.765183951 +0100 search.log
+  -rw-r--r-- 1 <user> <user>   8057 2026-12-05 14:23:55.962722361 +0100 spec_snapshot.json
+  
+  shape-form-martin/results/m3_sr/P_pilot/residual_k64_pair/seed0/pysr:
+  total 812
+  drwxr-xr-x 1 <user> <user>    100 2026-12-05 14:31:47.690182434 +0100 .
+  drwxr-xr-x 1 <user> <user>    206 2026-12-05 14:31:47.759183830 +0100 ..
+  -rw-r--r-- 1 <user> <user> 822714 2026-12-05 14:31:47.688182394 +0100 checkpoint.pkl
+  -rw-r--r-- 1 <user> <user>   2474 2026-12-05 14:31:47.609180795 +0100 hall_of_fame.csv
+  -rw-r--r-- 1 <user> <user>   2474 2026-12-05 14:31:47.609180795 +0100 hall_of_fame.csv.bak
+## state 'just before the deliberate kill' at 2026-12-05T13:33:03.542Z
+{"status":"running","chunks_completed":2,"elapsed_search_s":467.86520681299953,"in_flight":{"chunk":2,"started_at":"2026-12-05T13:31:47.753139Z","timeout_s":225.0,"with_guesses":false},"last_chunk_index":1,"aborted_chunks":0,"restores":0,"fallback_used":false,"errors":[]}
+  shape-form-martin/results/m3_sr/P_pilot/residual_k64_pair/seed0:
+  total 508
+  drwxr-xr-x 1 <user> <user>    206 2026-12-05 14:31:47.759183830 +0100 .
+  drwxr-xr-x 1 <user> <user>     10 2026-12-05 14:23:55.958526057 +0100 ..
+  -rw-r--r-- 1 <user> <user>      7 2026-12-05 14:23:55.959414178 +0100 .lock
+  -rw-r--r-- 1 <user> <user>    759 2026-12-05 14:31:47.752183688 +0100 events.jsonl
+  -rw-r--r-- 1 <user> <user>   6294 2026-12-05 14:31:47.727670819 +0100 hall_of_fame.json
+  drwxr-xr-x 1 <user> <user>    192 2026-12-05 14:31:47.690182434 +0100 hof_snapshots
+  drwxr-xr-x 1 <user> <user>    140 2026-12-05 14:31:47.726332991 +0100 predictions
+  -rw-r--r-- 1 <user> <user>   4091 2026-12-05 14:31:47.753355263 +0100 progress.json
+  drwxr-xr-x 1 <user> <user>    100 2026-12-05 14:31:47.690182434 +0100 pysr
+  -rw-r--r-- 1 <user> <user> 490869 2026-12-05 14:32:55.539567942 +0100 search.log
+  -rw-r--r-- 1 <user> <user>   8057 2026-12-05 14:23:55.962722361 +0100 spec_snapshot.json
+  
+  shape-form-martin/results/m3_sr/P_pilot/residual_k64_pair/seed0/pysr:
+  total 812
+  drwxr-xr-x 1 <user> <user>    100 2026-12-05 14:31:47.690182434 +0100 .
+  drwxr-xr-x 1 <user> <user>    206 2026-12-05 14:31:47.759183830 +0100 ..
+  -rw-r--r-- 1 <user> <user> 822714 2026-12-05 14:31:47.688182394 +0100 checkpoint.pkl
+  -rw-r--r-- 1 <user> <user>   2468 2026-12-05 14:32:58.187622505 +0100 hall_of_fame.csv
+  -rw-r--r-- 1 <user> <user>   2468 2026-12-05 14:32:58.187622505 +0100 hall_of_fame.csv.bak
+2026-12-05T13:33:03.548Z memory just before kill: 2026-12-05T13:33:01Z elapsed 546.3 current_bytes 2594902016 peak_bytes 2802610176 oom_kill 0
+2026-12-05T13:33:03.555Z KILL sent (systemctl --user kill -s KILL sr-pilot-a.scope, rc 0) 75.0 s after detection; search wall 548.0 s
+2026-12-05T13:33:03.562Z END exit=137 wall=548.0 s killed_deliberately=1
+2026-12-05T13:33:03.566Z unit after end: active running success 2802610176 
+2026-12-05T13:33:03.903Z memory last observation: 2026-12-05T13:33:01Z elapsed 546.3 current_bytes 2594902016 peak_bytes 2802610176 oom_kill 0
+## state 'after end' at 2026-12-05T13:33:03.905Z
+{"status":"running","chunks_completed":2,"elapsed_search_s":467.86520681299953,"in_flight":{"chunk":2,"started_at":"2026-12-05T13:31:47.753139Z","timeout_s":225.0,"with_guesses":false},"last_chunk_index":1,"aborted_chunks":0,"restores":0,"fallback_used":false,"errors":[]}
+  shape-form-martin/results/m3_sr/P_pilot/residual_k64_pair/seed0:
+  total 508
+  drwxr-xr-x 1 <user> <user>    206 2026-12-05 14:31:47.759183830 +0100 .
+  drwxr-xr-x 1 <user> <user>     10 2026-12-05 14:23:55.958526057 +0100 ..
+  -rw-r--r-- 1 <user> <user>      7 2026-12-05 14:23:55.959414178 +0100 .lock
+  -rw-r--r-- 1 <user> <user>    759 2026-12-05 14:31:47.752183688 +0100 events.jsonl
+  -rw-r--r-- 1 <user> <user>   6294 2026-12-05 14:31:47.727670819 +0100 hall_of_fame.json
+  drwxr-xr-x 1 <user> <user>    192 2026-12-05 14:31:47.690182434 +0100 hof_snapshots
+  drwxr-xr-x 1 <user> <user>    140 2026-12-05 14:31:47.726332991 +0100 predictions
+  -rw-r--r-- 1 <user> <user>   4091 2026-12-05 14:31:47.753355263 +0100 progress.json
+  drwxr-xr-x 1 <user> <user>    100 2026-12-05 14:31:47.690182434 +0100 pysr
+  -rw-r--r-- 1 <user> <user> 490869 2026-12-05 14:32:55.539567942 +0100 search.log
+  -rw-r--r-- 1 <user> <user>   8057 2026-12-05 14:23:55.962722361 +0100 spec_snapshot.json
+  
+  shape-form-martin/results/m3_sr/P_pilot/residual_k64_pair/seed0/pysr:
+  total 812
+  drwxr-xr-x 1 <user> <user>    100 2026-12-05 14:31:47.690182434 +0100 .
+  drwxr-xr-x 1 <user> <user>    206 2026-12-05 14:31:47.759183830 +0100 ..
+  -rw-r--r-- 1 <user> <user> 822714 2026-12-05 14:31:47.688182394 +0100 checkpoint.pkl
+  -rw-r--r-- 1 <user> <user>   2468 2026-12-05 14:32:58.187622505 +0100 hall_of_fame.csv
+  -rw-r--r-- 1 <user> <user>   2468 2026-12-05 14:32:58.187622505 +0100 hall_of_fame.csv.bak
+2026-12-05T13:33:03.921Z DONE-SCRIPT

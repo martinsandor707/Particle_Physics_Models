@@ -1,0 +1,52 @@
+2026-12-05T13:33:14.940Z START unit=sr-pilot-b spec=shape-form-martin/configs/m3_sr/pilot_residual.toml mode=none
+## state 'before start' at 2026-12-05T13:33:14.940Z
+{"status":"running","chunks_completed":2,"elapsed_search_s":467.86520681299953,"in_flight":{"chunk":2,"started_at":"2026-12-05T13:31:47.753139Z","timeout_s":225.0,"with_guesses":false},"last_chunk_index":1,"aborted_chunks":0,"restores":0,"fallback_used":false,"errors":[]}
+  shape-form-martin/results/m3_sr/P_pilot/residual_k64_pair/seed0:
+  total 508
+  drwxr-xr-x 1 <user> <user>    206 2026-12-05 14:31:47.759183830 +0100 .
+  drwxr-xr-x 1 <user> <user>     10 2026-12-05 14:23:55.958526057 +0100 ..
+  -rw-r--r-- 1 <user> <user>      7 2026-12-05 14:23:55.959414178 +0100 .lock
+  -rw-r--r-- 1 <user> <user>    759 2026-12-05 14:31:47.752183688 +0100 events.jsonl
+  -rw-r--r-- 1 <user> <user>   6294 2026-12-05 14:31:47.727670819 +0100 hall_of_fame.json
+  drwxr-xr-x 1 <user> <user>    192 2026-12-05 14:31:47.690182434 +0100 hof_snapshots
+  drwxr-xr-x 1 <user> <user>    140 2026-12-05 14:31:47.726332991 +0100 predictions
+  -rw-r--r-- 1 <user> <user>   4091 2026-12-05 14:31:47.753355263 +0100 progress.json
+  drwxr-xr-x 1 <user> <user>    100 2026-12-05 14:31:47.690182434 +0100 pysr
+  -rw-r--r-- 1 <user> <user> 490869 2026-12-05 14:32:55.539567942 +0100 search.log
+  -rw-r--r-- 1 <user> <user>   8057 2026-12-05 14:23:55.962722361 +0100 spec_snapshot.json
+  
+  shape-form-martin/results/m3_sr/P_pilot/residual_k64_pair/seed0/pysr:
+  total 812
+  drwxr-xr-x 1 <user> <user>    100 2026-12-05 14:31:47.690182434 +0100 .
+  drwxr-xr-x 1 <user> <user>    206 2026-12-05 14:31:47.759183830 +0100 ..
+  -rw-r--r-- 1 <user> <user> 822714 2026-12-05 14:31:47.688182394 +0100 checkpoint.pkl
+  -rw-r--r-- 1 <user> <user>   2468 2026-12-05 14:32:58.187622505 +0100 hall_of_fame.csv
+  -rw-r--r-- 1 <user> <user>   2468 2026-12-05 14:32:58.187622505 +0100 hall_of_fame.csv.bak
+2026-12-05T13:40:37.504Z END exit=0 wall=442.6 s killed_deliberately=0
+2026-12-05T13:40:37.507Z unit after end: inactive dead success [not set] 
+2026-12-05T13:40:38.614Z memory last observation: 2026-12-05T13:40:36Z elapsed 441.6 current_bytes 2531778560 peak_bytes 2728837120 oom_kill 0
+## state 'after end' at 2026-12-05T13:40:38.617Z
+{"status":"done","chunks_completed":4,"elapsed_search_s":905.1867743449984,"in_flight":null,"last_chunk_index":3,"aborted_chunks":1,"restores":1,"fallback_used":false,"errors":[]}
+  shape-form-martin/results/m3_sr/P_pilot/residual_k64_pair/seed0:
+  total 912
+  drwxr-xr-x 1 <user> <user>    224 2026-12-05 14:40:37.293484074 +0100 .
+  drwxr-xr-x 1 <user> <user>     10 2026-12-05 14:23:55.958526057 +0100 ..
+  -rw-r--r-- 1 <user> <user>      7 2026-12-05 14:33:15.298975921 +0100 .lock
+  -rw-r--r-- 1 <user> <user>    603 2026-12-05 14:40:37.275380498 +0100 DONE.json
+  -rw-r--r-- 1 <user> <user>   2525 2026-12-05 14:40:37.299484206 +0100 events.jsonl
+  -rw-r--r-- 1 <user> <user>   6358 2026-12-05 14:40:37.262900313 +0100 hall_of_fame.json
+  drwxr-xr-x 1 <user> <user>    484 2026-12-05 14:40:37.205482127 +0100 hof_snapshots
+  drwxr-xr-x 1 <user> <user>    280 2026-12-05 14:40:37.236482813 +0100 predictions
+  -rw-r--r-- 1 <user> <user>   7866 2026-12-05 14:40:37.287714158 +0100 progress.json
+  drwxr-xr-x 1 <user> <user>    100 2026-12-05 14:40:37.205482127 +0100 pysr
+  -rw-r--r-- 1 <user> <user> 896013 2026-12-05 14:40:37.205482127 +0100 search.log
+  -rw-r--r-- 1 <user> <user>   8057 2026-12-05 14:23:55.962722361 +0100 spec_snapshot.json
+  
+  shape-form-martin/results/m3_sr/P_pilot/residual_k64_pair/seed0/pysr:
+  total 792
+  drwxr-xr-x 1 <user> <user>    100 2026-12-05 14:40:37.205482127 +0100 .
+  drwxr-xr-x 1 <user> <user>    224 2026-12-05 14:40:37.293484074 +0100 ..
+  -rw-r--r-- 1 <user> <user> 800836 2026-12-05 14:40:37.203482082 +0100 checkpoint.pkl
+  -rw-r--r-- 1 <user> <user>   2499 2026-12-05 14:40:37.136480600 +0100 hall_of_fame.csv
+  -rw-r--r-- 1 <user> <user>   2499 2026-12-05 14:40:37.136480600 +0100 hall_of_fame.csv.bak
+2026-12-05T13:40:38.632Z DONE-SCRIPT

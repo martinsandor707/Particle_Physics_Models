@@ -1,0 +1,16 @@
+{
+ "done_at": "2026-12-05T13:42:51.858406Z",
+ "elapsed_search_s": 124.20396174500092,
+ "budget_s": 120.0,
+ "chunks_completed": 2,
+ "hall_of_fame_json_sha256": "983b56dd4c6fc20da2ff4d2230780914d441bb774097ce68296fea8ac249e7c0",
+ "plateau": {
+  "rule": "best loss at every tier improved < 0.01 (relative) over the last 3 chunks",
+  "window": 3,
+  "rel_tol": 0.01,
+  "plateau": null,
+  "reason": "needs 4 completed chunks, have 2"
+ },
+ "fallback_used": false,
+ "aborted_chunks": 0
+}

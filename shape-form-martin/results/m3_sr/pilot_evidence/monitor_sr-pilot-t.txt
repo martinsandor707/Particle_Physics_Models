@@ -1,0 +1,43 @@
+# 2026-12-05T13:40:43Z monitoring sr-pilot-t.scope cgroup /user.slice/user-1000.slice/user@1000.service/app.slice/sr-pilot-t.scope; memory.max=4294967296 memory.swap.max=0
+# utc elapsed_s mem_current_MiB mem_peak_MiB systemctl_MemoryCurrent systemctl_MemoryPeak oom_kill cores_in_use_since_last_line pids:nlwp:comm
+2026-12-05T13:40:43Z 0.0 48.1 48.1 51642368 51642368  oom=0 cores=41.58 151844:3:48360KiB:uv 151852:47:49104KiB:python 
+2026-12-05T13:41:03Z 20.1 957.1 957.6 1003642880 1004134400  oom=0 cores=1.16 151844:2:47884KiB:uv 151852:91:1197772KiB:python 
+2026-12-05T13:41:24Z 40.3 2535.0 2778.5 2629640192 2913513472  oom=0 cores=13.73 151844:2:47884KiB:uv 151852:91:2604192KiB:python 
+2026-12-05T13:41:44Z 60.4 2663.5 2778.5 2754740224 2913513472  oom=0 cores=17.70 151844:2:47884KiB:uv 151852:91:2719208KiB:python 
+2026-12-05T13:42:04Z 80.6 2568.7 2778.5 2730438656 2913513472  oom=0 cores=17.69 151844:2:47884KiB:uv 151852:91:2719920KiB:python 
+# top -H sample at elapsed 91 s, pid 151852 (python), nlwp   91
+#   threads with %CPU>0 in a 3 s window: 31; with %CPU>=50: 1; sum %CPU: 892.1
+#    151852 <user>    20   0   16.6g   2.8g 319992 R  96.2   9.1   1:17.08 python
+#    151954 <user>    20   0   16.6g   2.8g 319992 R  40.6   9.1   0:48.64 python
+#    151972 <user>    20   0   16.6g   2.8g 319992 R  40.6   9.1   0:48.78 python
+#    151955 <user>    20   0   16.6g   2.8g 319992 R  39.9   9.1   0:48.91 python
+#    151958 <user>    20   0   16.6g   2.8g 319992 R  39.6   9.1   0:48.60 python
+#    151957 <user>    20   0   16.6g   2.8g 319992 R  39.3   9.1   0:48.68 python
+#    151964 <user>    20   0   16.6g   2.8g 319992 R  39.0   9.1   0:48.63 python
+#    151967 <user>    20   0   16.6g   2.8g 319992 R  39.0   9.1   0:48.66 python
+#    151968 <user>    20   0   16.6g   2.8g 319992 R  39.0   9.1   0:48.57 python
+#    151963 <user>    20   0   16.6g   2.8g 319992 R  38.6   9.1   0:48.61 python
+#    151970 <user>    20   0   16.6g   2.8g 319992 R  38.6   9.1   0:48.74 python
+#    151960 <user>    20   0   16.6g   2.8g 319992 R  38.3   9.1   0:48.69 python
+#    151962 <user>    20   0   16.6g   2.8g 319992 R  38.3   9.1   0:48.52 python
+#    151969 <user>    20   0   16.6g   2.8g 319992 R  38.3   9.1   0:48.69 python
+#    151973 <user>    20   0   16.6g   2.8g 319992 R  38.3   9.1   0:48.31 python
+#    151961 <user>    20   0   16.6g   2.8g 319992 R  38.0   9.1   0:48.56 python
+#    151966 <user>    20   0   16.6g   2.8g 319992 R  38.0   9.1   0:48.81 python
+#    151971 <user>    20   0   16.6g   2.8g 319992 R  38.0   9.1   0:48.60 python
+#    151956 <user>    20   0   16.6g   2.8g 319992 R  37.6   9.1   0:48.58 python
+#    151959 <user>    20   0   16.6g   2.8g 319992 R  37.6   9.1   0:48.82 python
+#    151965 <user>    20   0   16.6g   2.8g 319992 R  36.6   9.1   0:48.50 python
+#    151974 <user>    20   0   16.6g   2.8g 319992 S   2.3   9.1   0:10.92 python
+#    151975 <user>    20   0   16.6g   2.8g 319992 S   2.3   9.1   0:10.92 python
+#    151976 <user>    20   0   16.6g   2.8g 319992 S   2.3   9.1   0:10.94 python
+#    151978 <user>    20   0   16.6g   2.8g 319992 S   2.3   9.1   0:10.93 python
+#    151979 <user>    20   0   16.6g   2.8g 319992 S   2.3   9.1   0:10.93 python
+#    151980 <user>    20   0   16.6g   2.8g 319992 S   2.3   9.1   0:10.94 python
+#    151981 <user>    20   0   16.6g   2.8g 319992 S   2.3   9.1   0:10.93 python
+#    151982 <user>    20   0   16.6g   2.8g 319992 S   2.3   9.1   0:10.92 python
+#    151983 <user>    20   0   16.6g   2.8g 319992 S   2.3   9.1   0:12.37 python
+#    151977 <user>    20   0   16.6g   2.8g 319992 S   2.0   9.1   0:10.92 python
+2026-12-05T13:42:27Z 103.9 2909.9 3136.8 3080146944 3289243648  oom=0 cores=13.86 151844:2:47884KiB:uv 151852:91:3065376KiB:python 
+2026-12-05T13:42:47Z 124.1 3057.9 3136.8 3201064960 3289243648  oom=0 cores=17.78 151844:2:47884KiB:uv 151852:91:3195712KiB:python 
+# 2026-12-05T13:42:53Z scope gone; last observation: 2026-12-05T13:42:51Z elapsed 128.1 current_bytes 3156115456 peak_bytes 3289243648 oom_kill 0

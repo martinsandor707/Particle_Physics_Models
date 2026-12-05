@@ -1,0 +1,24 @@
+{
+ "done_at": "2026-12-05T13:40:37.275296Z",
+ "elapsed_search_s": 905.1867743449984,
+ "budget_s": 900.0,
+ "chunks_completed": 4,
+ "hall_of_fame_json_sha256": "46caeb8c2667abbe53e1e369948f13fbf5c017f515cdc6679def8268c5b02fc2",
+ "plateau": {
+  "rule": "best loss at every tier improved < 0.01 (relative) over the last 3 chunks",
+  "window": 3,
+  "rel_tol": 0.01,
+  "plateau": true,
+  "ref_chunk": 0,
+  "cur_chunk": 3,
+  "rel_improvement": [
+   {
+    "12": 0.0035316892481815185,
+    "20": 0.00023391736072411238,
+    "30": 0.002290493421159138
+   }
+  ]
+ },
+ "fallback_used": false,
+ "aborted_chunks": 1
+}

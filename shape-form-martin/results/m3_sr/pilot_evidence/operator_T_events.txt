@@ -1,0 +1,57 @@
+2026-12-05T13:40:43.533Z START unit=sr-pilot-t spec=shape-form-martin/configs/m3_sr/pilot_trajectory_smoke.toml mode=none
+## state 'before start' at 2026-12-05T13:40:43.534Z
+no progress.json
+  ls: cannot access 'shape-form-martin/results/m3_sr/P_pilot/trajectory_smoke/seed0': No such file or directory
+  ls: cannot access 'shape-form-martin/results/m3_sr/P_pilot/trajectory_smoke/seed0/pysr': No such file or directory
+2026-12-05T13:42:52.111Z END exit=0 wall=128.6 s killed_deliberately=0
+2026-12-05T13:42:52.113Z unit after end: inactive dead success [not set] 
+2026-12-05T13:42:53.900Z memory last observation: 2026-12-05T13:42:51Z elapsed 128.1 current_bytes 3156115456 peak_bytes 3289243648 oom_kill 0
+## state 'after end' at 2026-12-05T13:42:53.902Z
+{"status":"done","chunks_completed":2,"elapsed_search_s":124.20396174500092,"in_flight":null,"last_chunk_index":1,"aborted_chunks":0,"restores":0,"fallback_used":false,"errors":[]}
+  shape-form-martin/results/m3_sr/P_pilot/trajectory_smoke/seed0:
+  total 692
+  drwxr-xr-x 1 <user> <user>    224 2026-12-05 14:42:51.877478640 +0100 .
+  drwxr-xr-x 1 <user> <user>     10 2026-12-05 14:40:43.935631075 +0100 ..
+  -rw-r--r-- 1 <user> <user>      7 2026-12-05 14:40:43.937543047 +0100 .lock
+  -rw-r--r-- 1 <user> <user>    480 2026-12-05 14:42:51.858487280 +0100 DONE.json
+  -rw-r--r-- 1 <user> <user>   3015 2026-12-05 14:42:51.883478774 +0100 events.jsonl
+  -rw-r--r-- 1 <user> <user>  30480 2026-12-05 14:42:51.845770631 +0100 hall_of_fame.json
+  drwxr-xr-x 1 <user> <user>   2928 2026-12-05 14:42:51.611509424 +0100 hof_snapshots
+  drwxr-xr-x 1 <user> <user>    140 2026-12-05 14:42:51.807477075 +0100 predictions
+  -rw-r--r-- 1 <user> <user>  12580 2026-12-05 14:42:51.871525336 +0100 progress.json
+  drwxr-xr-x 1 <user> <user>   1396 2026-12-05 14:42:51.608472624 +0100 pysr
+  -rw-r--r-- 1 <user> <user> 637976 2026-12-05 14:42:51.608472624 +0100 search.log
+  -rw-r--r-- 1 <user> <user>   7769 2026-12-05 14:40:43.939454894 +0100 spec_snapshot.json
+  
+  shape-form-martin/results/m3_sr/P_pilot/trajectory_smoke/seed0/pysr:
+  total 7412
+  drwxr-xr-x 1 <user> <user>    1396 2026-12-05 14:42:51.608472624 +0100 .
+  drwxr-xr-x 1 <user> <user>     224 2026-12-05 14:42:51.877478640 +0100 ..
+  -rw-r--r-- 1 <user> <user> 7480748 2026-12-05 14:42:51.605472557 +0100 checkpoint.pkl
+  -rw-r--r-- 1 <user> <user>    1342 2026-12-05 14:42:51.204463588 +0100 hall_of_fame_output1.csv
+  -rw-r--r-- 1 <user> <user>    1342 2026-12-05 14:42:51.204463588 +0100 hall_of_fame_output1.csv.bak
+  -rw-r--r-- 1 <user> <user>    1157 2026-12-05 14:42:51.205463611 +0100 hall_of_fame_output10.csv
+  -rw-r--r-- 1 <user> <user>    1157 2026-12-05 14:42:51.205463611 +0100 hall_of_fame_output10.csv.bak
+  -rw-r--r-- 1 <user> <user>     642 2026-12-05 14:42:51.205463611 +0100 hall_of_fame_output11.csv
+  -rw-r--r-- 1 <user> <user>     642 2026-12-05 14:42:51.205463611 +0100 hall_of_fame_output11.csv.bak
+  -rw-r--r-- 1 <user> <user>    1062 2026-12-05 14:42:51.205463611 +0100 hall_of_fame_output12.csv
+  -rw-r--r-- 1 <user> <user>    1062 2026-12-05 14:42:51.205463611 +0100 hall_of_fame_output12.csv.bak
+  -rw-r--r-- 1 <user> <user>    1239 2026-12-05 14:42:51.205463611 +0100 hall_of_fame_output13.csv
+  -rw-r--r-- 1 <user> <user>    1239 2026-12-05 14:42:51.205463611 +0100 hall_of_fame_output13.csv.bak
+  -rw-r--r-- 1 <user> <user>    1177 2026-12-05 14:42:51.204463588 +0100 hall_of_fame_output2.csv
+  -rw-r--r-- 1 <user> <user>    1177 2026-12-05 14:42:51.204463588 +0100 hall_of_fame_output2.csv.bak
+  -rw-r--r-- 1 <user> <user>    1074 2026-12-05 14:42:51.204463588 +0100 hall_of_fame_output3.csv
+  -rw-r--r-- 1 <user> <user>    1074 2026-12-05 14:42:51.204463588 +0100 hall_of_fame_output3.csv.bak
+  -rw-r--r-- 1 <user> <user>     872 2026-12-05 14:42:51.204463588 +0100 hall_of_fame_output4.csv
+  -rw-r--r-- 1 <user> <user>     872 2026-12-05 14:42:51.204463588 +0100 hall_of_fame_output4.csv.bak
+  -rw-r--r-- 1 <user> <user>     829 2026-12-05 14:42:51.204463588 +0100 hall_of_fame_output5.csv
+  -rw-r--r-- 1 <user> <user>     829 2026-12-05 14:42:51.204463588 +0100 hall_of_fame_output5.csv.bak
+  -rw-r--r-- 1 <user> <user>    1241 2026-12-05 14:42:51.205463611 +0100 hall_of_fame_output6.csv
+  -rw-r--r-- 1 <user> <user>    1241 2026-12-05 14:42:51.205463611 +0100 hall_of_fame_output6.csv.bak
+  -rw-r--r-- 1 <user> <user>     853 2026-12-05 14:42:51.205463611 +0100 hall_of_fame_output7.csv
+  -rw-r--r-- 1 <user> <user>     853 2026-12-05 14:42:51.205463611 +0100 hall_of_fame_output7.csv.bak
+  -rw-r--r-- 1 <user> <user>    1292 2026-12-05 14:42:51.205463611 +0100 hall_of_fame_output8.csv
+  -rw-r--r-- 1 <user> <user>    1292 2026-12-05 14:42:51.205463611 +0100 hall_of_fame_output8.csv.bak
+  -rw-r--r-- 1 <user> <user>    1260 2026-12-05 14:42:51.205463611 +0100 hall_of_fame_output9.csv
+  -rw-r--r-- 1 <user> <user>    1260 2026-12-05 14:42:51.205463611 +0100 hall_of_fame_output9.csv.bak
+2026-12-05T13:42:53.908Z DONE-SCRIPT

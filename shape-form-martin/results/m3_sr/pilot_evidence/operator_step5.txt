@@ -1,0 +1,13 @@
+2026-12-05T13:43:16.848Z START post_residual: uv run python -B shape-form-martin/scripts/sr_post.py shape-form-martin/configs/m3_sr/pilot_residual.toml --float32
+2026-12-05T13:43:18.899Z END post_residual exit=0 wall=2.1 s; memory: 2026-12-05T13:43:16Z elapsed 0.0 current_bytes 13512704 peak_bytes 17707008 oom_kill 0
+2026-12-05T13:43:18.905Z START post_trajectory: uv run python -B shape-form-martin/scripts/sr_post.py shape-form-martin/configs/m3_sr/pilot_trajectory_smoke.toml --float32
+2026-12-05T13:43:20.963Z END post_trajectory exit=1 wall=2.1 s; memory: 2026-12-05T13:43:18Z elapsed 0.0 current_bytes 18231296 peak_bytes 18493440 oom_kill 0
+2026-12-05T13:43:20.968Z STOPPED after a non-zero exit of post_trajectory
+# continuation: audit, evidence, status (the two sr_post runs are above; not repeated)
+2026-12-05T13:43:44.599Z START audit: uv run python -B shape-form-martin/scripts/sr_pilot.py audit --seed-dir shape-form-martin/results/m3_sr/P_pilot/residual_k64_pair/seed0
+2026-12-05T13:43:46.650Z END audit exit=0 wall=2.1 s; memory: 2026-12-05T13:43:44Z elapsed 0.0 current_bytes 18223104 peak_bytes 18485248 oom_kill 0
+2026-12-05T13:43:46.655Z START evidence: uv run python -B shape-form-martin/scripts/sr_pilot.py evidence --seed-dir shape-form-martin/results/m3_sr/P_pilot/residual_k64_pair/seed0 --targets shape-form-martin/results/machines/h200-g1056-97b197a7/runs/m3_sr/targets/pilot_v1
+2026-12-05T13:43:48.713Z END evidence exit=0 wall=2.1 s; memory: 2026-12-05T13:43:46Z elapsed 0.0 current_bytes 20848640 peak_bytes 20848640 oom_kill 0
+2026-12-05T13:43:48.719Z START status_residual: uv run python -B shape-form-martin/scripts/sr_run.py shape-form-martin/configs/m3_sr/pilot_residual.toml --status
+2026-12-05T13:43:50.767Z END status_residual exit=0 wall=2.0 s; memory: 2026-12-05T13:43:48Z elapsed 0.0 current_bytes 18493440 peak_bytes 20852736 oom_kill 0
+2026-12-05T13:43:50.771Z ALL-DONE

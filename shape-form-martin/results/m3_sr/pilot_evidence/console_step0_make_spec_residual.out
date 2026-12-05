@@ -1,0 +1,72 @@
+{
+ "spec": "shape-form-martin/configs/m3_sr/pilot_residual.toml",
+ "step": "P_pilot",
+ "target": "residual_k64_pair",
+ "maxsize": 30,
+ "threads": 20,
+ "budget_min": 15.0,
+ "chunk_min": 3.75,
+ "populations": 60,
+ "seed_dir": "<repo>/shape-form-martin/results/m3_sr/P_pilot/residual_k64_pair/seed0",
+ "target_facts": {
+  "name": "pilot_v1",
+  "dry_run": false,
+  "machine_id": "h200-g1056-97b197a7",
+  "anchor": {
+   "run": "m2a_dist/A11k_s0",
+   "sha256": "e0b97597155ae6d0cb93097cd8bcf4a270cf56007919fb2d968c9f03ebb6db65",
+   "k_train": 64
+  },
+  "teacher": {
+   "name": "k64_pair",
+   "k_train": 64,
+   "k_effective": 64,
+   "k_matched_by": "training",
+   "k_matches_anchor": true,
+   "members": [
+    "m2b_mlp/B2b_s0_x2",
+    "m2b_mlp/B2b_s1"
+   ]
+  },
+  "residual_sha256": "39b173d61f5294f6459ab92d1fbe4d9dea57a7454120a7c3e4e89551dba11d7c",
+  "rows": 7668,
+  "n_slices": 12,
+  "input_ranges": {
+   "zt": [
+    -0.3934494841425182,
+    4.424095717018921
+   ],
+   "rh": [
+    0.47647067540996757,
+    29.92079637142287
+   ],
+   "x": [
+    0.020719812226254658,
+    0.9870286523211944
+   ]
+  },
+  "y_rms": 0.04795928327077055,
+  "y_max_abs": 0.46887396885831883,
+  "null_loss": 0.002300092851846012,
+  "seed_null_over_null": 0.09958076091215776,
+  "n_eff_min": 56.86322454896302,
+  "n_eff": [
+   56.86322454896302,
+   386.0446492365887,
+   449.2171091910454,
+   451.9152289494618,
+   461.7526433324249,
+   472.30268023120425,
+   472.9130566809642,
+   472.33077506187925,
+   475.9971847606871,
+   482.4153109869996,
+   483.74934295678725,
+   494.2989854638989
+  ],
+  "slices_below_min_n_eff": [
+   0
+  ],
+  "has_seed_null": true
+ }
+}

@@ -1,0 +1,388 @@
+{
+ "written_at": "2026-12-05T13:40:43.938843Z",
+ "identity": {
+  "step": "P_pilot",
+  "target": "trajectory_smoke",
+  "data_sha256": "8eebd82a41057d5cfe84b144cdfefdb09edb4ffe66b22b517104d2ad1f83260a",
+  "maxsize": 18,
+  "populations": 60,
+  "operators": {
+   "binary_operators": [
+    "+",
+    "-",
+    "*",
+    "ppow(x, y) = (1 + abs(x))^y"
+   ],
+   "unary_operators": [
+    "exp",
+    "square",
+    "tanh",
+    "atan",
+    "erf",
+    "erfc",
+    "softplus(x) = max(x, zero(x)) + log1p(exp(-abs(x)))",
+    "l1p(x) = log1p(abs(x))",
+    "sqa(x) = sqrt(abs(x))",
+    "linv(x) = 1 / (1 + x * x)"
+   ],
+   "constraints": {
+    "ppow": [
+     7,
+     1
+    ],
+    "exp": 9,
+    "square": 7,
+    "tanh": 13,
+    "atan": 13,
+    "erf": 13,
+    "erfc": 13,
+    "softplus": 13,
+    "linv": 9,
+    "l1p": 7,
+    "sqa": 7
+   },
+   "nested_constraints": {
+    "tanh": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "atan": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "erf": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "erfc": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "softplus": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "linv": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "exp": {
+     "exp": 0
+    },
+    "ppow": {
+     "ppow": 0
+    },
+    "l1p": {
+     "l1p": 0
+    },
+    "sqa": {
+     "sqa": 0
+    },
+    "square": {
+     "square": 0
+    }
+   },
+   "complexity_of_operators": {
+    "ppow": 2,
+    "exp": 2,
+    "tanh": 2,
+    "atan": 2,
+    "erf": 3,
+    "erfc": 3,
+    "softplus": 2,
+    "l1p": 2,
+    "sqa": 2,
+    "linv": 2
+   },
+   "extra_sympy_mappings": [
+    "l1p",
+    "linv",
+    "ppow",
+    "softplus",
+    "sqa"
+   ]
+  },
+  "loss": {
+   "elementwise_loss": "sfm_wl2(prediction, target, weight) = weight * (prediction - target)^2"
+  },
+  "template": null,
+  "pysr": {
+   "batching": false,
+   "complexity_of_constants": 1,
+   "complexity_of_variables": 1,
+   "parallelism": "multithreading",
+   "precision": 64
+  }
+ },
+ "identity_sha256": "33e64ff096c2799aff07b7e5bd11dbefd7a71296f35ae2d21954e33f1574ec81",
+ "spec": {
+  "description": "PLAN 7 step P: multi-output smoke test on target (i), export pilot_v1, 13 outputs, size cap 18; acceptance test only, not a search of record",
+  "step": "P_pilot",
+  "target": "trajectory_smoke",
+  "data": "../../results/machines/h200-g1056-97b197a7/runs/m3_sr/targets/pilot_v1/trajectory.npz",
+  "seeds": [
+   0
+  ],
+  "threads": 20,
+  "budget_minutes": 2.0,
+  "chunk_minutes": 1.0,
+  "min_chunk_seconds": 20,
+  "tiers": [
+   6,
+   12,
+   18
+  ],
+  "guesses": [
+   [
+    "((7.066124439239439 * x + 21.90219116210949) * x + 48.136028289794815) * x + 14.66957378387452"
+   ],
+   [
+    "((0.19783990085125364 * x + -0.1216790303588042) * x + -0.7617520093917763) * x + 4.713023662567138"
+   ],
+   [
+    "((-0.3428892791271239 * x + -0.04723856970667518) * x + -0.3758721649646785) * x + 3.884119510650634"
+   ],
+   [
+    "((-6.66807469947308e-15 * x + 1.2319021224975728) * x + 2.630153179168696) * x + 2.638292789459222"
+   ],
+   [
+    "((0.37950235605240074 * x + 0.07847844809293375) * x + -0.5864127874374395) * x + 4.4889264106750515"
+   ],
+   [
+    "((-1.3343582808124908e-14 * x + 0.02115666680040774) * x + -1.9527598619461226) * x + 1.914249658584597"
+   ],
+   [
+    "((-3.232554368154241e-14 * x + -0.5651801824568822) * x + -0.6735780239105867) * x + 2.6395416259765567"
+   ],
+   [
+    "((0.8992400169372512 * x + 0.6770654320716861) * x + -3.6633114814758305) * x + -0.6390520334243753"
+   ],
+   [
+    "((-2.6181606954813198e-14 * x + -1.5255722999572081) * x + -1.3760688304901678) * x + -1.407354593276963"
+   ],
+   [
+    "((0.2096666097641048 * x + -0.03197532147170539) * x + -1.968136072158808) * x + -1.7796036005020124"
+   ],
+   [
+    "((-1.004917638702417e-15 * x + -0.23456087708472895) * x + 0.26817059516906655) * x + 2.2572979927062993"
+   ],
+   [
+    "((-0.33895754814148676 * x + 1.4934763908386304) * x + -2.202477455139166) * x + -0.12463098764419134"
+   ],
+   [
+    "((-4.280094146728511 * x + -3.620068073272707) * x + 3.5320558547973624) * x + -1.2818872928619391"
+   ]
+  ],
+  "search_config": {
+   "kwargs": {
+    "stage": "stage1",
+    "ndim": 1,
+    "loss": "wl2"
+   }
+  },
+  "operators": {
+   "binary_operators": [
+    "+",
+    "-",
+    "*",
+    "ppow(x, y) = (1 + abs(x))^y"
+   ],
+   "unary_operators": [
+    "exp",
+    "square",
+    "tanh",
+    "atan",
+    "erf",
+    "erfc",
+    "softplus(x) = max(x, zero(x)) + log1p(exp(-abs(x)))",
+    "l1p(x) = log1p(abs(x))",
+    "sqa(x) = sqrt(abs(x))",
+    "linv(x) = 1 / (1 + x * x)"
+   ],
+   "constraints": {
+    "ppow": [
+     7,
+     1
+    ],
+    "exp": 9,
+    "square": 7,
+    "tanh": 13,
+    "atan": 13,
+    "erf": 13,
+    "erfc": 13,
+    "softplus": 13,
+    "linv": 9,
+    "l1p": 7,
+    "sqa": 7
+   },
+   "nested_constraints": {
+    "tanh": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "atan": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "erf": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "erfc": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "softplus": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "linv": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "exp": {
+     "exp": 0
+    },
+    "ppow": {
+     "ppow": 0
+    },
+    "l1p": {
+     "l1p": 0
+    },
+    "sqa": {
+     "sqa": 0
+    },
+    "square": {
+     "square": 0
+    }
+   },
+   "complexity_of_operators": {
+    "ppow": 2,
+    "exp": 2,
+    "tanh": 2,
+    "atan": 2,
+    "erf": 3,
+    "erfc": 3,
+    "softplus": 2,
+    "l1p": 2,
+    "sqa": 2,
+    "linv": 2
+   },
+   "extra_sympy_mappings": {
+    "ppow": "<callable <lambda>>",
+    "softplus": "<callable <lambda>>",
+    "l1p": "<callable <lambda>>",
+    "sqa": "<callable <lambda>>",
+    "linv": "<callable <lambda>>"
+   }
+  },
+  "loss": {
+   "elementwise_loss": "sfm_wl2(prediction, target, weight) = weight * (prediction - target)^2"
+  },
+  "maxsize": 18,
+  "pysr": {
+   "complexity_of_constants": 1,
+   "complexity_of_variables": 1,
+   "precision": 64,
+   "print_precision": 17
+  },
+  "search_config_resolved": {
+   "module": "sfm.sr.operators",
+   "function": "search_config",
+   "kwargs": {
+    "stage": "stage1",
+    "ndim": 1,
+    "loss": "wl2"
+   },
+   "keys": [
+    "binary_operators",
+    "complexity_of_constants",
+    "complexity_of_operators",
+    "complexity_of_variables",
+    "constraints",
+    "elementwise_loss",
+    "extra_sympy_mappings",
+    "maxsize",
+    "nested_constraints",
+    "precision",
+    "print_precision",
+    "unary_operators"
+   ],
+   "pysr_overridden_by_spec": []
+  }
+ },
+ "spec_path": "<repo>/shape-form-martin/configs/m3_sr/pilot_trajectory_smoke.toml",
+ "threads_at_start": 20
+}

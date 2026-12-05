@@ -1,0 +1,3 @@
+[sr_post] seed0 output 0: 22 members, 0 violating (dropped), 1 gauge duplicates, front after scan+dedup 21; round trip max |torch - Julia| = 2.220446049250313e-16 (all <= 1e-05: True); loss max rel diff 2.7187741786645914e-07; complexity ok True
+[sr_post] plateau (after scan + gauge dedup): True ()
+[sr_post] PASS

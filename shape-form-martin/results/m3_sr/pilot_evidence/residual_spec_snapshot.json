@@ -1,0 +1,349 @@
+{
+ "written_at": "2026-12-05T13:23:55.962155Z",
+ "identity": {
+  "step": "P_pilot",
+  "target": "residual_k64_pair",
+  "data_sha256": "39b173d61f5294f6459ab92d1fbe4d9dea57a7454120a7c3e4e89551dba11d7c",
+  "maxsize": 30,
+  "populations": 60,
+  "operators": {
+   "binary_operators": [
+    "+",
+    "-",
+    "*",
+    "ppow(x, y) = (1 + abs(x))^y"
+   ],
+   "unary_operators": [
+    "exp",
+    "square",
+    "tanh",
+    "atan",
+    "erf",
+    "erfc",
+    "softplus(x) = max(x, zero(x)) + log1p(exp(-abs(x)))",
+    "l1p(x) = log1p(abs(x))",
+    "sqa(x) = sqrt(abs(x))",
+    "linv(x) = 1 / (1 + x * x)"
+   ],
+   "constraints": {
+    "ppow": [
+     7,
+     1
+    ],
+    "exp": 9,
+    "square": 7,
+    "tanh": 13,
+    "atan": 13,
+    "erf": 13,
+    "erfc": 13,
+    "softplus": 13,
+    "linv": 9,
+    "l1p": 7,
+    "sqa": 7
+   },
+   "nested_constraints": {
+    "tanh": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "atan": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "erf": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "erfc": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "softplus": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "linv": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "exp": {
+     "exp": 0
+    },
+    "ppow": {
+     "ppow": 0
+    },
+    "l1p": {
+     "l1p": 0
+    },
+    "sqa": {
+     "sqa": 0
+    },
+    "square": {
+     "square": 0
+    }
+   },
+   "complexity_of_operators": {
+    "ppow": 2,
+    "exp": 2,
+    "tanh": 2,
+    "atan": 2,
+    "erf": 3,
+    "erfc": 3,
+    "softplus": 2,
+    "l1p": 2,
+    "sqa": 2,
+    "linv": 2
+   },
+   "extra_sympy_mappings": [
+    "l1p",
+    "linv",
+    "ppow",
+    "softplus",
+    "sqa"
+   ]
+  },
+  "loss": {
+   "loss_function": "function sfm_gauge_loss(tree, dataset::Dataset{T,L}, options)::L where {T,L}\n    prediction, flag = eval_tree_array(tree, dataset.X, options)\n    !flag && return L(Inf)\n    X = dataset.X\n    y = dataset.y\n    w = dataset.weights\n    n = dataset.n\n    num = zero(L)\n    den = zero(L)\n    i = 1\n    @inbounds while i <= n\n        key = X[3, i]\n        j = i\n        sw = zero(L)\n        swe = zero(L)\n        while j <= n && X[3, j] == key\n            wj = w === nothing ? one(L) : L(w[j])\n            sw += wj\n            swe += wj * L(prediction[j] - y[j])\n            j += 1\n        end\n        if sw > zero(L)\n            m = swe / sw\n            for k in i:(j - 1)\n                wk = w === nothing ? one(L) : L(w[k])\n                d = L(prediction[k] - y[k]) - m\n                num += wk * d * d\n            end\n            den += sw\n        end\n        i = j\n    end\n    return den > zero(L) ? num / den : L(Inf)\nend"
+  },
+  "template": null,
+  "pysr": {
+   "batching": false,
+   "complexity_of_constants": 1,
+   "complexity_of_variables": 1,
+   "parallelism": "multithreading",
+   "precision": 64
+  }
+ },
+ "identity_sha256": "6f32e372fc4c1d9d925f857f32dcd036198cdab49b64bc1c88f9eebcad90bb37",
+ "spec": {
+  "description": "PLAN 7 step P: one-seed pilot on target (iii), export pilot_v1 (anchor m2a_dist/A11k_s0@e0b97597155a, K = 64; teacher k64_pair, K = 64); Stage-1 vocabulary, gauge loss, size cap 30",
+  "step": "P_pilot",
+  "target": "residual_k64_pair",
+  "data": "../../results/machines/h200-g1056-97b197a7/runs/m3_sr/targets/pilot_v1/residual.npz",
+  "seeds": [
+   0
+  ],
+  "threads": 20,
+  "budget_minutes": 15.0,
+  "chunk_minutes": 3.75,
+  "min_chunk_seconds": 60,
+  "tiers": [
+   12,
+   20,
+   30
+  ],
+  "search_config": {
+   "kwargs": {
+    "stage": "stage1",
+    "ndim": 3,
+    "loss": "gauge"
+   }
+  },
+  "operators": {
+   "binary_operators": [
+    "+",
+    "-",
+    "*",
+    "ppow(x, y) = (1 + abs(x))^y"
+   ],
+   "unary_operators": [
+    "exp",
+    "square",
+    "tanh",
+    "atan",
+    "erf",
+    "erfc",
+    "softplus(x) = max(x, zero(x)) + log1p(exp(-abs(x)))",
+    "l1p(x) = log1p(abs(x))",
+    "sqa(x) = sqrt(abs(x))",
+    "linv(x) = 1 / (1 + x * x)"
+   ],
+   "constraints": {
+    "ppow": [
+     7,
+     1
+    ],
+    "exp": 9,
+    "square": 7,
+    "tanh": 13,
+    "atan": 13,
+    "erf": 13,
+    "erfc": 13,
+    "softplus": 13,
+    "linv": 9,
+    "l1p": 7,
+    "sqa": 7
+   },
+   "nested_constraints": {
+    "tanh": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "atan": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "erf": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "erfc": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "softplus": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "linv": {
+     "tanh": 0,
+     "atan": 0,
+     "erf": 0,
+     "erfc": 0,
+     "softplus": 0,
+     "linv": 0,
+     "exp": 0,
+     "ppow": 0
+    },
+    "exp": {
+     "exp": 0
+    },
+    "ppow": {
+     "ppow": 0
+    },
+    "l1p": {
+     "l1p": 0
+    },
+    "sqa": {
+     "sqa": 0
+    },
+    "square": {
+     "square": 0
+    }
+   },
+   "complexity_of_operators": {
+    "ppow": 2,
+    "exp": 2,
+    "tanh": 2,
+    "atan": 2,
+    "erf": 3,
+    "erfc": 3,
+    "softplus": 2,
+    "l1p": 2,
+    "sqa": 2,
+    "linv": 2
+   },
+   "extra_sympy_mappings": {
+    "ppow": "<callable <lambda>>",
+    "softplus": "<callable <lambda>>",
+    "l1p": "<callable <lambda>>",
+    "sqa": "<callable <lambda>>",
+    "linv": "<callable <lambda>>"
+   }
+  },
+  "loss": {
+   "loss_function": "function sfm_gauge_loss(tree, dataset::Dataset{T,L}, options)::L where {T,L}\n    prediction, flag = eval_tree_array(tree, dataset.X, options)\n    !flag && return L(Inf)\n    X = dataset.X\n    y = dataset.y\n    w = dataset.weights\n    n = dataset.n\n    num = zero(L)\n    den = zero(L)\n    i = 1\n    @inbounds while i <= n\n        key = X[3, i]\n        j = i\n        sw = zero(L)\n        swe = zero(L)\n        while j <= n && X[3, j] == key\n            wj = w === nothing ? one(L) : L(w[j])\n            sw += wj\n            swe += wj * L(prediction[j] - y[j])\n            j += 1\n        end\n        if sw > zero(L)\n            m = swe / sw\n            for k in i:(j - 1)\n                wk = w === nothing ? one(L) : L(w[k])\n                d = L(prediction[k] - y[k]) - m\n                num += wk * d * d\n            end\n            den += sw\n        end\n        i = j\n    end\n    return den > zero(L) ? num / den : L(Inf)\nend"
+  },
+  "maxsize": 30,
+  "pysr": {
+   "complexity_of_constants": 1,
+   "complexity_of_variables": 1,
+   "precision": 64,
+   "print_precision": 17,
+   "batching": false
+  },
+  "search_config_resolved": {
+   "module": "sfm.sr.operators",
+   "function": "search_config",
+   "kwargs": {
+    "stage": "stage1",
+    "ndim": 3,
+    "loss": "gauge"
+   },
+   "keys": [
+    "batching",
+    "binary_operators",
+    "complexity_of_constants",
+    "complexity_of_operators",
+    "complexity_of_variables",
+    "constraints",
+    "extra_sympy_mappings",
+    "loss_function",
+    "maxsize",
+    "nested_constraints",
+    "precision",
+    "print_precision",
+    "unary_operators"
+   ],
+   "pysr_overridden_by_spec": []
+  }
+ },
+ "spec_path": "<repo>/shape-form-martin/configs/m3_sr/pilot_residual.toml",
+ "threads_at_start": 20
+}

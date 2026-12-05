@@ -1,0 +1,3 @@
+P_pilot/residual_k64_pair  (budget 15.0 min per seed, chunk 3.8 min, tiers [12, 20, 30])
+  seed0: done DONE | chunks 4 | 905/900 s | <=12: 0.002065 <=20: 0.001975 <=30: 0.001929 | plateau(loss) yes, val-NLL n/a, combined n/a | fallback no | aborted 1 | 4.53e+04 evals/s
+  extension rule (PLAN §7): 0 of 1 seeds not plateaued -> no extension (needs >= 2)

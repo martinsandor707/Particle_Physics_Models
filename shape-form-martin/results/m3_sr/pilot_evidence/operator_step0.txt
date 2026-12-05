@@ -1,0 +1,3 @@
+residual start 2026-12-05T13:20:31Z
+residual exit 0 wall .357999717 s
+trajectory exit 0 wall .376557096 s
